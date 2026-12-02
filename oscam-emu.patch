@@ -1,9 +1,9 @@
-patch version: 2.26.12-11996-802
- (c337d6c2)
+patch version: 2.26.12-11998-802
+ (8c63305c)
 patch date: 2026-12-02
 patch modified by speedy005 (02/12/2026)
-patch base commit: c337d6c2c4d4512aa292f7028cbeb6f26eb469ef
-patch target commit: a701b1eda5a12c43216ead1d166782bc95c4583e
+patch base commit: 8c63305caab315defd77b7749275e9f6b26a9579
+patch target commit: a148368efda64ac6fcd777388b492be9367dfab1
 patch streamboard url: https://github.com/speedy005/oscam-git.git
 patch emu repository url: https://github.com/speedy005/Oscam-emu.git
 patch emu branch: master
@@ -459,7 +459,7 @@ index 4cda2edd..74491272 100644
  
  #endif
 diff --git a/globals.h b/globals.h
-index 20471ad6..53db66db 100644
+index fda22cf6..f41978ee 100644
 --- a/globals.h
 +++ b/globals.h
 @@ -368,9 +368,9 @@
@@ -472,7 +472,7 @@ index 20471ad6..53db66db 100644
 -#define BOARD_URL				"https://board.streamboard.tv"
 +#define BOARD_URL				"https://github.com/speedy005/Oscam-emu/discussions"
  #ifndef CS_VERSION
- #define CS_VERSION				"2.26.12-11996"
+ #define CS_VERSION				"2.26.12-11998"
  #endif
 @@ -407,14 +407,18 @@
  #define CS_ECM_RINGBUFFER_MAX	0x10	// max size for ECM last responsetimes ringbuffer. Keep this set to power of 2 values!
@@ -633,6 +633,119 @@ index a68360b6..a470d83f 100644
  			{
  				xcard = ncard; // remember card (D+ / 1810 fix) if request has no provider, but card has
  			}
+diff --git a/module-cccshare.c b/module-cccshare.c
+index c745844a..b9461493 100644
+--- a/module-cccshare.c
++++ b/module-cccshare.c
+@@ -144,28 +144,11 @@ int32_t write_card(struct cc_data *cc, uint8_t *buf, struct cc_card *card, int32
+ 	// with cccam 2.2.0 we have assigned and rejected sids:
+ 	int32_t ofs = ext ? 23 : 21;
+ 
+-	// cc_cmd_send() prepends a 4-byte frame header and cc_recv() rejects
+-	// packets larger than CC_MAXMSGSIZE, so payload must fit in CC_MAXMSGSIZE - 4.
+-	// The node list is mandatory for loop detection and the providers decide what
+-	// the peer asks for, only the sid lists are hints: reserve the node space up
+-	// front and truncate the sids instead of running past the buffer.
+-	const int32_t max_len = CC_MAXMSGSIZE - 4;
+-	int32_t nremote = ll_count(card->remote_nodes) + (add_own ? 1 : 0);
+-	int32_t nprov = ll_count(card->providers);
+-	if(nremote < 0 || nremote > (max_len - ofs - 1) / 8 || nprov < 0 || nprov > (max_len - ofs - 1 - nremote * 8) / 7)
+-	{
+-		cs_log_dbg(D_TRACE, "card %08X caid %04X too large to serialize (providers=%d, nodes=%d)", card->id, card->caid, nprov, nremote);
+-		return 0; // does not fit into a single message, do not share it
+-	}
+-	int32_t sid_end = max_len - (1 + nremote * 8);
+-
+ 	// write providers:
+ 	LL_ITER it = ll_iter_create(card->providers);
+ 	struct cc_provider *prov;
+ 	while((prov = ll_iter_next(&it)))
+ 	{
+-		if(ofs + 7 > sid_end)
+-			{ return 0; }
+ 		uint32_t prid = prov->prov;
+ 		buf[ofs + 0] = prid >> 16;
+ 		buf[ofs + 1] = prid >> 8;
+@@ -186,8 +169,6 @@ int32_t write_card(struct cc_data *cc, uint8_t *buf, struct cc_card *card, int32
+ 			int32_t l;
+ 			for(l = 0; l < ptr->num_srvid; l++)
+ 			{
+-				if(ofs + 2 > sid_end)
+-					{ break; }
+ 				buf[ofs + 0] = ptr->srvid[l] >> 8;
+ 				buf[ofs + 1] = ptr->srvid[l] & 0xFF;
+ 				ofs += 2;
+@@ -216,8 +197,6 @@ int32_t write_card(struct cc_data *cc, uint8_t *buf, struct cc_card *card, int32
+ 					{
+ 						for(l = 0; l < ptr->num_srvid; l++)
+ 						{
+-							if(ofs + 2 > sid_end)
+-								{ break; }
+ 							buf[ofs + 0] = ptr->srvid[l] >> 8;
+ 							buf[ofs + 1] = ptr->srvid[l] & 0xFF;
+ 							ofs += 2;
+@@ -227,7 +206,7 @@ int32_t write_card(struct cc_data *cc, uint8_t *buf, struct cc_card *card, int32
+ 						}
+ 					}
+ 				}
+-				if(buf[22] >= 240 || ofs + 2 > sid_end)
++				if(buf[22] >= 240)
+ 					{ break; }
+ 			}
+ 
+@@ -240,8 +219,6 @@ int32_t write_card(struct cc_data *cc, uint8_t *buf, struct cc_card *card, int32
+ 			struct cc_srvid_block *srvidblock;
+ 			while((srvid = ll_iter_next(&it)))
+ 			{
+-				if(ofs + 2 > sid_end)
+-					{ break; }
+ 				buf[ofs + 0] = srvid->sid >> 8;
+ 				buf[ofs + 1] = srvid->sid & 0xFF;
+ 				ofs += 2;
+@@ -254,8 +231,6 @@ int32_t write_card(struct cc_data *cc, uint8_t *buf, struct cc_card *card, int32
+ 			it = ll_iter_create(card->badsids);
+ 			while((srvidblock = ll_iter_next(&it)))
+ 			{
+-				if(ofs + 2 > sid_end)
+-					{ break; }
+ 				if(srvidblock->blocked_till > 0)
+ 				{
+ 					continue;
+@@ -271,24 +246,18 @@ int32_t write_card(struct cc_data *cc, uint8_t *buf, struct cc_card *card, int32
+ 	}
+ 
+ 	// write remote nodes
+-	if(ofs + 1 > max_len)
+-		{ return 0; }
+ 	int32_t nremote_ofs = ofs;
+ 	ofs++;
+ 	it = ll_iter_create(card->remote_nodes);
+ 	uint8_t *remote_node;
+ 	while((remote_node = ll_iter_next(&it)))
+ 	{
+-		if(ofs + 8 > max_len)
+-			{ return 0; }
+ 		memcpy(buf + ofs, remote_node, 8);
+ 		ofs += 8;
+ 		buf[nremote_ofs]++;
+ 	}
+ 	if(add_own)
+ 	{
+-		if(ofs + 8 > max_len)
+-			{ return 0; }
+ 		memcpy(buf + ofs, cc->node_id, 8);
+ 		ofs += 8;
+ 		buf[nremote_ofs]++;
+@@ -367,9 +336,6 @@ static int32_t send_card_to_client(struct cc_card *card, struct s_client *cl)
+ 	struct cc_data *cc = cl->cc;
+ 	int32_t is_ext = cc->cccam220 && can_use_ext(card);
+ 	int32_t len = write_card(cc, buf, card, 1, is_ext, is_client_au_allowed(card, cl), cl);
+-	if(len <= 0 || len > CC_MAXMSGSIZE - 4)
+-		{ return 0; }
+-
+ 	//buf[10] = card->hop-1;
+ 	buf[11] = new_reshare;
+ 
 diff --git a/module-cw-cycle-check.c b/module-cw-cycle-check.c
 index 999b6bb8..c849f447 100644
 --- a/module-cw-cycle-check.c
@@ -10480,6 +10593,503 @@ index 00000000..b6ffb467
 +}
 +
 +#endif // WITH_EMU
+diff --git a/module-ghttp.c b/module-ghttp.c
+index cf444706..327e80bb 100644
+--- a/module-ghttp.c
++++ b/module-ghttp.c
+@@ -22,9 +22,7 @@ typedef struct
+ 	pthread_mutex_t conn_mutex;
+ 	LLIST *post_contexts;
+ 	LLIST *ecm_q;
+-	LLIST *ignored_contexts;
+ #ifdef WITH_SSL
+-	SSL_CTX *ssl_context;
+ 	SSL *ssl_handle;
+ #endif
+ } s_ghttp;
+@@ -37,32 +35,27 @@ typedef struct
+ 	uint16_t pid;
+ } s_ca_context;
+ 
++static LLIST *ghttp_ignored_contexts;
++#ifdef WITH_SSL
++static SSL_CTX *ghttp_ssl_context;
++#endif
++
+ static int32_t _ghttp_post_ecmdata(struct s_client *client, ECM_REQUEST *er);
+ 
+ #ifdef WITH_SSL
+-static void _ssl_cleanup_handle(s_ghttp *context, bool do_shutdown)
+-{
+-	if(!context || !context->ssl_handle)
+-	{
+-		return;
+-	}
+-	if(do_shutdown)
+-	{
+-		SSL_shutdown(context->ssl_handle);
+-	}
+-	SSL_free(context->ssl_handle);
+-	context->ssl_handle = NULL;
+-}
+-
+ static bool _ssl_connect(struct s_client *client, int32_t fd)
+ {
+ 	s_ghttp *context = (s_ghttp *)client->ghttp;
+ 
+-	_ssl_cleanup_handle(context, false);
++	if(context->ssl_handle) // cleanup previous
++	{
++		SSL_shutdown(context->ssl_handle);
++		SSL_free(context->ssl_handle);
++	}
+ 
+ 	cs_log_dbg(D_CLIENT, "%s: trying ssl...", client->reader->label);
+ 
+-	context->ssl_handle = SSL_new(context->ssl_context);
++	context->ssl_handle = SSL_new(ghttp_ssl_context);
+ 	if(context->ssl_handle == NULL)
+ 	{
+ 		ERR_print_errors_fp(stderr);
+@@ -77,7 +70,6 @@ static bool _ssl_connect(struct s_client *client, int32_t fd)
+ #if OPENSSL_VERSION_NUMBER < 0x1010005fL
+ 		ERR_remove_state(0);
+ #endif
+-		_ssl_cleanup_handle(context, false);
+ 		return false;
+ 	}
+ 	if(SSL_connect(context->ssl_handle) != 1)
+@@ -86,8 +78,6 @@ static bool _ssl_connect(struct s_client *client, int32_t fd)
+ #if OPENSSL_VERSION_NUMBER < 0x1010005fL
+ 		ERR_remove_state(0);
+ #endif
+-		_ssl_cleanup_handle(context, false);
+-		return false;
+ 	}
+ 
+ 	if(context->ssl_handle)
+@@ -100,22 +90,40 @@ static bool _ssl_connect(struct s_client *client, int32_t fd)
+ }
+ #endif
+ 
+-static int32_t ghttp_connect(struct s_client *cl)
++int32_t ghttp_client_init(struct s_client *cl)
+ {
+ 	int32_t handle;
++	char *str = NULL;
+ 
+-	if(!cl || !cl->reader || !cl->ghttp)
++	ghttp_ignored_contexts = ll_create("ignored contexts");
++#ifdef WITH_SSL
++	ghttp_ssl_context = SSL_CTX_new(SSLv23_client_method());
++	if(ghttp_ssl_context == NULL)
+ 	{
+-		return -1;
++		ERR_print_errors_fp(stderr);
++#if OPENSSL_VERSION_NUMBER < 0x1010005fL
++		ERR_remove_state(0);
++#endif
+ 	}
++#endif
+ 
+-	s_ghttp *context = (s_ghttp *)cl->ghttp;
++	if(cl->reader->r_port == 0)
++	{
++		cl->reader->r_port = cl->reader->ghttp_use_ssl ? 443 : 80;
++	}
++
++	str = strstr(cl->reader->device, ".");
++	if(!str)
++	{
++		char host[128];
++		cs_strncpy(host, cl->reader->device, sizeof(host));
++		snprintf(cl->reader->device, sizeof(cl->reader->device), "%.115s.appspot.com", host);
++	}
++
++	cs_log("%s: init google cache client %s:%d (fd=%d)", cl->reader->label, cl->reader->device, cl->reader->r_port, cl->udp_fd);
+ 
+ 	if(cl->udp_fd)
+ 	{
+-#ifdef WITH_SSL
+-		_ssl_cleanup_handle(context, true);
+-#endif
+ 		network_tcp_connection_close(cl->reader, "re-init");
+ 	}
+ 
+@@ -125,48 +133,24 @@ static int32_t ghttp_connect(struct s_client *cl)
+ 		return -1;
+ 	}
+ 
+-	ll_clear(context->ecm_q);
++	cl->reader->tcp_connected = 2;
++	cl->reader->card_status = CARD_INSERTED;
++	cl->reader->last_g = cl->reader->last_s = time((time_t *)0);
+ 
+-	if(cl->reader->ghttp_use_ssl)
++	cl->pfd = cl->udp_fd;
++	if(!cl->ghttp)
+ 	{
+-#ifdef WITH_SSL
+-		if(context->ssl_context == NULL)
+-		{
+-			network_tcp_connection_close(cl->reader, "ssl context missing");
+-			return -1;
+-		}
+-
+-		if(_ssl_connect(cl, handle))
+-		{
+-			cl->crypted = 1;
+-		}
+-		else
++		if(!cs_malloc(&(cl->ghttp), sizeof(s_ghttp)))
+ 		{
+-			network_tcp_connection_close(cl->reader, "ssl failed");
+-			block_connect(cl->reader);
+ 			return -1;
+ 		}
+-#else
+-		network_tcp_connection_close(cl->reader, "no ssl support");
+-		return -1;
+-#endif
++		memset(cl->ghttp, 0, sizeof(s_ghttp));
++		((s_ghttp *)cl->ghttp)->post_contexts = ll_create("post contexts");
++		((s_ghttp *)cl->ghttp)->ecm_q = ll_create("ecm queue");
+ 	}
+-
+-	cl->reader->tcp_connected = 2;
+-	cl->reader->card_status = CARD_INSERTED;
+-	cl->reader->last_g = cl->reader->last_s = time((time_t *)0);
+-	cl->pfd = cl->udp_fd;
+-
+-	return 0;
+-}
+-
+-int32_t ghttp_client_init(struct s_client *cl)
+-{
+-	char *str = NULL;
+-
+-	if(!cl || !cl->reader)
++	else
+ 	{
+-		return -1;
++		ll_clear(((s_ghttp *)cl->ghttp)->ecm_q);
+ 	}
+ 
+ 	if(cl->reader->ghttp_use_ssl)
+@@ -175,60 +159,24 @@ int32_t ghttp_client_init(struct s_client *cl)
+ 		cs_log("%s: use_ssl set but no ssl support available, aborting...", cl->reader->label);
+ 		return -1;
+ #endif
+-	}
+-
+-	if(cl->reader->r_port == 0)
+-	{
+-		cl->reader->r_port = cl->reader->ghttp_use_ssl ? 443 : 80;
+-	}
+-
+-	str = strstr(cl->reader->device, ".");
+-	if(!str)
+-	{
+-		char host[128];
+-		cs_strncpy(host, cl->reader->device, sizeof(host));
+-		snprintf(cl->reader->device, sizeof(cl->reader->device), "%.115s.appspot.com", host);
+-	}
+-
+-	if(!cl->ghttp)
+-	{
+-		s_ghttp *context;
+-		if(!cs_malloc(&context, sizeof(s_ghttp)))
++#ifdef WITH_SSL
++		if(ghttp_ssl_context == NULL)
+ 		{
+ 			return -1;
+ 		}
+-		SAFE_MUTEX_INIT(&context->conn_mutex, NULL);
+-		context->post_contexts = ll_create("post contexts");
+-		context->ecm_q = ll_create("ecm queue");
+-		context->ignored_contexts = ll_create("ignored contexts");
+-#ifdef WITH_SSL
+-		if(cl->reader->ghttp_use_ssl)
++
++		if(_ssl_connect(cl, handle))
+ 		{
+-			context->ssl_context = SSL_CTX_new(SSLv23_client_method());
+-			if(context->ssl_context == NULL)
+-			{
+-				ERR_print_errors_fp(stderr);
+-#if OPENSSL_VERSION_NUMBER < 0x1010005fL
+-				ERR_remove_state(0);
+-#endif
+-				ll_destroy(&context->ecm_q);
+-				ll_destroy_data(&context->post_contexts);
+-				ll_destroy_data(&context->ignored_contexts);
+-				pthread_mutex_destroy(&context->conn_mutex);
+-				NULLFREE(context);
+-				return -1;
+-			}
++			cl->crypted = 1;
++		}
++		else
++		{
++			network_tcp_connection_close(cl->reader, "ssl failed");
++			return -1;
+ 		}
+ #endif
+-		cl->ghttp = context;
+ 	}
+ 
+-	cs_log("%s: init google cache client %s:%d (fd=%d)", cl->reader->label, cl->reader->device, cl->reader->r_port, cl->udp_fd);
+-
+-	// Attempt an initial connection, but keep local initialization intact on
+-	// transient DNS, TCP, or TLS failures so demand-driven requests can recover.
+-	ghttp_connect(cl);
+-
+ 	return 0;
+ }
+ 
+@@ -244,56 +192,27 @@ static uint32_t javastring_hashcode(uint8_t *input, int32_t len)
+ 
+ static int32_t ghttp_send_int(struct s_client *client, uint8_t *buf, int32_t l)
+ {
+-	s_ghttp *context = (s_ghttp *)client->ghttp;
+-	int32_t ret;
+-
+-	if(!context)
+-	{
+-		return -1;
+-	}
+-
+ 	cs_log_dbg(D_CLIENT, "%s: sending %d bytes", client->reader->label, l);
+ 	if(!client->pfd)
+ 	{
+-		// disconnected? try reconnect.
++		// disconnected? try reinit.
+ 		cs_log_dbg(D_CLIENT, "%s: disconnected?", client->reader->label);
+-		if(ghttp_connect(client) < 0)
+-		{
+-			return -1;
+-		}
++		ghttp_client_init(client);
+ 	}
+ 
+ #ifdef WITH_SSL
++	s_ghttp *context = (s_ghttp *)client->ghttp;
+ 	if(client->reader->ghttp_use_ssl)
+ 	{
+-		if(!context->ssl_handle)
+-		{
+-			return -1;
+-		}
+-		ret = SSL_write(context->ssl_handle, buf, l);
+-		if(ret <= 0)
+-		{
+-			_ssl_cleanup_handle(context, false);
+-			network_tcp_connection_close(client->reader, "ssl send error");
+-		}
+-		return ret;
++		return SSL_write(context->ssl_handle, buf, l);
+ 	}
+ #endif
+-	ret = send(client->pfd, buf, l, 0);
+-	if(ret <= 0)
+-	{
+-		network_tcp_connection_close(client->reader, "send error");
+-	}
+-	return ret;
++	return send(client->pfd, buf, l, 0);
+ }
+ 
+ static int32_t ghttp_send(struct s_client *client, uint8_t *buf, int32_t l)
+ {
+ 	s_ghttp *context = (s_ghttp *)client->ghttp;
+-	if(!context)
+-	{
+-		return -1;
+-	}
+ 	SAFE_MUTEX_LOCK(&context->conn_mutex);
+ 	int32_t ret = ghttp_send_int(client, buf, l);
+ 	SAFE_MUTEX_UNLOCK(&context->conn_mutex);
+@@ -305,11 +224,6 @@ static int32_t ghttp_recv_int(struct s_client *client, uint8_t *buf, int32_t l)
+ 	int32_t n = -1;
+ 	s_ghttp *context = (s_ghttp *)client->ghttp;
+ 
+-	if(!context)
+-	{
+-		return -1;
+-	}
+-
+ 	if(!client->pfd)
+ 	{
+ 		ll_clear(context->ecm_q);
+@@ -319,10 +233,6 @@ static int32_t ghttp_recv_int(struct s_client *client, uint8_t *buf, int32_t l)
+ 	if(client->reader->ghttp_use_ssl)
+ 	{
+ #ifdef WITH_SSL
+-		if(!context->ssl_handle)
+-		{
+-			return -1;
+-		}
+ 		n = SSL_read(context->ssl_handle, buf, l);
+ #endif
+ 	}
+@@ -355,10 +265,6 @@ static int32_t ghttp_recv_int(struct s_client *client, uint8_t *buf, int32_t l)
+ static int32_t ghttp_recv(struct s_client *client, uint8_t *buf, int32_t l)
+ {
+ 	s_ghttp *context = (s_ghttp *)client->ghttp;
+-	if(!context)
+-	{
+-		return -1;
+-	}
+ 	SAFE_MUTEX_LOCK(&context->conn_mutex);
+ 	int32_t ret = ghttp_recv_int(client, buf, l);
+ 	SAFE_MUTEX_UNLOCK(&context->conn_mutex);
+@@ -445,7 +351,7 @@ static bool _swap_hosts(s_ghttp *context)
+ 	context->fallback_id = tmp;
+ 	NULLFREE(context->session_id);
+ 	ll_clear(context->ecm_q);
+-	ll_clear_data(context->ignored_contexts);
++	ll_clear_data(ghttp_ignored_contexts);
+ 	return true;
+ }
+ 
+@@ -533,7 +439,7 @@ static int32_t ghttp_recv_chk(struct s_client *client, uint8_t *dcw, int32_t *rc
+ 		{
+ 			cs_log_dbg(D_CLIENT, "%s: redirected...", client->reader->label);
+ 			NULLFREE(context->session_id);
+-			ll_clear_data(context->ignored_contexts);
++			ll_clear_data(ghttp_ignored_contexts);
+ 			ll_clear(context->ecm_q);
+ 			return -1;
+ 		}
+@@ -641,7 +547,7 @@ static int32_t ghttp_recv_chk(struct s_client *client, uint8_t *dcw, int32_t *rc
+ 
+ 			if(sscanf(hdrstr, "%4x-%4x-%4x", &onid, &tsid, &sid) == 3)
+ 			{
+-				_set_pids_status(context->ignored_contexts, onid, tsid, sid, content, clen);
++				_set_pids_status(ghttp_ignored_contexts, onid, tsid, sid, content, clen);
+ 			}
+ 			NULLFREE(hdrstr);
+ 			return -1;
+@@ -653,9 +559,9 @@ static int32_t ghttp_recv_chk(struct s_client *client, uint8_t *dcw, int32_t *rc
+ 	if(data)
+ 	{
+ 		cs_log_dbg(D_CLIENT, "%s: clearing local ignore list (size %d)",
+-				client->reader->label, ll_count(context->ignored_contexts));
++				client->reader->label, ll_count(ghttp_ignored_contexts));
+ 
+-		ll_clear_data(context->ignored_contexts);
++		ll_clear_data(ghttp_ignored_contexts);
+ 	}
+ 
+ 	// switch back to cache get after rapid ecm response (arbitrary atm), only effect is a slight bw save for client
+@@ -789,13 +695,9 @@ static int32_t _ghttp_post_ecmdata(struct s_client *client, ECM_REQUEST *er)
+ 	return ret;
+ }
+ 
+-static bool _is_pid_ignored(s_ghttp *context, ECM_REQUEST *er)
++static bool _is_pid_ignored(ECM_REQUEST *er)
+ {
+ 	s_ca_context *ignore;
+-	if(!context || !context->ignored_contexts)
+-	{
+-		return false;
+-	}
+ 	if(cs_malloc(&ignore, sizeof(s_ca_context)))
+ 	{
+ 		ignore->onid = er->onid;
+@@ -803,7 +705,7 @@ static bool _is_pid_ignored(s_ghttp *context, ECM_REQUEST *er)
+ 		ignore->sid = er->srvid;
+ 		ignore->pid = er->pid;
+ 
+-		if(ll_contains_data(context->ignored_contexts, ignore, sizeof(s_ca_context)))
++		if(ll_contains_data(ghttp_ignored_contexts, ignore, sizeof(s_ca_context)))
+ 		{
+ 			NULLFREE(ignore);
+ 			return true;
+@@ -819,15 +721,9 @@ static bool _is_pid_ignored(s_ghttp *context, ECM_REQUEST *er)
+ static int32_t ghttp_send_ecm(struct s_client *client, ECM_REQUEST *er)
+ {
+ 	uint32_t hash;
+-	int32_t ret;
+ 	s_ghttp *context = (s_ghttp *)client->ghttp;
+ 
+-	if(!context)
+-	{
+-		return -1;
+-	}
+-
+-	if(_is_pid_ignored(context, er))
++	if(_is_pid_ignored(er))
+ 	{
+ 		cs_log_dbg(D_CLIENT, "%s: ca context found in ignore list, ecm blocked: %x-%x-%x pid %x",
+ 				client->reader->label, er->onid, er->tsid, er->srvid, er->pid);
+@@ -836,25 +732,20 @@ static int32_t ghttp_send_ecm(struct s_client *client, ECM_REQUEST *er)
+ 
+ 	if(!context->host_id) { context->host_id = (uint8_t *)cs_strdup(client->reader->device); }
+ 
+-	if(_is_post_context(context->post_contexts, er, false))
+-	{
+-		ret = _ghttp_post_ecmdata(client, er);
+-	}
+-	else
++	ll_append(context->ecm_q, er);
++	if(ll_count(context->ecm_q) > 1)
+ 	{
+-		hash = javastring_hashcode(er->ecm + 3, er->ecmlen - 3);
+-		ret = _ghttp_http_get(client, hash, er->ecm[0] == 0x81);
++		cs_log_dbg(D_CLIENT, "%s: %d simultaneous ecms...", client->reader->label, ll_count(context->ecm_q));
+ 	}
+ 
+-	if(ret <= 0)
++	if(_is_post_context(context->post_contexts, er, false))
+ 	{
+-		return -1;
++		_ghttp_post_ecmdata(client, er);
+ 	}
+-
+-	ll_append(context->ecm_q, er);
+-	if(ll_count(context->ecm_q) > 1)
++	else
+ 	{
+-		cs_log_dbg(D_CLIENT, "%s: %d simultaneous ecms...", client->reader->label, ll_count(context->ecm_q));
++		hash = javastring_hashcode(er->ecm + 3, er->ecmlen - 3);
++		_ghttp_http_get(client, hash, er->ecm[0] == 0x81);
+ 	}
+ 
+ 	return 0;
+@@ -864,6 +755,8 @@ static void ghttp_cleanup(struct s_client *client)
+ {
+ 	s_ghttp *context = (s_ghttp *)client->ghttp;
+ 
++	ll_destroy_data(&ghttp_ignored_contexts);
++
+ 	if(context)
+ 	{
+ 		NULLFREE(context->session_id);
+@@ -871,19 +764,16 @@ static void ghttp_cleanup(struct s_client *client)
+ 		NULLFREE(context->fallback_id);
+ 		ll_destroy(&context->ecm_q);
+ 		ll_destroy_data(&context->post_contexts);
+-		ll_destroy_data(&context->ignored_contexts);
+ 
+ #ifdef WITH_SSL
+-		_ssl_cleanup_handle(context, client->pfd > 0);
+-		if(context->ssl_context)
++		if(context->ssl_handle)
+ 		{
+-			SSL_CTX_free(context->ssl_context);
+-			context->ssl_context = NULL;
++			SSL_shutdown(context->ssl_handle);
++			SSL_free(context->ssl_handle);
+ 		}
++		SSL_CTX_free(ghttp_ssl_context);
+ #endif
+-		pthread_mutex_destroy(&context->conn_mutex);
+ 		NULLFREE(context);
+-		client->ghttp = NULL;
+ 	}
+ }
+ 
 diff --git a/module-newcamd-des.h b/module-newcamd-des.h
 index 7b048140..624cc193 100644
 --- a/module-newcamd-des.h
@@ -10521,6 +11131,90 @@ index 0c3fd9e9..996a5b91 100644
  					{
  						for(k = 0; k < aureader->nprov; k++)
  						{
+diff --git a/module-radegast.c b/module-radegast.c
+index 412342f1..6c6d4645 100644
+--- a/module-radegast.c
++++ b/module-radegast.c
+@@ -315,19 +315,12 @@ static int32_t radegast_send_ecm(struct s_client *client, ECM_REQUEST *er)
+ 	return ((n < 1) ? (-1) : 0);
+ }
+ 
+-static int32_t radegast_connect_client(struct s_client *cl)
++int32_t radegast_cli_init(struct s_client *cl)
+ {
+ 	int32_t handle;
+ 
+-	if(!cl || !cl->reader)
+-		{ return -1; }
+-
+-	if(cl->reader->tcp_connected >= 2 && cl->udp_fd)
+-		{ return 0; }
+-
+ 	handle = network_tcp_connection_open(cl->reader);
+-	if(handle < 0)
+-		{ return -1; }
++	if(handle < 0) { return -1; }
+ 
+ 	cs_log("radegast: proxy %s:%d (fd=%d)", cl->reader->device, cl->reader->r_port, cl->udp_fd);
+ 
+@@ -339,26 +332,7 @@ static int32_t radegast_connect_client(struct s_client *cl)
+ 
+ 	cl->pfd = cl->udp_fd;
+ 
+-	return 0;
+-}
+-
+-int32_t radegast_cli_init(struct s_client *cl)
+-{
+-	if(!cl || !cl->reader)
+-		{ return -1; }
+-
+-	if(cl->reader->r_port <= 0)
+-	{
+-		rdr_log(cl->reader, "invalid port %d for server %s", cl->reader->r_port, cl->reader->device);
+-		return -1;
+-	}
+-
+-	// Attempt an initial connection, but keep local initialization intact on
+-	// transient DNS or socket failures so demand-driven ECMs and idle reconnects
+-	// can recover later.
+-	radegast_connect_client(cl);
+-
+-	return 0;
++	return (0);
+ }
+ 
+ static void radegast_server_init(struct s_client *cl)
+@@ -377,7 +351,7 @@ static int32_t radegast_connect(void)
+ {
+ 	struct s_client *cl = cur_client();
+ 
+-	if(cl->reader->tcp_connected < 2 && radegast_connect_client(cl) < 0)
++	if(cl->reader->tcp_connected < 2 && radegast_cli_init(cl) < 0)
+ 		{ return 0; }
+ 
+ 	if(!cl->udp_fd)
+@@ -397,7 +371,7 @@ void radegast_idle(void)
+ 	{
+ 		int32_t time_diff;
+ 		time_diff = llabs(now - rdr->last_s);
+-		if(rdr->tcp_connected && time_diff > (rdr->tcp_ito))
++		if(time_diff > (rdr->tcp_ito))
+ 		{
+ 			network_tcp_connection_close(rdr, "inactivity");
+ 			return;
+diff --git a/module-scam.c b/module-scam.c
+index 43da5f88..9bb8e579 100644
+--- a/module-scam.c
++++ b/module-scam.c
+@@ -653,7 +653,6 @@ static int32_t scam_client_init(struct s_client *cl)
+ 	}
+ 
+ 	if(!cl->scam && !cs_malloc(&cl->scam, sizeof(struct scam_data))) {
+-		network_tcp_connection_close(cl->reader, "alloc error");
+ 		return 0;
+ 	}
+ 
 diff --git a/module-stat.c b/module-stat.c
 index 324c43bc..bd6054f1 100644
 --- a/module-stat.c
@@ -12163,6 +12857,74 @@ index 486d62c3..fecc5f46 100644
  	if(prid == provid)
  	{
  		rdr_log_dbg(reader, D_EMM, "reader auprovid = %06X matching with emm provid = %06X -> SEND!", prid, provid);
+diff --git a/oscam-reader.c b/oscam-reader.c
+index 5c478291..feb33dd0 100644
+--- a/oscam-reader.c
++++ b/oscam-reader.c
+@@ -794,23 +794,15 @@ void clear_block_delay(struct s_reader *rdr)
+ 
+ void block_connect(struct s_reader *rdr)
+ {
+-	int32_t max_delay = rdr->tcp_reconnect_delay;
+-	if(max_delay < 100)
+-		{ max_delay = 100; }
+-
+-	if(rdr->tcp_block_delay <= 0)
++	if(!rdr->tcp_block_delay)
+ 		{ rdr->tcp_block_delay = 100; } // starting blocking time, 100ms
+ 
+-	if(rdr->tcp_block_delay > max_delay)
+-		{ rdr->tcp_block_delay = max_delay; }
+-
+ 	cs_ftime(&rdr->tcp_block_connect_till);
+ 	add_ms_to_timeb(&rdr->tcp_block_connect_till, rdr->tcp_block_delay);
++	rdr->tcp_block_delay *= 4; // increment timeouts
+ 
+-	if(rdr->tcp_block_delay > max_delay / 4)
+-		{ rdr->tcp_block_delay = max_delay; }
+-	else
+-		{ rdr->tcp_block_delay *= 4; } // increment timeouts
++	if(rdr->tcp_block_delay >= rdr->tcp_reconnect_delay)
++		{ rdr->tcp_block_delay = rdr->tcp_reconnect_delay; }
+ 
+ 	rdr_log_dbg(rdr, D_TRACE, "tcp connect blocking delay set to %d", rdr->tcp_block_delay);
+ }
+@@ -830,25 +822,16 @@ int32_t is_connect_blocked(struct s_reader *rdr)
+ 
+ int32_t network_tcp_connection_open(struct s_reader *rdr)
+ {
+-	if(!rdr || !rdr->client) { return -1; }
++	if(!rdr) { return -1; }
+ 	struct s_client *client = rdr->client;
+ 	struct SOCKADDR loc_sa;
+ 
+-	// If no address is currently resolved, honor backoff before retrying DNS.
+-	if(!IP_ISSET(client->ip) && is_connect_blocked(rdr))
+-	{
+-		return -1;
+-	}
+-
+ 	memset((char *)&client->udp_sa, 0, sizeof(client->udp_sa));
+ 
+ 	IN_ADDR_T last_ip;
+ 	IP_ASSIGN(last_ip, client->ip);
+ 	if(!hostResolve(rdr))
+-	{
+-		block_connect(rdr);
+-		return -1;
+-	}
++		{ return -1; }
+ 
+ 	if(!IP_EQUAL(last_ip, client->ip)) // clean blocking delay on ip change:
+ 		{ clear_block_delay(rdr); }
+@@ -902,7 +885,6 @@ int32_t network_tcp_connection_open(struct s_reader *rdr)
+ 	if(setsockopt(client->udp_fd, SOL_SOCKET, SO_REUSEADDR, (void *)&flag, sizeof(flag)) < 0)
+ 	{
+ 		rdr_log(rdr, "setsockopt failed (errno=%d: %s)", errno, strerror(errno));
+-		close(client->udp_fd);
+ 		client->udp_fd = 0;
+ 		block_connect(rdr);
+ 		return -1;
 diff --git a/oscam-simples.c b/oscam-simples.c
 index 576804c9..157531b4 100644
 --- a/oscam-simples.c
