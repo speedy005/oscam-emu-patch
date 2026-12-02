@@ -1,9 +1,9 @@
-patch version: 2.26.11-11991-802
- (efe064ec)
-patch date: 2026-11-19
-patch modified by speedy005 (19/11/2026)
-patch base commit: efe064ec62a7a7c87b2564a4de378ed46d4c69fa
-patch target commit: c8278ce89f844bf715078b119845334e131402dd
+patch version: 2.26.12-11996-802
+ (c337d6c2)
+patch date: 2026-12-02
+patch modified by speedy005 (02/12/2026)
+patch base commit: c337d6c2c4d4512aa292f7028cbeb6f26eb469ef
+patch target commit: a701b1eda5a12c43216ead1d166782bc95c4583e
 patch streamboard url: https://github.com/speedy005/oscam-git.git
 patch emu repository url: https://github.com/speedy005/Oscam-emu.git
 patch emu branch: master
@@ -163,7 +163,7 @@ index 03c70f7d..af65bc5c 100644
        readers: READER_NAGRA READER_NAGRA_MERLIN READER_IRDETO READER_CONAX READER_CRYPTOWORKS READER_SECA READER_VIACCESS READER_VIDEOGUARD READER_DRE READER_TONGFANG READER_BULCRYPT READER_GRIFFIN READER_DGCRYPT
   card_readers: CARDREADER_PHOENIX CARDREADER_INTERNAL CARDREADER_SC8IN1 CARDREADER_MP35 CARDREADER_SMARGO CARDREADER_DB2COM CARDREADER_STAPI CARDREADER_STAPI5 CARDREADER_STINGER CARDREADER_DRECAS
 diff --git a/README.md b/README.md
-index db5d4d0c..5d514452 100644
+index dc13a255..5d514452 100644
 --- a/README.md
 +++ b/README.md
 @@ -1,79 +1,110 @@
@@ -172,9 +172,9 @@ index db5d4d0c..5d514452 100644
 +========================================
 +[![build](https://github.com/oscam-mirror/oscam-emu/actions/workflows/build-oscam.yml/badge.svg)](https://github.com/oscam-mirror/oscam-emu/actions/workflows/build-oscam.yml) [![sync](https://github.com/oscam-mirror/oscam-emu/actions/workflows/sync-gitlab.yml/badge.svg)](https://github.com/oscam-mirror/oscam-emu/actions/workflows/sync-gitlab.yml) [![patch](https://github.com/oscam-mirror/oscam-emu/actions/workflows/create-patch.yml/badge.svg)](https://github.com/oscam-mirror/oscam-emu/actions/workflows/create-patch.yml)
  
--[![GitLab Last Commit](https://img.shields.io/gitlab/last-commit/11?gitlab_url=https%3A%2F%2Fgit.streamboard.tv&style=for-the-badge)](https://git.streamboard.tv/common/oscam/-/commits/master)
--[![GitLab Tag](https://img.shields.io/gitlab/v/tag/11?gitlab_url=https%3A%2F%2Fgit.streamboard.tv&style=for-the-badge)](https://git.streamboard.tv/common/oscam/-/tags)
--[![GitLab License](https://img.shields.io/gitlab/license/11?gitlab_url=https%3A%2F%2Fgit.streamboard.tv&style=for-the-badge)](https://git.streamboard.tv/common/oscam/-/blob/master/COPYING)
+-[![GitLab Last Commit](https://img.shields.io/gitlab/last-commit/11?gitlab_url=https%3A%2F%2Fgit.streamboard.info&style=for-the-badge)](https://git.streamboard.info/common/oscam/-/commits/master)
+-[![GitLab Tag](https://img.shields.io/gitlab/v/tag/11?gitlab_url=https%3A%2F%2Fgit.streamboard.info&style=for-the-badge)](https://git.streamboard.info/common/oscam/-/tags)
+-[![GitLab License](https://img.shields.io/gitlab/license/11?gitlab_url=https%3A%2F%2Fgit.streamboard.info&style=for-the-badge)](https://git.streamboard.info/common/oscam/-/blob/master/COPYING)
 +Wiki
 +====
 +https://git.streamboard.tv/common/oscam/-/wikis/home
@@ -183,10 +183,10 @@ index db5d4d0c..5d514452 100644
 +License
 +=======
  
--- [Releases](https://git.streamboard.tv/common/oscam/-/commits/master)
--- [GitLab repository](https://git.streamboard.tv/common/oscam)
--- [Wiki](https://git.streamboard.tv/common/oscam/-/wikis/home)
--- [Issue tracker](https://git.streamboard.tv/common/oscam/-/issues)
+-- [Releases](https://git.streamboard.info/common/oscam/-/commits/master)
+-- [GitLab repository](https://git.streamboard.info/common/oscam)
+-- [Wiki](https://git.streamboard.info/common/oscam/-/wikis/home)
+-- [Issue tracker](https://git.streamboard.info/common/oscam/-/issues)
 -- [Support forum](https://board.streamboard.tv/forum/)
 +OSCam-Emu: Open Source CAM with Emulator
 +Copyright (C) 2009-2026 OSCam-Emu developers
@@ -196,7 +196,7 @@ index db5d4d0c..5d514452 100644
 +has been extended and worked on by many more since then.
  
 -For the latest changes and release history, see the
--[OSCam commits](https://git.streamboard.tv/common/oscam/-/commits/master) page.
+-[OSCam commits](https://git.streamboard.info/common/oscam/-/commits/master) page.
 +This program is free software: you can redistribute it and/or modify
 +it under the terms of the GNU General Public License as published by
 +the Free Software Foundation, either version 3 of the License, or
@@ -208,7 +208,7 @@ index db5d4d0c..5d514452 100644
 +MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 +GNU General Public License for more details.
  
--Project page: [git.streamboard.tv/common/oscam](https://git.streamboard.tv/common/oscam)
+-Project page: [git.streamboard.info/common/oscam](https://git.streamboard.info/common/oscam)
 +You should have received a copy of the GNU General Public License
 +along with this program.  If not, see <http://www.gnu.org/licenses/>.
  
@@ -221,7 +221,7 @@ index db5d4d0c..5d514452 100644
 -modules, and platform-specific or distribution-specific notes, please
 -refer to the OSCam wiki:
  
--- [Wiki Home](https://git.streamboard.tv/common/oscam/-/wikis/home)
+-- [Wiki Home](https://git.streamboard.info/common/oscam/-/wikis/home)
 +Version history
 +===============
  
@@ -257,7 +257,7 @@ index db5d4d0c..5d514452 100644
 +https://git.streamboard.tv/common/oscam/-/wikis/BuildingOscam
  
 -For the full text of the license, please see the
--[COPYING](https://git.streamboard.tv/common/oscam/-/blob/master/COPYING)
+-[COPYING](https://git.streamboard.info/common/oscam/-/blob/master/COPYING)
 -file in the OSCam repository.
 +For more information and examples on using the build system, please
 +see README.build and README.config files.
@@ -268,11 +268,11 @@ index db5d4d0c..5d514452 100644
 +Building OSCam-Emu for different CPUs (cross-compilation)
 +=====================================================
  
--- Browse the existing [issues](https://git.streamboard.tv/common/oscam/-/issues)
+-- Browse the existing [issues](https://git.streamboard.info/common/oscam/-/issues)
 -  and open a new issue if you find a bug or have a feature request.
--- Fork the [GitLab repository](https://git.streamboard.tv/common/oscam),
+-- Fork the [GitLab repository](https://git.streamboard.info/common/oscam),
 -  create a topic branch, and submit a merge request.
--- Check the [OSCam wiki](https://git.streamboard.tv/common/oscam/-/wikis/home)
+-- Check the [OSCam wiki](https://git.streamboard.info/common/oscam/-/wikis/home)
 -  for additional project information and guidelines.
 +First you need to install the target CPU toolchain. Already built toolchains
 +for various architectures can be downloaded from:
@@ -283,11 +283,11 @@ index db5d4d0c..5d514452 100644
 -- Man pages and text documentation are available in the
 -  `Distribution/doc` directory of the source tree.
 -- For bug reports and feature requests, please use the
--  [GitLab issue tracker](https://git.streamboard.tv/common/oscam/-/issues).
+-  [GitLab issue tracker](https://git.streamboard.info/common/oscam/-/issues).
 -- For community help and general discussion (mainly German and English),
 -  visit the [support forum](https://board.streamboard.tv/forum/).
 -- For configuration guides and examples, FAQs, and detailed documentation, see the
--  [OSCam wiki](https://git.streamboard.tv/common/oscam/-/wikis/home).
+-  [OSCam wiki](https://git.streamboard.info/common/oscam/-/wikis/home).
 +In order to cross compile OSCam-Emu you need to set CROSS variable when
 +running make. For example to compile for SH4 architecture you need
 +to run: `make CROSS=sh4-linux-` or if your cross compilers are not
@@ -459,20 +459,20 @@ index 4cda2edd..74491272 100644
  
  #endif
 diff --git a/globals.h b/globals.h
-index f6be06fa..cf177687 100644
+index 20471ad6..53db66db 100644
 --- a/globals.h
 +++ b/globals.h
 @@ -368,9 +368,9 @@
  /* ===========================
   *			constants
   * =========================== */
--#define SCM_URL					"https://git.streamboard.tv/common/oscam"
+-#define SCM_URL					"https://git.streamboard.info/common/oscam"
 +#define SCM_URL					"https://github.com/speedy005/Oscam-emu"
- #define WIKI_URL				"https://git.streamboard.tv/common/oscam/-/wikis"
+ #define WIKI_URL				"https://git.streamboard.info/common/oscam/-/wikis"
 -#define BOARD_URL				"https://board.streamboard.tv"
 +#define BOARD_URL				"https://github.com/speedy005/Oscam-emu/discussions"
  #ifndef CS_VERSION
- #define CS_VERSION				"2.26.11-11991"
+ #define CS_VERSION				"2.26.12-11996"
  #endif
 @@ -407,14 +407,18 @@
  #define CS_ECM_RINGBUFFER_MAX	0x10	// max size for ECM last responsetimes ringbuffer. Keep this set to power of 2 values!
@@ -11805,7 +11805,7 @@ index 7bdc6da3..21063266 100644
  										if(ok == 0)
  										{
 diff --git a/module-webif.c b/module-webif.c
-index b8f1939e..c25b179e 100644
+index df9e4f92..c0ec0cb5 100644
 --- a/module-webif.c
 +++ b/module-webif.c
 @@ -203,8 +203,9 @@ static void tpl_add_group_limit_vars(struct templatevars *vars)
@@ -11883,7 +11883,7 @@ index b8f1939e..c25b179e 100644
  	case R_CS378X :
  		tpl_addVar(vars, TPLAPPEND, "READERDEPENDINGCONFIG", tpl_getTpl(vars, "READERCONFIGCS378XBIT"));
  		break;
-@@ -5395,9 +5423,34 @@ static char *send_oscam_entitlement(struct templatevars *vars, struct uriparams
+@@ -5394,9 +5422,34 @@ static char *send_oscam_entitlement(struct templatevars *vars, struct uriparams
  
  					tpl_addVar(vars, TPLAPPEND, "LOGHISTORY", "<BR><BR>New Structure:<BR>");
  					char tbuffer[83];
@@ -11918,7 +11918,7 @@ index b8f1939e..c25b179e 100644
  						localtime_r(&item->start, &start_t);
  						localtime_r(&item->end, &end_t);
  
-@@ -5894,6 +5947,9 @@ static char *send_oscam_status(struct templatevars * vars, struct uriparams * pa
+@@ -5893,6 +5946,9 @@ static char *send_oscam_status(struct templatevars * vars, struct uriparams * pa
  						filtered = (type == cl->typ) || (type == 'x' && (cl->typ == 'p' || cl->typ == 'r') && (cl->reader && cl->reader->cacheex.mode));
  #else
  						filtered = (type == cl->typ);
@@ -11928,7 +11928,7 @@ index b8f1939e..c25b179e 100644
  #endif
  					}
  				}
-@@ -7506,6 +7562,9 @@ static char *send_oscam_files(struct templatevars * vars, struct uriparams * par
+@@ -7505,6 +7561,9 @@ static char *send_oscam_files(struct templatevars * vars, struct uriparams * par
  		{ "stats.info",      MNU_GBX_FSTAINF,   FTYPE_GBOX },     // id 27
  		{ "expired.info",    MNU_GBX_FEXPINF,   FTYPE_GBOX },     // id 28
  		{ "info.log",        MNU_GBX_INFOLOG,   FTYPE_GBOX },     // id 29
@@ -11938,7 +11938,7 @@ index b8f1939e..c25b179e 100644
  #endif
  		{ NULL, 0, 0 },
  	};
-@@ -7978,7 +8037,11 @@ static char *send_oscam_EMM_running(struct templatevars * vars, struct uriparams
+@@ -7977,7 +8036,11 @@ static char *send_oscam_EMM_running(struct templatevars * vars, struct uriparams
  		else if(!proxy && rdr->csystem_active)     // local active reader
  		{
  			csystem = rdr->csystem;
@@ -11951,7 +11951,7 @@ index b8f1939e..c25b179e 100644
  		}
  
  		if(csystem)
-@@ -9279,7 +9342,11 @@ static int32_t readRequest(FILE * f, IN_ADDR_T in, char **result, int8_t forcePl
+@@ -9278,7 +9341,11 @@ static int32_t readRequest(FILE * f, IN_ADDR_T in, char **result, int8_t forcePl
  	int32_t fd;
  	int8_t allocation_failed = 0;
  	struct timespec deadline;
