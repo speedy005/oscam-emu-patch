@@ -1,15 +1,15 @@
-patch version: 2.26.12-12005-802
- (85078f77)
-patch date: 2026-12-02
-patch modified by speedy005 (02/12/2026)
-patch base commit: 85078f77b751486844d862fbc8d483ba02133f10
-patch target commit: 566d3317bf7017ee98ec05f569a6004cc5a69ef9
+patch version: 2.26.12-12012-802
+ (544f1e48)
+patch date: 2026-12-03
+patch modified by speedy005 (03/12/2026)
+patch base commit: 544f1e48b52c2f6d595c528c3ae89bc9bf762b8a
+patch target commit: 14e9ad8b540a2d18676dde7edd9a2f9f74ac509b
 patch streamboard url: https://github.com/speedy005/oscam-git.git
 patch emu repository url: https://github.com/speedy005/Oscam-emu.git
 patch emu branch: master
 ---
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index 5c0efd4e..fe094c1e 100644
+index f5fe90a2..fe094c1e 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
 @@ -637,6 +637,22 @@ endif (CONFIG_STREAMRELAY MATCHES "Y" AND NOT MODULE_STREAMRELAY EQUAL 1)
@@ -35,7 +35,16 @@ index 5c0efd4e..fe094c1e 100644
  execute_process (COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/config.sh --show-valid OUTPUT_VARIABLE config_vars_string OUTPUT_STRIP_TRAILING_WHITESPACE)
  string(REGEX MATCHALL "[A-Z0-9_]+" config_vars ${config_vars_string})
  
-@@ -1016,6 +1032,24 @@ endif( HAVE_LIBRT OR HAVE_LIBRT_STATIC)
+@@ -762,8 +778,6 @@ if (NOT HAVE_CLOCK_GETTIME)
+ endif ()
+ if (BUILD_TESTS)
+ 	# Test binary stays plain: no sign/upx — see Makefile rationale.
+-	enable_testing ()
+-	add_test (NAME oscam-tests COMMAND ${exe_name})
+ 	add_custom_target (run-tests COMMAND ${CMAKE_COMMAND} -E echo "Running ${exe_name}..." COMMAND ./${exe_name} DEPENDS ${exe_name} WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR})
+ else (BUILD_TESTS)
+ 	if (WITH_SIGNING EQUAL 1)
+@@ -1018,6 +1032,24 @@ endif( HAVE_LIBRT OR HAVE_LIBRT_STATIC)
  
  #--------------------------------------------------------------------------------
  
@@ -60,7 +69,7 @@ index 5c0efd4e..fe094c1e 100644
  #----------------------- installation -----------------------------
  
  file (GLOB config_files "${CMAKE_CURRENT_SOURCE_DIR}/Distribution/oscam.*")
-@@ -1124,4 +1158,11 @@ if (HAVE_LIBDVBCSA)
+@@ -1126,4 +1158,11 @@ if (HAVE_LIBDVBCSA)
  	endif (LIBDVBCSADIR)
  endif (HAVE_LIBDVBCSA)
  
@@ -139,9 +148,18 @@ index a43c9db6..d26f3a10 100644
  	  1 = send keepalive messages to keep connection to remote CCCam server up, default:0
  
 diff --git a/Makefile b/Makefile
-index 71546d11..374a2514 100644
+index e4a83b80..374a2514 100644
 --- a/Makefile
 +++ b/Makefile
+@@ -2,7 +2,7 @@ SHELL = /bin/sh
+ 
+ .SUFFIXES:
+ .SUFFIXES: .o .c
+-.PHONY: all tests run-tests help README.build README.config simple default debug config menuconfig allyesconfig allnoconfig defconfig clean distclean submodules
++.PHONY: all tests help README.build README.config simple default debug config menuconfig allyesconfig allnoconfig defconfig clean distclean submodules
+ 
+ VER        := $(shell ./config.sh --oscam-version)
+ GIT_SHA    := $(shell ./config.sh --oscam-commit)
 @@ -28,6 +28,9 @@ ifeq ($(uname_S),Darwin)
  	LINKER_VER_OPT:=-Wl,-v
  endif
@@ -185,6 +203,18 @@ index 71546d11..374a2514 100644
  SRC-$(CONFIG_CS_CACHEEX) += module-csp.c
  SRC-$(CONFIG_CW_CYCLE_CHECK) += module-cw-cycle-check.c
  SRC-$(CONFIG_WITH_AZBOX) += module-dvbapi-azbox.c
+@@ -552,10 +581,7 @@ $(OBJDIR)/%.o: %.c Makefile
+ -include $(subst .o,.d,$(OBJ))
+ 
+ tests:
+-	@$(MAKE) --no-print-directory BUILD_TESTS=1 BUILD_DIR=$(TESTS_BUILD_DIR) OSCAM_BIN=$(TESTS_BIN)
+-
+-run-tests: tests
+-	./$(TESTS_BIN)
++	@-$(MAKE) --no-print-directory BUILD_TESTS=1 BUILD_DIR=$(TESTS_BUILD_DIR) OSCAM_BIN=$(TESTS_BIN)
+ 
+ config:
+ 	$(SHELL) ./config.sh --gui
 diff --git a/README.config b/README.config
 index 03c70f7d..af65bc5c 100644
 --- a/README.config
@@ -510,8 +540,24 @@ index 4cda2edd..74491272 100644
 +extern const struct s_cardreader cardreader_emu;
  
  #endif
+diff --git a/devtools/extract_config.sh b/devtools/extract_config.sh
+index 7198a585..1e35d033 100755
+--- a/devtools/extract_config.sh
++++ b/devtools/extract_config.sh
+@@ -4,9 +4,9 @@ if [ "$1" = "" ]
+ then
+ 	echo "Extract OSCam config from OSCam binary"
+ 	echo
+-	echo "  Usage: $(basename "$0") oscam_binary"
++	echo "  Usage: `basename $0` oscam_binary"
+ 	echo
+ 	exit 1
+ fi
+ 
+-strings "$1" | sed -n 's/^CFG~//p' | openssl enc -d -base64 | gzip -d 2>/dev/null
++strings $1 | sed -n 's/^CFG~//p' | openssl enc -d -base64 | gzip -d 2>/dev/null
 diff --git a/globals.h b/globals.h
-index 2f565e93..ba4de39a 100644
+index 3139f491..5e73c02d 100644
 --- a/globals.h
 +++ b/globals.h
 @@ -368,9 +368,9 @@
@@ -524,7 +570,7 @@ index 2f565e93..ba4de39a 100644
 -#define BOARD_URL				"https://board.streamboard.tv"
 +#define BOARD_URL				"https://github.com/speedy005/Oscam-emu/discussions"
  #ifndef CS_VERSION
- #define CS_VERSION				"2.26.12-12005"
+ #define CS_VERSION				"2.26.12-12012"
  #endif
 @@ -407,14 +407,18 @@
  #define CS_ECM_RINGBUFFER_MAX	0x10	// max size for ECM last responsetimes ringbuffer. Keep this set to power of 2 values!
@@ -576,7 +622,20 @@ index 2f565e93..ba4de39a 100644
  	uint32_t		cc_id;
  	int8_t			cc_keepalive;
  	int8_t			cc_hop;							// For non-cccam reader: hop for virtual cards
-@@ -1990,6 +2003,11 @@ struct s_reader										// contains device info, reader info and card info
+@@ -1925,10 +1938,8 @@ struct s_reader										// contains device info, reader info and card info
+ 	int32_t			maxparallel;						// max parallel active services, 0 = unlimited (default)
+ 	float			parallelfactor;						// zapping tolerance multiplier (default: 2.0)
+ 	int32_t			paralleltimeout;					// timeout buffer in ms after expected ECM (default: 1000)
+-	struct s_parallel_slot	*parallel_slots;			// regular service tracking (size: parallel_slots_size)
+-	struct s_parallel_slot	*parallel_slots_prov;		// pending service tracking (size: parallel_slots_prov_size)
+-	int32_t			parallel_slots_size;				// allocated entries in parallel_slots
+-	int32_t			parallel_slots_prov_size;			// allocated entries in parallel_slots_prov
++	struct s_parallel_slot	*parallel_slots;			// regular service tracking (size: maxparallel)
++	struct s_parallel_slot	*parallel_slots_prov;		// pending service tracking (size: maxparallel * parallelfactor, rounded)
+ 	LLIST			*blocked_services;					// list of s_blocked_client for dropped services
+ 	CS_MUTEX_LOCK	parallel_lock;						// lock for parallel_slots access
+ 	int8_t			parallel_full;						// flag: 1 if reader is at capacity limit
+@@ -1992,6 +2003,11 @@ struct s_reader										// contains device info, reader info and card info
  #ifdef MODULE_GHTTP
  	uint8_t			ghttp_use_ssl;
  #endif
@@ -588,7 +647,7 @@ index 2f565e93..ba4de39a 100644
  #ifdef READER_CONAX
  	uint8_t			cnxlastecm;						// == 0 - last ecm has not been paired ecm, > 0 last ecm has been paired ecm
  #endif
-@@ -2525,6 +2543,10 @@ struct s_config
+@@ -2527,6 +2543,10 @@ struct s_config
  #else
  #define DEFAULT_STREAM_SOURCE_PORT 8001 //Enigma2
  #endif
@@ -599,7 +658,7 @@ index 2f565e93..ba4de39a 100644
  #endif
  
  	int32_t			max_cache_time;					// seconds ecms are stored in ecmcwcache
-@@ -2710,12 +2732,18 @@ bool boxtype_is(const char *boxtype);
+@@ -2712,12 +2732,18 @@ bool boxtype_is(const char *boxtype);
  bool boxname_is(const char *boxname);
  const char *boxtype_get(void);
  const char *boxname_get(void);
@@ -618,7 +677,7 @@ index 2f565e93..ba4de39a 100644
  static inline bool caid_is_betacrypt(uint16_t caid) { return caid >> 8 == 0x17; }
  static inline bool caid_is_nagra(uint16_t caid) { return caid >> 8 == 0x18; }
  static inline bool caid_is_bulcrypt(uint16_t caid) { return caid == 0x5581 || caid == 0x4AEE; }
-@@ -2733,4 +2761,8 @@ static inline uint8_t get_ecm_mode(const ECM_REQUEST *er) {
+@@ -2735,4 +2761,8 @@ static inline uint8_t get_ecm_mode(const ECM_REQUEST *er) {
  #endif
  const char *get_cardsystem_desc_by_caid(uint16_t caid);
  
@@ -821,9 +880,23 @@ index 06e4dd6e..4a335837 100644
  	er->caid = b2i(2, buf + 10);
  	er->prid = b2i(4, buf + 12);
 diff --git a/module-cccam.c b/module-cccam.c
-index a68360b6..a470d83f 100644
+index bbb869a1..a470d83f 100644
 --- a/module-cccam.c
 +++ b/module-cccam.c
+@@ -805,11 +805,11 @@ int32_t cc_msg_recv(struct s_client *cl, uint8_t *buf, int32_t maxlen)
+ 	int32_t size = (buf[2] << 8) | buf[3];
+ 	if(size) // check if any data is expected in msg
+ 	{
+-		if(size > maxlen - 4)
++		if(size > maxlen)
+ 		{
+ 			cs_writeunlock(__func__, &cc->lockcmd);
+ 			cs_log_dbg(cl->typ == 'c' ? D_CLIENT : D_READER, "%s message too big (size=%d max=%d)",
+-						getprefix(), size, maxlen - 4);
++						getprefix(), size, maxlen);
+ 			return 0;
+ 		}
+ 
 @@ -1009,7 +1009,7 @@ int32_t cc_send_cli_data(struct s_client *cl)
  
  	memcpy(buf, rdr->r_usr, sizeof(rdr->r_usr));
@@ -852,6 +925,27 @@ index a68360b6..a470d83f 100644
  			{
  				xcard = ncard; // remember card (D+ / 1810 fix) if request has no provider, but card has
  			}
+@@ -4082,11 +4083,6 @@ int32_t cc_recv(struct s_client *cl, uint8_t *buf, int32_t l)
+ 		return -1;
+ 	}
+ 
+-	if(l > CC_MAXMSGSIZE)
+-	{
+-		l = CC_MAXMSGSIZE;
+-	}
+-
+ 	n = cc_msg_recv(cl, buf, l); // recv and decrypt msg
+ 	//cs_log_dump_dbg(D_CLIENT, buf, n, "cccam: received %d bytes from %s", n, remote_txt());
+ 
+@@ -4459,7 +4455,7 @@ int32_t cc_srv_connect(struct s_client *cl)
+ 	memset(buf, 0, CC_MAXMSGSIZE);
+ 	i = cc_msg_recv(cl, buf, CC_MAXMSGSIZE - 1);
+ 
+-	if(i <= 0)
++	if(i < 0)
+ 	{
+ 		return -1;
+ 	}
 diff --git a/module-cccshare.c b/module-cccshare.c
 index c745844a..b9461493 100644
 --- a/module-cccshare.c
@@ -10812,6 +10906,74 @@ index 00000000..b6ffb467
 +}
 +
 +#endif // WITH_EMU
+diff --git a/module-gbox.c b/module-gbox.c
+index d163403f..45c0991b 100644
+--- a/module-gbox.c
++++ b/module-gbox.c
+@@ -1243,40 +1243,29 @@ static int8_t gbox_incoming_ecm(struct s_client *cli, uint8_t *data, int32_t n)
+ 		return -1;
+ 	}
+ 
+-	int32_t sct_len = ((data[19] & 0x0f) << 8) | data[20];
+-	int32_t ecmlen = sct_len + 3;
+-
+ 	// No ECMs with length < MIN_LENGTH expected
+-	if(sct_len < MIN_ECM_LENGTH || ecmlen > MAX_ECM_SIZE)
++	if ((((data[19] & 0x0f) << 8) | data[20]) < MIN_ECM_LENGTH)
+ 	{
+ 		return -1;
+ 	}
+ 
+-	int32_t dist = data[n - 15];
+-
+ 	// GBOX_MAX_HOPS not violated
+-	if(dist + 1 > GBOX_MAXHOPS)
++	if (data[n - 15] + 1 > GBOX_MAXHOPS)
+ 	{
+-		cs_log("-> incoming ECM distance: %d > max ECM distance: %d", dist + 1, GBOX_MAXHOPS);
++		cs_log("-> incoming ECM distance: %d > max ECM distance: %d", data[n - 15] + 1, GBOX_MAXHOPS);
+ 		return -1;
+ 	}
+ 
+ 	// ECM must not take more hops than allowed by gbox_reshare
+-	if(dist + 1 > cli->reader->gbox_reshare)
+-	{
+-		cs_log("-> incoming ECM dist: %d more than allowed from specified gbox_reshare: %d", dist + 1, cli->reader->gbox_reshare);
+-		return -1;
+-	}
+-
+-	// Validate ECM, 10-byte metadata, card entries (at least 1), routing bytes, distance, and 14-byte checkcodes
+-	int32_t card_bytes = (data[16] ? data[16] : 1) * 3;
+-	if(18 + ecmlen + 10 + card_bytes + dist + 15 > n)
++	if (data[n - 15] + 1 > cli->reader->gbox_reshare)
+ 	{
++		cs_log("-> incoming ECM dist: %d more than allowed from specified gbox_reshare: %d", data[n - 15] + 1, cli->reader->gbox_reshare);
+ 		return -1;
+ 	}
+ 
+ 	// Check for blocked peers
+-	uint16_t requesting_peer = b2i(2, data + 18 + ecmlen);
++	uint16_t requesting_peer = data[(((data[19] & 0x0f) << 8) | data[20]) + 21] << 8 |
++								data[(((data[19] & 0x0f) << 8) | data[20]) + 22];
+ 
+ 	if (is_blocked_peer(requesting_peer))
+ 	{
+@@ -1309,7 +1298,14 @@ static int8_t gbox_incoming_ecm(struct s_client *cli, uint8_t *data, int32_t n)
+ 	}
+ 
+ 	er->idx = peer->ecm_idx++;
+-	er->ecmlen = ecmlen;
++	er->ecmlen = SCT_LEN(ecm);
++
++	if(er->ecmlen < 3 || er->ecmlen > MAX_ECM_SIZE || er->ecmlen + 18 > n)
++	{
++		NULLFREE(ere);
++		NULLFREE(er);
++		return -1;
++	}
+ 
+ 	er->pid = b2i(2, data + 10);
+ 	er->srvid = b2i(2, data + 12);
 diff --git a/module-ghttp.c b/module-ghttp.c
 index cf444706..327e80bb 100644
 --- a/module-ghttp.c
@@ -11309,6 +11471,184 @@ index cf444706..327e80bb 100644
  	}
  }
  
+diff --git a/module-monitor.c b/module-monitor.c
+index 1a9fd017..253e7f0c 100644
+--- a/module-monitor.c
++++ b/module-monitor.c
+@@ -59,36 +59,58 @@ static int8_t monitor_auth_client(char *usr, char *pwd)
+ 	{
+ 		if(account->monlvl && streq(usr, account->usr) && streq(pwd, account->pwd))
+ 		{
++			module_data->auth = 1;
+ 			break;
+ 		}
+ 	}
+-	if(!account)
++	if(!module_data->auth)
+ 	{
+ 		cs_auth_client(cur_cl, (struct s_auth *)0, "invalid account");
+ 		return -1;
+ 	}
+ 	if(cs_auth_client(cur_cl, account, NULL))
+ 		{ return -1; }
+-	module_data->auth = 1;
+ 	return 0;
+ }
+ 
+-static struct s_auth *secmon_find_account(const uint8_t *ucrc, struct aes_keys *aes_keys)
++static int32_t secmon_auth_client(uint8_t *ucrc)
+ {
+-	uint32_t crc = b2i(4, ucrc);
++	uint32_t crc;
+ 	struct s_auth *account;
++	struct s_client *cur_cl = cur_client();
++	struct monitor_data *module_data = cur_cl->module_data;
+ 	uint8_t md5tmp[MD5_DIGEST_LENGTH];
+ 
+-	for(account = cfg.account; account; account = account->next)
++	if(module_data->auth)
++	{
++		int32_t s = memcmp(module_data->ucrc, ucrc, 4);
++		if(s)
++			{ cs_log("wrong user-crc or garbage !?"); }
++		return !s;
++	}
++
++	cur_cl->crypted = 1;
++	crc = (ucrc[0] << 24) | (ucrc[1] << 16) | (ucrc[2] << 8) | ucrc[3];
++
++	for(account = cfg.account; (account) && (!module_data->auth); account = account->next)
+ 	{
+-		if(account->monlvl &&
+-			crc == crc32(0L, MD5((uint8_t *)account->usr, cs_strlen(account->usr), md5tmp), MD5_DIGEST_LENGTH))
++			if((account->monlvl) &&
++				(crc == crc32(0L, MD5((uint8_t *)account->usr, cs_strlen(account->usr), md5tmp), MD5_DIGEST_LENGTH)))
+ 		{
+-			aes_set_key(aes_keys, (char *)MD5((uint8_t *)ESTR(account->pwd), cs_strlen(ESTR(account->pwd)), md5tmp));
+-			return account;
++			memcpy(module_data->ucrc, ucrc, 4);
++			aes_set_key(&module_data->aes_keys, (char *)MD5((uint8_t *)ESTR(account->pwd), cs_strlen(ESTR(account->pwd)), md5tmp));
++			if(cs_auth_client(cur_cl, account, NULL))
++				{ return -1; }
++			module_data->auth = 1;
+ 		}
+ 	}
+-	return NULL;
++
++	if(!module_data->auth)
++	{
++		cs_auth_client(cur_cl, (struct s_auth *)0, "invalid user");
++		return -1;
++	}
++	return module_data->auth;
+ }
+ 
+ int32_t monitor_send_idx(struct s_client *cl, char *txt)
+@@ -124,88 +146,52 @@ int32_t monitor_send_idx(struct s_client *cl, char *txt)
+ static int32_t monitor_recv(struct s_client *client, uint8_t *buf, int32_t UNUSED(buflen))
+ {
+ 	int32_t n = recv_from_udpipe(buf);
+-	if(n <= 0)
+-		{ return -1; }
++	if(!n)
++		{ return buf[0] = 0; }
+ 	if(!client->module_data && !cs_malloc(&client->module_data, sizeof(struct monitor_data)))
+-		{ return -1; }
+-	struct monitor_data *module_data = client->module_data;
++		{ return 0; }
+ 	if(buf[0] == '&')
+ 	{
+ 		int32_t bsize;
+-		struct s_auth *account = NULL;
+-
+-		if(module_data->auth && !client->crypted)
+-			{ return -1; }
+-		if(n < 21 || ((n - 5) & 15)) // 5-byte header + full 16-byte AES blocks
++		if(n < 21) // 5+16 is minimum
+ 		{
+-			cs_log(n < 21 ? "packet too small!" : "packet-size mismatch !");
+-			if(!module_data->auth)
+-				{ cs_disconnect_client(client); }
+-			return -1;
++			cs_log("packet too small!");
++			return buf[0] = 0;
+ 		}
+-		if(module_data->auth)
++		int32_t res = secmon_auth_client(buf + 1);
++		if(res == -1)
+ 		{
+-			if(memcmp(module_data->ucrc, buf + 1, 4))
+-			{
+-				cs_log("wrong user-crc or garbage !?");
+-				return -1;
+-			}
++			cs_disconnect_client(client);
++			return 0;
+ 		}
+-		else
++		if(!res)
+ 		{
+-			account = secmon_find_account(buf + 1, &module_data->aes_keys);
+-			if(!account)
+-			{
+-				client->crypted = 1;
+-				cs_auth_client(client, (struct s_auth *)0, "invalid user");
+-				cs_disconnect_client(client);
+-				return -1;
+-			}
++			return buf[0] = 0;
+ 		}
++		struct monitor_data *module_data = client->module_data;
+ 		aes_decrypt(&module_data->aes_keys, buf + 5, 16);
+ 		bsize = boundary(4, buf[9] + 5) + 5;
+ 		if(n < bsize)
+ 		{
+ 			cs_log("packet-size mismatch !");
+-			if(!module_data->auth)
+-				{ cs_disconnect_client(client); }
+-			return -1;
++			return buf[0] = 0;
+ 		}
+ 		aes_decrypt(&module_data->aes_keys, buf + 21, n - 21);
+ 		uint8_t tmp[10];
+ 		if(memcmp(buf + 5, i2b_buf(4, crc32(0L, buf + 10, n - 10), tmp), 4))
+ 		{
+ 			cs_log("CRC error ! wrong password ?");
+-			if(!module_data->auth)
+-			{
+-				client->crypted = 1;
+-				cs_auth_client(client, (struct s_auth *)0, "invalid password");
+-				cs_disconnect_client(client);
+-			}
+-			return -1;
+-		}
+-		if(!module_data->auth)
+-		{
+-			client->crypted = 1;
+-			if(cs_auth_client(client, account, NULL))
+-			{
+-				cs_disconnect_client(client);
+-				return -1;
+-			}
+-			memcpy(module_data->ucrc, buf + 1, 4);
+-			module_data->auth = 1;
++			return buf[0] = 0;
+ 		}
+ 		n = buf[9];
+ 		memmove(buf, buf + 10, n);
+ 	}
+ 	else
+ 	{
+-		if(client->crypted)
+-			{ return -1; }
+ 		if(monitor_check_ip() == -1)
+ 		{
+ 			cs_disconnect_client(client);
+-			return -1;
++			return 0;
+ 		}
+ 	}
+ 	buf[n] = '\0';
 diff --git a/module-newcamd-des.h b/module-newcamd-des.h
 index 7b048140..624cc193 100644
 --- a/module-newcamd-des.h
@@ -12705,6 +13045,95 @@ index f43ff557..d76daceb 100644
  #endif // MODULE_STREAMRELAY
  
  #endif // MODULE_STREAMRELAY_H_
+diff --git a/module-webif-lib.c b/module-webif-lib.c
+index e8b2df3f..d48b777c 100644
+--- a/module-webif-lib.c
++++ b/module-webif-lib.c
+@@ -205,12 +205,6 @@ void calculate_nonce(char *nonce, char *result, char *opaque)
+ 	}
+ }
+ 
+-static void md5_update_str(MD5_CTX *ctx, const char *s)
+-{
+-	if(s && *s)
+-		{ MD5_Update(ctx, (const unsigned char *)s, (unsigned int)cs_strlen(s)); }
+-}
+-
+ /* Checks if authentication is correct. Returns -1 if not correct, 1 if correct and 2 if nonce isn't valid anymore.
+    Note that authstring will be modified. */
+ int32_t check_auth(char *authstring, char *method, char *path, IN_ADDR_T addr, char *expectednonce, char *opaque)
+@@ -224,20 +218,11 @@ int32_t check_auth(char *authstring, char *method, char *path, IN_ADDR_T addr, c
+ 	char *uri = "";
+ 	char *username = "";
+ 	char *expectedPassword = cfg.http_pwd;
+-	char *pch = authstring;
++	char *pch = authstring + 22;
+ 	char *pch2;
+ 	char *saveptr1 = NULL;
+ 	memset(opaque, 0, (MD5_DIGEST_LENGTH * 2) + 1);
+ 
+-	if(strncasecmp(pch, "Authorization:", 14) == 0) { pch += 14; }
+-	while(pch[0] == ' ' || pch[0] == '\t') { ++pch; }
+-	if(strncasecmp(pch, "Digest", 6) != 0 || (pch[6] != ' ' && pch[6] != '\t'))
+-	{
+-		cs_log("unauthorized access from %s - invalid credentials", cs_inet_ntoa(addr));
+-		return 0;
+-	}
+-	pch += 7;
+-
+ 	for(pch = strtok_r(pch, ",", &saveptr1); pch; pch = strtok_r(NULL, ",", &saveptr1))
+ 	{
+ 		pch2 = pch;
+@@ -285,38 +270,19 @@ int32_t check_auth(char *authstring, char *method, char *path, IN_ADDR_T addr, c
+ 	}
+ 	if(uriok == 1 && streq(username, cfg.http_user))
+ 	{
++		char A1tmp[3 + cs_strlen(username) + cs_strlen(AUTHREALM) + cs_strlen(expectedPassword)];
+ 		char A1[(MD5_DIGEST_LENGTH * 2) + 1], A2[(MD5_DIGEST_LENGTH * 2) + 1], A3[(MD5_DIGEST_LENGTH * 2) + 1];
+ 		uint8_t md5tmp[MD5_DIGEST_LENGTH];
+-		MD5_CTX ctx;
+-
+-		MD5_Init(&ctx);
+-		md5_update_str(&ctx, username);
+-		md5_update_str(&ctx, ":");
+-		md5_update_str(&ctx, AUTHREALM);
+-		md5_update_str(&ctx, ":");
+-		md5_update_str(&ctx, expectedPassword);
+-		MD5_Final(md5tmp, &ctx);
+-		char_to_hex(md5tmp, MD5_DIGEST_LENGTH, (uint8_t *)A1);
+-
+-		MD5_Init(&ctx);
+-		md5_update_str(&ctx, method);
+-		md5_update_str(&ctx, ":");
+-		md5_update_str(&ctx, uri);
+-		MD5_Final(md5tmp, &ctx);
+-		char_to_hex(md5tmp, MD5_DIGEST_LENGTH, (uint8_t *)A2);
+-
+-		MD5_Init(&ctx);
+-		md5_update_str(&ctx, A1);
+-		md5_update_str(&ctx, ":");
+-		md5_update_str(&ctx, authnonce);
+-		md5_update_str(&ctx, ":");
+-		md5_update_str(&ctx, authnc);
+-		md5_update_str(&ctx, ":");
+-		md5_update_str(&ctx, authcnonce);
+-		md5_update_str(&ctx, ":auth:");
+-		md5_update_str(&ctx, A2);
+-		MD5_Final(md5tmp, &ctx);
+-		char_to_hex(md5tmp, MD5_DIGEST_LENGTH, (uint8_t *)A3);
++		snprintf(A1tmp, sizeof(A1tmp), "%s:%s:%s", username, AUTHREALM, expectedPassword);
++		char_to_hex(MD5((uint8_t *)A1tmp, cs_strlen(A1tmp), md5tmp), MD5_DIGEST_LENGTH, (uint8_t *)A1);
++
++		char A2tmp[2 + cs_strlen(method) + cs_strlen(uri)];
++		snprintf(A2tmp, sizeof(A2tmp), "%s:%s", method, uri);
++		char_to_hex(MD5((uint8_t *)A2tmp, cs_strlen(A2tmp), md5tmp), MD5_DIGEST_LENGTH, (uint8_t *)A2);
++
++		char A3tmp[10 + cs_strlen(A1) + cs_strlen(A2) + cs_strlen(authnonce) + cs_strlen(authnc) + cs_strlen(authcnonce)];
++		snprintf(A3tmp, sizeof(A3tmp), "%s:%s:%s:%s:auth:%s", A1, authnonce, authnc, authcnonce, A2);
++		char_to_hex(MD5((uint8_t *)A3tmp, cs_strlen(A3tmp), md5tmp), MD5_DIGEST_LENGTH, (uint8_t *)A3);
+ 
+ 		if(strcmp(A3, authresponse) == 0)
+ 		{
 diff --git a/module-webif-tpl.c b/module-webif-tpl.c
 index 7bdc6da3..21063266 100644
 --- a/module-webif-tpl.c
@@ -12718,10 +13147,41 @@ index 7bdc6da3..21063266 100644
  										if(ok == 0)
  										{
 diff --git a/module-webif.c b/module-webif.c
-index 0711a891..c0ec0cb5 100644
+index 05b81e99..5d0e0c44 100644
 --- a/module-webif.c
 +++ b/module-webif.c
-@@ -203,8 +203,9 @@ static void tpl_add_group_limit_vars(struct templatevars *vars)
+@@ -68,30 +68,6 @@ static uint8_t useLocal = 1;
+ static int8_t httpthread_running = 0;
+ static pthread_t httpthread;
+ static int32_t sock;
+-#define WEBIF_MAX_WORKERS 64
+-static pthread_mutex_t webif_worker_lock = PTHREAD_MUTEX_INITIALIZER;
+-static int32_t webif_active_workers = 0;
+-
+-static int8_t webif_worker_acquire(void)
+-{
+-	int8_t acquired = 0;
+-	SAFE_MUTEX_LOCK(&webif_worker_lock);
+-	if(webif_active_workers < WEBIF_MAX_WORKERS)
+-	{
+-		webif_active_workers++;
+-		acquired = 1;
+-	}
+-	SAFE_MUTEX_UNLOCK(&webif_worker_lock);
+-	return acquired;
+-}
+-
+-static void webif_worker_release(void)
+-{
+-	SAFE_MUTEX_LOCK(&webif_worker_lock);
+-	if(webif_active_workers > 0)
+-		{ webif_active_workers--; }
+-	SAFE_MUTEX_UNLOCK(&webif_worker_lock);
+-}
+ enum refreshtypes { REFR_ACCOUNTS, REFR_READERS, REFR_CLIENTS, REFR_SERVER, REFR_ANTICASC, REFR_SERVICES };
+ 
+ static void setWebifTCPTimeouts(int32_t fd)
+@@ -227,8 +203,9 @@ static void tpl_add_group_limit_vars(struct templatevars *vars)
  #define MNU_GBX_FSTAINF     27
  #define MNU_GBX_FEXPINF     28
  #define MNU_GBX_INFOLOG     29
@@ -12732,7 +13192,7 @@ index 0711a891..c0ec0cb5 100644
  
  static void set_status_info_var(struct templatevars *vars, char *varname, int no_data, char *fmt, double value)
  {
-@@ -659,43 +660,17 @@ static void setActiveSubMenu(struct templatevars *vars, int8_t active)
+@@ -683,43 +660,17 @@ static void setActiveSubMenu(struct templatevars *vars, int8_t active)
  	}
  }
  
@@ -12780,7 +13240,7 @@ index 0711a891..c0ec0cb5 100644
  	for(i = 0; i < cnt; i++)
  	{
  		char *token = (*params).params[i];
-@@ -1210,102 +1185,93 @@ static char *send_oscam_config_gbox(struct templatevars *vars, struct uriparams
+@@ -1234,102 +1185,93 @@ static char *send_oscam_config_gbox(struct templatevars *vars, struct uriparams
  	 */
  	if(streq(getParam(params, "action"), "Online peers"))
  	{
@@ -12948,7 +13408,7 @@ index 0711a891..c0ec0cb5 100644
  	}
  
  	tpl_addVar(vars, TPLADD, "HOSTNAME", xml_encode(vars, cfg.gbox_hostname));
-@@ -1425,6 +1391,11 @@ static char *send_oscam_config_streamrelay(struct templatevars *vars, struct uri
+@@ -1449,6 +1391,11 @@ static char *send_oscam_config_streamrelay(struct templatevars *vars, struct uri
  
  	tpl_printf(vars, TPLADD, "STREAM_RELAY_BUFFER_TIME", "%d", cfg.stream_relay_buffer_time);
  	tpl_printf(vars, TPLADD, "STREAM_RELAY_RECONNECT_COUNT", "%d", cfg.stream_relay_reconnect_count);
@@ -12960,7 +13420,7 @@ index 0711a891..c0ec0cb5 100644
  
  	tpl_printf(vars, TPLADD, "TMP", "STREAMCONFIGCLIENTSELECTED%d", cfg.stream_display_client);
  	tpl_addVar(vars, TPLADD, tpl_getVar(vars, "TMP"), "selected");
-@@ -1445,15 +1416,12 @@ static char *send_oscam_config_cccam(struct templatevars *vars, struct uriparams
+@@ -1469,15 +1416,12 @@ static char *send_oscam_config_cccam(struct templatevars *vars, struct uriparams
  
  	if(strcmp(getParam(params, "button"), "Refresh list") == 0)
  	{
@@ -12980,7 +13440,7 @@ index 0711a891..c0ec0cb5 100644
  	}
  
  	webif_save_config("cccam", vars, params);
-@@ -1968,7 +1936,7 @@ static char *send_oscam_reader(struct templatevars *vars, struct uriparams *para
+@@ -1992,7 +1936,7 @@ static char *send_oscam_reader(struct templatevars *vars, struct uriparams *para
  	if(!apicall) { setActiveMenu(vars, MNU_READERS); }
  	if(!apicall)
  	{
@@ -12989,7 +13449,7 @@ index 0711a891..c0ec0cb5 100644
  		{
  			clear_all_rdr_stats();
  		}
-@@ -1976,17 +1944,17 @@ static char *send_oscam_reader(struct templatevars *vars, struct uriparams *para
+@@ -2000,17 +1944,17 @@ static char *send_oscam_reader(struct templatevars *vars, struct uriparams *para
  
  	tpl_addVar(vars, TPLADD, "READERACTIONCOLS", config_enabled(WITH_LB) ? "6" : "5");
  
@@ -13010,7 +13470,7 @@ index 0711a891..c0ec0cb5 100644
  		{
  			refresh_oscam(REFR_READERS);
  			refresh_oscam(REFR_ACCOUNTS);
-@@ -2064,7 +2032,7 @@ static char *send_oscam_reader(struct templatevars *vars, struct uriparams *para
+@@ -2088,7 +2032,7 @@ static char *send_oscam_reader(struct templatevars *vars, struct uriparams *para
  		}
  	}
  
@@ -13019,7 +13479,7 @@ index 0711a891..c0ec0cb5 100644
  	{
  		rdr = get_reader_by_label(getParam(params, "label"));
  		if(rdr)
-@@ -2507,8 +2475,6 @@ static char *send_oscam_reader_config(struct templatevars *vars, struct uriparam
+@@ -2531,8 +2475,6 @@ static char *send_oscam_reader_config(struct templatevars *vars, struct uriparam
  
  	if(strcmp(getParam(params, "action"), "Add") == 0)
  	{
@@ -13028,7 +13488,7 @@ index 0711a891..c0ec0cb5 100644
  		// Add new reader
  		struct s_reader *newrdr;
  		if(!cs_malloc(&newrdr, sizeof(struct s_reader))) { return "0"; }
-@@ -2526,53 +2492,52 @@ static char *send_oscam_reader_config(struct templatevars *vars, struct uriparam
+@@ -2550,53 +2492,52 @@ static char *send_oscam_reader_config(struct templatevars *vars, struct uriparam
  	}
  	else if(strcmp(getParam(params, "action"), "Save") == 0)
  	{
@@ -13121,7 +13581,7 @@ index 0711a891..c0ec0cb5 100644
  	}
  
  	rdr = get_reader_by_label(reader_);
-@@ -3350,6 +3315,8 @@ static char *send_oscam_reader_config(struct templatevars *vars, struct uriparam
+@@ -3374,6 +3315,8 @@ static char *send_oscam_reader_config(struct templatevars *vars, struct uriparam
  	tpl_printf(vars, TPLADD, "RESHARE",      "%d", cfg.cc_reshare);
  	tpl_printf(vars, TPLADD, "CCCRECONNECT", "%d", rdr->cc_reconnect);
  
@@ -13130,7 +13590,7 @@ index 0711a891..c0ec0cb5 100644
  	if(rdr->cc_keepalive)
  		{ tpl_addVar(vars, TPLADD, "KEEPALIVECHECKED", "checked"); }
  #endif
-@@ -3387,6 +3354,23 @@ static char *send_oscam_reader_config(struct templatevars *vars, struct uriparam
+@@ -3411,6 +3354,23 @@ static char *send_oscam_reader_config(struct templatevars *vars, struct uriparam
  	tpl_addVar(vars, TPLADD, "USERSCRIPT", rdr->userscript);
  #endif
  
@@ -13154,7 +13614,7 @@ index 0711a891..c0ec0cb5 100644
  	tpl_addVar(vars, TPLADD, "PROTOCOL", reader_get_type_desc(rdr, 0));
  
  	// Show only parameters which needed for the reader
-@@ -3408,6 +3392,9 @@ static char *send_oscam_reader_config(struct templatevars *vars, struct uriparam
+@@ -3432,6 +3392,9 @@ static char *send_oscam_reader_config(struct templatevars *vars, struct uriparam
  	case R_CAMD35 :
  		tpl_addVar(vars, TPLAPPEND, "READERDEPENDINGCONFIG", tpl_getTpl(vars, "READERCONFIGCAMD35BIT"));
  		break;
@@ -13164,7 +13624,7 @@ index 0711a891..c0ec0cb5 100644
  	case R_CS378X :
  		tpl_addVar(vars, TPLAPPEND, "READERDEPENDINGCONFIG", tpl_getTpl(vars, "READERCONFIGCS378XBIT"));
  		break;
-@@ -3504,7 +3491,7 @@ static char *send_oscam_reader_stats(struct templatevars *vars, struct uriparams
+@@ -3528,7 +3491,7 @@ static char *send_oscam_reader_stats(struct templatevars *vars, struct uriparams
  					"disabled", "stopped"
  					};
  
@@ -13173,7 +13633,7 @@ index 0711a891..c0ec0cb5 100644
  	{
  		char *rcs = getParam(params, "rc");
  		int32_t retval = 0;
-@@ -3526,7 +3513,7 @@ static char *send_oscam_reader_stats(struct templatevars *vars, struct uriparams
+@@ -3550,7 +3513,7 @@ static char *send_oscam_reader_stats(struct templatevars *vars, struct uriparams
  
  	}
  
@@ -13182,7 +13642,7 @@ index 0711a891..c0ec0cb5 100644
  	{
  		char *record = getParam(params, "record");
  		if(cs_strlen(record) > 0)
-@@ -3542,7 +3529,7 @@ static char *send_oscam_reader_stats(struct templatevars *vars, struct uriparams
+@@ -3566,7 +3529,7 @@ static char *send_oscam_reader_stats(struct templatevars *vars, struct uriparams
  		}
  	}
  
@@ -13191,7 +13651,7 @@ index 0711a891..c0ec0cb5 100644
  	{
  		update_ecmlen_from_stat(rdr);
  		write_server();
-@@ -3789,8 +3776,6 @@ static char *send_oscam_reader_stats(struct templatevars *vars, struct uriparams
+@@ -3813,8 +3776,6 @@ static char *send_oscam_reader_stats(struct templatevars *vars, struct uriparams
  		{ return tpl_getTpl(vars, "APIREADERSTATS"); }
  }
  
@@ -13200,7 +13660,7 @@ index 0711a891..c0ec0cb5 100644
  static char *send_oscam_user_config_edit(struct templatevars *vars, struct uriparams *params, int32_t apicall)
  {
  	struct s_auth *account, *ptr, *chk;
-@@ -3825,16 +3810,6 @@ static char *send_oscam_user_config_edit(struct templatevars *vars, struct uripa
+@@ -3849,16 +3810,6 @@ static char *send_oscam_user_config_edit(struct templatevars *vars, struct uripa
  	// Create a new user if it doesn't yet
  	if(account == NULL)
  	{
@@ -13217,7 +13677,7 @@ index 0711a891..c0ec0cb5 100644
  		i = 1;
  		while(cs_strlen(user) < 1)
  		{
-@@ -3863,40 +3838,28 @@ static char *send_oscam_user_config_edit(struct templatevars *vars, struct uripa
+@@ -3887,40 +3838,28 @@ static char *send_oscam_user_config_edit(struct templatevars *vars, struct uripa
  
  	if((strcmp(getParam(params, "action"), "Save") == 0) || (strcmp(getParam(params, "action"), "Save As") == 0))
  	{
@@ -13274,7 +13734,7 @@ index 0711a891..c0ec0cb5 100644
  	}
  
  	tpl_addVar(vars, TPLADD, "USERNAME", xml_encode(vars, account->usr));
-@@ -4700,48 +4663,41 @@ static char *send_oscam_user_config(struct templatevars *vars, struct uriparams
+@@ -4724,48 +4663,41 @@ static char *send_oscam_user_config(struct templatevars *vars, struct uriparams
  
  	if((strcmp(getParam(params, "action"), "disable") == 0) || (strcmp(getParam(params, "action"), "enable") == 0))
  	{
@@ -13338,7 +13798,7 @@ index 0711a891..c0ec0cb5 100644
  	{
  		clear_all_account_stats();
  	}
-@@ -5466,9 +5422,34 @@ static char *send_oscam_entitlement(struct templatevars *vars, struct uriparams
+@@ -5490,9 +5422,34 @@ static char *send_oscam_entitlement(struct templatevars *vars, struct uriparams
  
  					tpl_addVar(vars, TPLAPPEND, "LOGHISTORY", "<BR><BR>New Structure:<BR>");
  					char tbuffer[83];
@@ -13373,7 +13833,7 @@ index 0711a891..c0ec0cb5 100644
  						localtime_r(&item->start, &start_t);
  						localtime_r(&item->end, &end_t);
  
-@@ -5688,7 +5669,7 @@ static char *send_oscam_logpoll(struct templatevars * vars, struct uriparams * p
+@@ -5712,7 +5669,7 @@ static char *send_oscam_logpoll(struct templatevars * vars, struct uriparams * p
  
  #ifdef WITH_DEBUG
  	char *debuglvl = getParam(params, "debug");
@@ -13382,7 +13842,7 @@ index 0711a891..c0ec0cb5 100644
  		int32_t dblvl = atoi(debuglvl);
  		if(cs_dblevel != dblvl) {
  			if(dblvl >= 0 && dblvl <= 65535) { cs_dblevel = dblvl; }
-@@ -5765,7 +5746,7 @@ static char *send_oscam_status(struct templatevars * vars, struct uriparams * pa
+@@ -5789,7 +5746,7 @@ static char *send_oscam_status(struct templatevars * vars, struct uriparams * pa
  		if (config_enabled(WITH_LB))
  			tpl_addVar(vars, TPLADD, "STATUSCOL14HEAD","LB Value/");
  	}
@@ -13391,7 +13851,7 @@ index 0711a891..c0ec0cb5 100644
  	{
  		char *cptr = getParam(params, "threadid");
  		struct s_client *cl = NULL;
-@@ -5786,15 +5767,15 @@ static char *send_oscam_status(struct templatevars * vars, struct uriparams * pa
+@@ -5810,15 +5767,15 @@ static char *send_oscam_status(struct templatevars * vars, struct uriparams * pa
  		}
  	}
  
@@ -13410,7 +13870,7 @@ index 0711a891..c0ec0cb5 100644
  	{
  		struct s_reader *rdr = get_reader_by_label(getParam(params, "label"));
  		if(rdr)
-@@ -5814,7 +5795,7 @@ static char *send_oscam_status(struct templatevars * vars, struct uriparams * pa
+@@ -5838,7 +5795,7 @@ static char *send_oscam_status(struct templatevars * vars, struct uriparams * pa
  	}
  
  	char *debuglvl = getParam(params, "debug");
@@ -13419,7 +13879,7 @@ index 0711a891..c0ec0cb5 100644
  	{
  #ifndef WITH_DEBUG
  		cs_log("*** Warning: Debug Support not compiled in ***");
-@@ -5826,7 +5807,7 @@ static char *send_oscam_status(struct templatevars * vars, struct uriparams * pa
+@@ -5850,7 +5807,7 @@ static char *send_oscam_status(struct templatevars * vars, struct uriparams * pa
  	}
  
  	char *hide = getParam(params, "hide");
@@ -13428,7 +13888,7 @@ index 0711a891..c0ec0cb5 100644
  	{
  		struct s_client *hideidx = NULL;
  		sscanf(hide, "%p", (void **)(void *)&hideidx);
-@@ -5836,7 +5817,7 @@ static char *send_oscam_status(struct templatevars * vars, struct uriparams * pa
+@@ -5860,7 +5817,7 @@ static char *send_oscam_status(struct templatevars * vars, struct uriparams * pa
  	}
  
  	char *hideidle = getParam(params, "hideidle");
@@ -13437,7 +13897,7 @@ index 0711a891..c0ec0cb5 100644
  	{
  		if(atoi(hideidle) == 2)
  		{
-@@ -5965,6 +5946,9 @@ static char *send_oscam_status(struct templatevars * vars, struct uriparams * pa
+@@ -5989,6 +5946,9 @@ static char *send_oscam_status(struct templatevars * vars, struct uriparams * pa
  						filtered = (type == cl->typ) || (type == 'x' && (cl->typ == 'p' || cl->typ == 'r') && (cl->reader && cl->reader->cacheex.mode));
  #else
  						filtered = (type == cl->typ);
@@ -13447,7 +13907,7 @@ index 0711a891..c0ec0cb5 100644
  #endif
  					}
  				}
-@@ -6975,18 +6959,11 @@ static char *send_oscam_services_edit(struct templatevars * vars, struct uripara
+@@ -6999,18 +6959,11 @@ static char *send_oscam_services_edit(struct templatevars * vars, struct uripara
  	setActiveMenu(vars, MNU_SERVICES);
  
  	cs_strncpy(label, strtolower(getParam(params, "service")), sizeof(label));
@@ -13467,7 +13927,7 @@ index 0711a891..c0ec0cb5 100644
  		sidtab_count = 0;
  		for(ptr = cfg.sidtab; ptr != NULL; ptr = ptr->next)
  		{
-@@ -7024,7 +7001,7 @@ static char *send_oscam_services_edit(struct templatevars * vars, struct uripara
+@@ -7048,7 +7001,7 @@ static char *send_oscam_services_edit(struct templatevars * vars, struct uripara
  		if(write_services() != 0) { tpl_addMsg(vars, "Writing services to disk failed!"); }
  	}
  
@@ -13476,7 +13936,7 @@ index 0711a891..c0ec0cb5 100644
  	{
  		for(i = 0; i < (*params).paramcount; i++)
  		{
-@@ -7214,13 +7191,8 @@ static char *send_oscam_services(struct templatevars * vars, struct uriparams *
+@@ -7238,13 +7191,8 @@ static char *send_oscam_services(struct templatevars * vars, struct uriparams *
  	return tpl_getTpl(vars, "SERVICECONFIGLIST");
  }
  
@@ -13491,7 +13951,7 @@ index 0711a891..c0ec0cb5 100644
  	if(cfg.http_tpl)
  	{
  		tpl_printf(vars, TPLADD, "CNT", "%d", tpl_saveIncludedTpls(cfg.http_tpl));
-@@ -7233,21 +7205,7 @@ static char *send_oscam_savetpls(struct templatevars * vars, FILE * f, char *ext
+@@ -7257,21 +7205,7 @@ static char *send_oscam_savetpls(struct templatevars * vars, FILE * f, char *ext
  static char *send_oscam_shutdown(struct templatevars * vars, FILE * f, struct uriparams * params, int8_t apicall, int8_t *keepalive, char *extraheader)
  {
  	if(!apicall) { setActiveMenu(vars, MNU_SHUTDOWN); }
@@ -13514,7 +13974,7 @@ index 0711a891..c0ec0cb5 100644
  	{
  		*keepalive = 0;
  		if(!apicall)
-@@ -7276,7 +7234,7 @@ static char *send_oscam_shutdown(struct templatevars * vars, FILE * f, struct ur
+@@ -7300,7 +7234,7 @@ static char *send_oscam_shutdown(struct templatevars * vars, FILE * f, struct ur
  			{ return tpl_getTpl(vars, "APICONFIRMATION"); }
  
  	}
@@ -13523,7 +13983,7 @@ index 0711a891..c0ec0cb5 100644
  	{
  		*keepalive = 0;
  		if(!apicall)
-@@ -7311,130 +7269,6 @@ static char *send_oscam_shutdown(struct templatevars * vars, FILE * f, struct ur
+@@ -7335,130 +7269,6 @@ static char *send_oscam_shutdown(struct templatevars * vars, FILE * f, struct ur
  	}
  }
  
@@ -13654,7 +14114,7 @@ index 0711a891..c0ec0cb5 100644
  static char *send_oscam_script(struct templatevars * vars, struct uriparams * params)
  {
  	setActiveMenu(vars, MNU_SCRIPT);
-@@ -7442,81 +7276,68 @@ static char *send_oscam_script(struct templatevars * vars, struct uriparams * pa
+@@ -7466,81 +7276,68 @@ static char *send_oscam_script(struct templatevars * vars, struct uriparams * pa
  
  	if(!cfg.http_readonly && cfg.http_script)
  	{
@@ -13777,7 +14237,7 @@ index 0711a891..c0ec0cb5 100644
  	}
  	return tpl_getTpl(vars, "SCRIPT");
  }
-@@ -7582,7 +7403,7 @@ static char *send_oscam_scanusb(struct templatevars * vars)
+@@ -7606,7 +7403,7 @@ static char *send_oscam_scanusb(struct templatevars * vars)
  static void webif_process_logfile(struct templatevars * vars, struct uriparams * params, char *targetfile, size_t targetfile_len)
  {
  	snprintf(targetfile, targetfile_len, "%s", cfg.logfile);
@@ -13786,7 +14246,7 @@ index 0711a891..c0ec0cb5 100644
  	{
  		if(cs_strlen(targetfile) > 0)
  		{
-@@ -7645,7 +7466,7 @@ static void webif_process_logfile(struct templatevars * vars, struct uriparams *
+@@ -7669,7 +7466,7 @@ static void webif_process_logfile(struct templatevars * vars, struct uriparams *
  static void webif_process_userfile(struct templatevars * vars, struct uriparams * params, char *targetfile, size_t targetfile_len)
  {
  	snprintf(targetfile, targetfile_len, "%s", cfg.usrfile);
@@ -13795,7 +14255,7 @@ index 0711a891..c0ec0cb5 100644
  	{
  		if(cs_strlen(targetfile) > 0)
  		{
-@@ -7740,6 +7561,9 @@ static char *send_oscam_files(struct templatevars * vars, struct uriparams * par
+@@ -7764,6 +7561,9 @@ static char *send_oscam_files(struct templatevars * vars, struct uriparams * par
  		{ "stats.info",      MNU_GBX_FSTAINF,   FTYPE_GBOX },     // id 27
  		{ "expired.info",    MNU_GBX_FEXPINF,   FTYPE_GBOX },     // id 28
  		{ "info.log",        MNU_GBX_INFOLOG,   FTYPE_GBOX },     // id 29
@@ -13805,7 +14265,7 @@ index 0711a891..c0ec0cb5 100644
  #endif
  		{ NULL, 0, 0 },
  	};
-@@ -7778,15 +7602,15 @@ static char *send_oscam_files(struct templatevars * vars, struct uriparams * par
+@@ -7802,15 +7602,15 @@ static char *send_oscam_files(struct templatevars * vars, struct uriparams * par
  	}
  
  	char *stoplog = getParam(params, "stoplog");
@@ -13824,7 +14284,7 @@ index 0711a891..c0ec0cb5 100644
  	{
  #ifndef WITH_DEBUG
  		cs_log("*** Warning: Debug Support not compiled in ***");
-@@ -7806,6 +7630,7 @@ static char *send_oscam_files(struct templatevars * vars, struct uriparams * par
+@@ -7830,6 +7630,7 @@ static char *send_oscam_files(struct templatevars * vars, struct uriparams * par
  		{
  			if(!apicall) { setActiveSubMenu(vars, entry->menu_id); }
  			menu_id = entry->menu_id;
@@ -13832,7 +14292,7 @@ index 0711a891..c0ec0cb5 100644
  			switch(entry->type)
  			{
  			case FTYPE_CONFIG:
-@@ -7832,7 +7657,6 @@ static char *send_oscam_files(struct templatevars * vars, struct uriparams * par
+@@ -7856,7 +7657,6 @@ static char *send_oscam_files(struct templatevars * vars, struct uriparams * par
  #endif
  				break;
  			}
@@ -13840,7 +14300,7 @@ index 0711a891..c0ec0cb5 100644
  			tpl_addVar(vars, TPLADD, "APIFILENAME", entry->file);
  			break;
  		}
-@@ -7845,7 +7669,7 @@ static char *send_oscam_files(struct templatevars * vars, struct uriparams * par
+@@ -7869,7 +7669,7 @@ static char *send_oscam_files(struct templatevars * vars, struct uriparams * par
  
  	if(!strstr(targetfile, "/dev/"))
  	{
@@ -13849,7 +14309,7 @@ index 0711a891..c0ec0cb5 100644
  		{
  			if((cs_strlen(targetfile) > 0) /*&& (file_exists(targetfile) == 1)*/)
  			{
-@@ -7944,7 +7768,7 @@ static char *send_oscam_failban(struct templatevars * vars, struct uriparams * p
+@@ -7968,7 +7768,7 @@ static char *send_oscam_failban(struct templatevars * vars, struct uriparams * p
  
  	if(!apicall) { setActiveMenu(vars, MNU_FAILBAN); }
  
@@ -13858,7 +14318,7 @@ index 0711a891..c0ec0cb5 100644
  	{
  		if(strcmp(getParam(params, "intip"), "all") == 0)
  		{
-@@ -8185,9 +8009,6 @@ static char *send_oscam_EMM_running(struct templatevars * vars, struct uriparams
+@@ -8209,9 +8009,6 @@ static char *send_oscam_EMM_running(struct templatevars * vars, struct uriparams
  	tpl_addVar(vars, TPLADD, "READER", getParam(params, "label"));
  	tpl_addVar(vars, TPLADD, "FNAME", getParam(params, "emmfile"));
  
@@ -13868,7 +14328,7 @@ index 0711a891..c0ec0cb5 100644
  	rdr = get_reader_by_label(getParam(params, "label"));
  	if(rdr)
  	{
-@@ -8215,7 +8036,11 @@ static char *send_oscam_EMM_running(struct templatevars * vars, struct uriparams
+@@ -8239,7 +8036,11 @@ static char *send_oscam_EMM_running(struct templatevars * vars, struct uriparams
  		else if(!proxy && rdr->csystem_active)     // local active reader
  		{
  			csystem = rdr->csystem;
@@ -13881,7 +14341,7 @@ index 0711a891..c0ec0cb5 100644
  		}
  
  		if(csystem)
-@@ -8342,11 +8167,11 @@ static char *send_oscam_EMM(struct templatevars * vars, struct uriparams * param
+@@ -8366,11 +8167,11 @@ static char *send_oscam_EMM(struct templatevars * vars, struct uriparams * param
  				{
  					snprintf(tmpstr, sizeof(tmpstr), "LINE_%d", emm_d);
  					tpl_printf(vars, TPLAPPEND, emm_names[i], "<a class=\"tosingleemm\" href=\"#\">%s</a>\n", tpl_getVar(vars, tmpstr));
@@ -13895,7 +14355,7 @@ index 0711a891..c0ec0cb5 100644
  				{
  					char orgfile[268];
  					int f=0;
-@@ -8445,7 +8270,7 @@ static char *send_oscam_cacheex(struct templatevars * vars, struct uriparams * p
+@@ -8469,7 +8270,7 @@ static char *send_oscam_cacheex(struct templatevars * vars, struct uriparams * p
  
  	if(!apicall)
  	{
@@ -13904,7 +14364,7 @@ index 0711a891..c0ec0cb5 100644
  		{
  			cacheex_clear_all_stats();
  		}
-@@ -9009,11 +8834,6 @@ static char *send_oscam_api(struct templatevars * vars, FILE * f, struct uripara
+@@ -9033,11 +8834,6 @@ static char *send_oscam_api(struct templatevars * vars, FILE * f, struct uripara
  #ifdef READER_VIDEOGUARD
  	else if(strcmp(getParam(params, "part"), "sendcmd") == 0)
  	{
@@ -13916,7 +14376,7 @@ index 0711a891..c0ec0cb5 100644
  		if(strcmp(getParam(params, "label"), ""))
  		{
  			struct s_reader *rdr = get_reader_by_label(getParam(params, "label"));
-@@ -9294,16 +9114,6 @@ static char *send_oscam_ghttp(struct templatevars * vars, struct uriparams * par
+@@ -9318,16 +9114,6 @@ static char *send_oscam_ghttp(struct templatevars * vars, struct uriparams * par
  {
  	if(strcmp(strtolower(getParam(params, "action")), "autoconf") == 0)
  	{
@@ -13933,19 +14393,124 @@ index 0711a891..c0ec0cb5 100644
  		if(!apicall)
  		{
  			bool missing = false;
-@@ -9531,7 +9341,11 @@ static int32_t readRequest(FILE * f, IN_ADDR_T in, char **result, int8_t forcePl
+@@ -9465,87 +9251,30 @@ static int8_t check_valid_origin(IN_ADDR_T addr)
+ 	return 0;
+ }
+ 
+-/*
+- * Validate HTTP request framing and determine whether a complete request has
+- * been buffered. Returns 1 when complete (setting *frame_len to the exact
+- * byte length of the framed request), 0 when more data is needed, or -1 on
+- * malformed/unsupported framing.
+- */
+-static int8_t check_request(const char *result, int32_t readen, int32_t max_request_size, int32_t *frame_len)
++static int8_t check_request(char *result, int32_t readen)
+ {
+-	if(readen <= 0) { return 0; }
+-
+-	const char *header_end = strstr(result, "\r\n\r\n");
+-	if(header_end == NULL)
+-	{
+-		if(memchr(result, '\0', readen) != NULL) { return -1; }
+-		return 0;
+-	}
+-
+-	const char *first_crlf = strstr(result, "\r\n");
+-	if(first_crlf == NULL || first_crlf == result) { return -1; }
+-
+-	size_t reqline_len = (size_t)(first_crlf - result);
+-	if(memchr(result, '\r', reqline_len) != NULL || memchr(result, '\n', reqline_len) != NULL)
+-		{ return -1; }
+-
+-	const char *sp1 = memchr(result, ' ', reqline_len);
+-	if(!sp1 || sp1 == result) { return -1; }
+-	const char *sp2 = memchr(sp1 + 1, ' ', (size_t)(first_crlf - (sp1 + 1)));
+-	if(!sp2 || sp2 == sp1 + 1 || sp2 + 1 >= first_crlf) { return -1; }
+-
+-	int8_t is_post = ((size_t)(sp1 - result) == 4 && memcmp(result, "POST", 4) == 0);
+-	int8_t has_cl = 0;
+-	int32_t content_length = 0;
+-
+-	const char *line = first_crlf + 2;
+-	while(line < header_end)
++	if(readen < 50) { return 0; }
++	result[readen] = '\0';
++	int8_t method;
++	if(strncmp(result, "POST", 4) == 0) { method = 1; }
++	else { method = 0; }
++	char *headerEnd = strstr(result, "\r\n\r\n");
++	if(headerEnd == NULL) { return 0; }
++	else if(method == 0) { return 1; }
++	else
+ 	{
+-		const char *line_end = strstr(line, "\r\n");
+-		if(!line_end || line_end > header_end) { return -1; }
+-
+-		size_t line_len = (size_t)(line_end - line);
+-		if(memchr(line, '\r', line_len) != NULL || memchr(line, '\n', line_len) != NULL)
+-			{ return -1; }
+-
+-		if(line_len >= 18 && strncasecmp(line, "Transfer-Encoding:", 18) == 0)
+-			{ return -1; }
+-
+-		if(line_len >= 15 && strncasecmp(line, "Content-Length:", 15) == 0)
++		char *ptr = strstr(result, "Content-Length: ");
++		if(ptr != NULL)
+ 		{
+-			const char *p = line + 15;
+-			const char *end = line_end;
+-			while(p < end && (*p == ' ' || *p == '\t')) { p++; }
+-			while(end > p && (end[-1] == ' ' || end[-1] == '\t')) { end--; }
+-			if(p == end) { return -1; }
+-
+-			int32_t parsed = 0;
+-			for(; p < end; p++)
++			ptr += 16;
++			if(ptr < result + readen)
+ 			{
+-				if(*p < '0' || *p > '9') { return -1; }
+-				int32_t digit = *p - '0';
+-				if(digit > max_request_size || parsed > (max_request_size - digit) / 10) { return -1; }
+-				parsed = parsed * 10 + digit;
++				uint32_t length = atoi(ptr);
++				if(cs_strlen(headerEnd + 4) >= length) { return 1; }
+ 			}
+-			if(has_cl && parsed != content_length) { return -1; }
+-			has_cl = 1;
+-			content_length = parsed;
+ 		}
+-		line = line_end + 2;
+ 	}
+-
+-	int32_t header_len = (int32_t)((header_end + 4) - result);
+-	if(is_post)
+-	{
+-		if(!has_cl || content_length > max_request_size - header_len) { return -1; }
+-		if(readen - header_len < content_length) { return 0; }
+-		*frame_len = header_len + content_length;
+-		return 1;
+-	}
+-
+-	if(has_cl && content_length > 0) { return -1; }
+-	*frame_len = header_len;
+-	return 1;
++	return 0;
+ }
+ 
+ /* Keep retries and partial reads within one monotonic deadline. */
+@@ -9612,7 +9341,11 @@ static int32_t readRequest(FILE * f, IN_ADDR_T in, char **result, int8_t forcePl
  	int32_t fd;
  	int8_t allocation_failed = 0;
  	struct timespec deadline;
 +	#ifdef WITH_EMU
-+	const int32_t max_request_size = cfg.http_max_request_size > 0 ? cfg.http_max_request_size : 204800;
++	int32_t max_request_size = cfg.http_max_request_size > 0 ? cfg.http_max_request_size : 204800;
 +	#else
- 	const int32_t max_request_size = cfg.http_max_request_size > 0 ? cfg.http_max_request_size : 102400;
+ 	int32_t max_request_size = cfg.http_max_request_size > 0 ? cfg.http_max_request_size : 102400;
 +	#endif
+ 	if(max_request_size > INT32_MAX - 1) { max_request_size = INT32_MAX - 1; }
  	char buf2[1024];
  #ifdef WITH_SSL
- 	int8_t is_ssl = 0;
-@@ -9835,16 +9649,7 @@ static int32_t process_request(FILE * f, IN_ADDR_T in)
+@@ -9931,22 +9664,13 @@ static int32_t process_request(FILE * f, IN_ADDR_T in)
  
  		parseParams(&params, pch);
  
@@ -13963,7 +14528,14 @@ index 0711a891..c0ec0cb5 100644
  			{ authok = 1; }
  
  		for(str1 = strtok_r(tmp, "\n", &saveptr1); str1; str1 = strtok_r(NULL, "\n", &saveptr1))
-@@ -9887,7 +9692,7 @@ static int32_t process_request(FILE * f, IN_ADDR_T in)
+ 		{
+ 			len = cs_strlen(str1);
+-			if(len > 0 && str1[len - 1] == '\r')
++			if(str1[len - 1] == '\r')
+ 			{
+ 				str1[len - 1] = '\0';
+ 				--len;
+@@ -9983,7 +9707,7 @@ static int32_t process_request(FILE * f, IN_ADDR_T in)
  			}
  		}
  
@@ -13972,7 +14544,7 @@ index 0711a891..c0ec0cb5 100644
  		{
  			if (!authok || cs_strlen(opaque) != MD5_DIGEST_LENGTH * 2)
  			{
-@@ -10115,7 +9920,7 @@ static int32_t process_request(FILE * f, IN_ADDR_T in)
+@@ -10211,7 +9935,7 @@ static int32_t process_request(FILE * f, IN_ADDR_T in)
  				result = send_oscam_services_edit(vars, &params);
  				break;
  			case WEBIF_PAGE_SAVETEMPLATES:
@@ -13981,7 +14553,59 @@ index 0711a891..c0ec0cb5 100644
  				break;
  			case WEBIF_PAGE_SHUTDOWN:
  				result = send_oscam_shutdown(vars, f, &params, 0, keepalive, extraheader);
-@@ -10618,12 +10423,6 @@ void webif_init(void)
+@@ -10410,7 +10134,6 @@ static void *serve_process(void *conn)
+ 		}
+ 	}
+ 
+-	webif_worker_release();
+ 	return NULL;
+ }
+ 
+@@ -10580,18 +10303,10 @@ static void *http_server(void *UNUSED(d))
+ 		}
+ 		else
+ 		{
+-			if(!webif_worker_acquire())
+-			{
+-				cs_log_dbg(D_TRACE, "WebIf: Max concurrent workers (%d) reached, closing connection.", WEBIF_MAX_WORKERS);
+-				close(s);
+-				cs_sleepms(5);
+-				continue;
+-			}
+ 			getpeername(s, (struct sockaddr *) &remote, &len);
+ 			if(!cs_malloc(&conn, sizeof(struct s_connection)))
+ 			{
+ 				close(s);
+-				webif_worker_release();
+ 				continue;
+ 			}
+ 			setTCPTimeouts(s);
+@@ -10624,10 +10339,8 @@ static void *http_server(void *UNUSED(d))
+ 				conn->ssl = SSL_new(ctx);
+ 				if(conn->ssl == NULL)
+ 				{
+-					cs_log("WebIf: Error calling SSL_new().");
+ 					close(s);
+-					NULLFREE(conn);
+-					webif_worker_release();
++					cs_log("WebIf: Error calling SSL_new().");
+ 					continue;
+ 				}
+ 			}
+@@ -10636,12 +10349,7 @@ static void *http_server(void *UNUSED(d))
+ 			int32_t ret = start_thread("webif workthread", serve_process, (void *)conn, NULL, 1, 1);
+ 			if(ret)
+ 			{
+-#ifdef WITH_SSL
+-				if(conn->ssl) { SSL_free(conn->ssl); }
+-#endif
+-				close(s);
+ 				NULLFREE(conn);
+-				webif_worker_release();
+ 			}
+ 		}
+ 	}
+@@ -10730,12 +10438,6 @@ void webif_init(void)
  		return;
  	}
  
@@ -14097,6 +14721,80 @@ index c5e43a3e..d0c2dbbd 100644
  FILE *create_config_file(const char *conf_filename);
  bool flush_config_file(FILE *f, const char *conf_filename);
  
+diff --git a/oscam-config-account.c b/oscam-config-account.c
+index 39aaeb8a..0d53d0c5 100644
+--- a/oscam-config-account.c
++++ b/oscam-config-account.c
+@@ -568,11 +568,11 @@ void account_set_defaults(struct s_auth *account)
+ 	config_list_set_defaults(account_opts, account);
+ }
+ 
+-static int32_t load_userdb(struct s_auth **out_accounts)
++struct s_auth *init_userdb(void)
+ {
+ 	FILE *fp = open_config_file(cs_user);
+ 	if(!fp)
+-		{ return -1; }
++		{ return NULL; }
+ 
+ 	struct s_auth *authptr = NULL;
+ 	int32_t tag = 0, nr = 0, expired = 0, disabled = 0;
+@@ -580,10 +580,7 @@ static int32_t load_userdb(struct s_auth **out_accounts)
+ 	struct s_auth *account = NULL;
+ 	struct s_auth *probe = NULL;
+ 	if(!cs_malloc(&token, MAXLINESIZE))
+-	{
+-		fclose(fp);
+-		return -1;
+-	}
++		{ return NULL; }
+ 
+ 	while(fgets(token, MAXLINESIZE, fp))
+ 	{
+@@ -597,12 +594,7 @@ static int32_t load_userdb(struct s_auth **out_accounts)
+ 			token[l - 1] = 0;
+ 			tag = streq("account", strtolower(token + 1));
+ 			if(!cs_malloc(&ptr, sizeof(struct s_auth)))
+-			{
+-				NULLFREE(token);
+-				fclose(fp);
+-				init_free_userdb(authptr);
+-				return -1;
+-			}
++				{ break; }
+ 			if(account)
+ 				{ account->next = ptr; }
+ 			else
+@@ -650,15 +642,6 @@ static int32_t load_userdb(struct s_auth **out_accounts)
+ 			{ ++disabled; }
+ 	}
+ 	cs_log("userdb reloaded: %d accounts loaded, %d expired, %d disabled", nr, expired, disabled);
+-	*out_accounts = authptr;
+-	return 0;
+-}
+-
+-struct s_auth *init_userdb(void)
+-{
+-	struct s_auth *authptr = NULL;
+-	if(load_userdb(&authptr) != 0)
+-		{ return NULL; }
+ 	return authptr;
+ }
+ 
+@@ -718,12 +701,7 @@ int32_t write_userdb(void)
+ void cs_accounts_chk(void)
+ {
+ 	struct s_auth *account1, *account2;
+-	struct s_auth *new_accounts = NULL;
+-	if(load_userdb(&new_accounts) != 0)
+-	{
+-		cs_log("userdb reload failed: keeping existing accounts");
+-		return;
+-	}
++	struct s_auth *new_accounts = init_userdb();
+ 	cs_writelock(__func__, &config_lock);
+ 	struct s_auth *old_accounts = cfg.account;
+ 	for(account1 = cfg.account; account1; account1 = account1->next)
 diff --git a/oscam-config-global.c b/oscam-config-global.c
 index c71813e3..72762ff6 100644
 --- a/oscam-config-global.c
@@ -14122,7 +14820,7 @@ index c71813e3..72762ff6 100644
  	else
  	{
 diff --git a/oscam-config-reader.c b/oscam-config-reader.c
-index a128ce1c..ea37727c 100644
+index e796b16d..ea37727c 100644
 --- a/oscam-config-reader.c
 +++ b/oscam-config-reader.c
 @@ -114,6 +114,7 @@ static void protocol_fn(const char *token, char *value, void *setting, FILE *f)
@@ -14143,7 +14841,120 @@ index a128ce1c..ea37727c 100644
  #ifdef MODULE_GBOX
  		if(ftab_type & FTAB_CCCGBXRESHARE){ rdr = container_of(setting, struct s_reader, ccc_gbx_reshare_ident); }
  #endif
-@@ -1350,6 +1354,7 @@ static const struct config_list reader_opts[] =
+@@ -1018,14 +1022,9 @@ static void parallelfactor_fn(const char *token, char *value, void *setting, FIL
+ 			{
+ 				*sep = '\0';  // Split at separator
+ 				int32_t integer_part = atoi(tmp);
+-				float frac = 0.0f, div = 10.0f;
+-				char *p;
+-				for(p = sep + 1; *p >= '0' && *p <= '9'; p++)
+-				{
+-					frac += (float)(*p - '0') / div;
+-					div *= 10.0f;
+-				}
+-				rdr->parallelfactor = (integer_part < 0 || tmp[0] == '-') ? -1.0f : (float)integer_part + frac;
++				int32_t decimal_part = atoi(sep + 1);
++				// Calculate decimal value (assuming 1 decimal place)
++				rdr->parallelfactor = (float)integer_part + (float)decimal_part / 10.0f;
+ 			}
+ 			else
+ 			{
+@@ -1107,76 +1106,46 @@ void reader_fixups_fn(void *var)
+ 			{ rdr->keepalive = 0; } // with NO-cacheex, and UDP, keepalive is not required!
+ 	}
+ 
+-	// Allocate parallel_slots on first setup; size changes require OSCam restart
++	// Allocate/reallocate parallel_slots if maxparallel changed
+ 	// Two separate arrays: active slots (maxparallel) and pending slots (round(maxparallel * parallelfactor))
+ 	if(rdr->maxparallel > 0)
+ 	{
+ 		// Set default parallelfactor if negative (not configured)
+ 		// parallelfactor = 0 is valid (disables pending slots)
+ 		if(rdr->parallelfactor < 0)
+-			{ rdr->parallelfactor = 1.5f; }
++			rdr->parallelfactor = 1.5;
++
++		// Calculate pending slots size: round(maxparallel * parallelfactor) without math.h
++		// parallelfactor = 0 means no pending slots (zapping support disabled)
++		int32_t pending_size = (int32_t)(rdr->maxparallel * rdr->parallelfactor + 0.5);
+ 
++		// Only allocate if not yet allocated (first time setup)
++		// Size changes require OSCam restart to take effect
+ 		if(!rdr->parallel_slots)
+ 		{
+-			int32_t active_size = rdr->maxparallel;
+-			int32_t pending_size = 0;
+-
+-			if(rdr->parallelfactor > 0.0f)
+-			{
+-				double p = (double)active_size * rdr->parallelfactor + 0.5;
+-				if(p > (double)INT32_MAX || (size_t)p > SIZE_MAX / sizeof(struct s_parallel_slot))
+-					{ active_size = 0; }
+-				else
+-					{ pending_size = (p < 1.0) ? 1 : (int32_t)p; }
+-			}
+-
+-			if(active_size <= 0 || (size_t)active_size > SIZE_MAX / sizeof(struct s_parallel_slot))
++			if(!cs_malloc(&rdr->parallel_slots, rdr->maxparallel * sizeof(struct s_parallel_slot)))
++				{ rdr->maxparallel = 0; }  // disable on allocation failure
++			else if(pending_size > 0 && !cs_malloc(&rdr->parallel_slots_prov, pending_size * sizeof(struct s_parallel_slot)))
+ 			{
++				NULLFREE(rdr->parallel_slots);  // free first array on second failure
+ 				rdr->maxparallel = 0;
+ 			}
+ 			else
+ 			{
+-				struct s_parallel_slot *slots = NULL;
+-				struct s_parallel_slot *prov = NULL;
+-				if(!cs_malloc(&slots, (size_t)active_size * sizeof(struct s_parallel_slot)))
+-				{
+-					rdr->maxparallel = 0; // disable on allocation failure
+-				}
+-				else if(pending_size > 0 && !cs_malloc(&prov, (size_t)pending_size * sizeof(struct s_parallel_slot)))
+-				{
+-					NULLFREE(slots); // free first array on second failure
+-					rdr->maxparallel = 0;
+-				}
+-				else
+-				{
+-					if(!rdr->parallel_lock.name)
+-						{ cs_lock_create(__func__, &rdr->parallel_lock, "parallel_lock", 5000); }
+-					cs_writelock(__func__, &rdr->parallel_lock);
+-					if(!rdr->blocked_services)
+-						{ rdr->blocked_services = ll_create("blocked_services"); }
+-					rdr->parallel_slots = slots;
+-					rdr->parallel_slots_prov = prov;
+-					rdr->parallel_slots_size = active_size;
+-					rdr->parallel_slots_prov_size = prov ? pending_size : 0;
+-					rdr->parallel_full = 0;
+-					cs_writeunlock(__func__, &rdr->parallel_lock);
+-				}
++				cs_lock_create(__func__, &rdr->parallel_lock, "parallel_lock", 5000);
++				rdr->blocked_services = ll_create("blocked_services");
+ 			}
++
++			rdr->parallel_full = 0;  // reset full flag
+ 		}
+ 	}
+-	else if(rdr->parallel_slots || rdr->parallel_slots_prov || rdr->blocked_services)
++	else if(rdr->parallel_slots || rdr->parallel_slots_prov)
+ 	{
+-		// maxparallel was disabled, free the slots safely under lock
+-		if(rdr->parallel_lock.name)
+-			{ cs_writelock(__func__, &rdr->parallel_lock); }
+-		rdr->parallel_slots_size = 0;
+-		rdr->parallel_slots_prov_size = 0;
++		// maxparallel was disabled, free the slots
+ 		NULLFREE(rdr->parallel_slots);
+ 		NULLFREE(rdr->parallel_slots_prov);
+ 		ll_destroy_data(&rdr->blocked_services);
+ 		rdr->parallel_full = 0;
+-		if(rdr->parallel_lock.name)
+-			{ cs_writeunlock(__func__, &rdr->parallel_lock); }
+ 	}
+ }
+ 
+@@ -1385,6 +1354,7 @@ static const struct config_list reader_opts[] =
  	DEF_OPT_SSTR("cccversion"                     , OFS(cc_version),                      "", SIZEOF(cc_version)),
  	DEF_OPT_INT8("cccmaxhops"                     , OFS(cc_maxhops),                      DEFAULT_CC_MAXHOPS),
  	DEF_OPT_INT8("cccmindown"                     , OFS(cc_mindown),                      0),
@@ -14151,7 +14962,7 @@ index a128ce1c..ea37727c 100644
  	DEF_OPT_INT8("ccckeepalive"                   , OFS(cc_keepalive),                    DEFAULT_CC_KEEPALIVE),
  	DEF_OPT_INT8("cccreshare"                     , OFS(cc_reshare),                      DEFAULT_CC_RESHARE),
  	DEF_OPT_INT32("cccreconnect"                  , OFS(cc_reconnect),                    DEFAULT_CC_RECONNECT),
-@@ -1364,6 +1369,10 @@ static const struct config_list reader_opts[] =
+@@ -1399,6 +1369,10 @@ static const struct config_list reader_opts[] =
  #endif
  #ifdef READER_DRECAS
  	DEF_OPT_STR("stmkeys"                         , OFS(stmkeys),                         NULL),
@@ -14162,7 +14973,7 @@ index a128ce1c..ea37727c 100644
  #endif
  	DEF_OPT_INT8("resetalways"                    , OFS(resetalways),                     0),
  #ifdef WITH_CARDREADER
-@@ -1466,7 +1475,7 @@ static bool reader_check_setting(const struct config_list *UNUSED(clist), void *
+@@ -1501,7 +1475,7 @@ static bool reader_check_setting(const struct config_list *UNUSED(clist), void *
  	// These are written only when the reader is CCCAM
  	static const char *cccam_settings[] =
  	{
@@ -14171,6 +14982,163 @@ index a128ce1c..ea37727c 100644
  		"cccreconnect",
  		0
  	};
+@@ -1553,24 +1527,10 @@ void reader_set_defaults(struct s_reader *rdr)
+ 	config_list_set_defaults(reader_opts, rdr);
+ }
+ 
+-static int32_t free_reader_list(LLIST **list)
++int32_t init_readerdb(void)
+ {
+-	int32_t count = 0;
+-	if(!list || !*list)
+-		{ return 0; }
+-	struct s_reader *rdr;
+-	LL_ITER itr = ll_iter_create(*list);
+-	while((rdr = ll_iter_next(&itr)))
+-	{
+-		free_reader(rdr);
+-		count++;
+-	}
+-	ll_destroy(list);
+-	return count;
+-}
++	configured_readers = ll_create("configured_readers");
+ 
+-static int32_t load_readerdb(LLIST **out_readers)
+-{
+ 	FILE *fp = open_config_file(cs_srvr);
+ 	if(!fp)
+ 		{ return 1; }
+@@ -1579,29 +1539,16 @@ static int32_t load_readerdb(LLIST **out_readers)
+ 	char *value, *token;
+ 
+ 	if(!cs_malloc(&token, MAXLINESIZE))
+-	{
+-		fclose(fp);
+-		return 1;
+-	}
+-
+-	LLIST *readers = ll_create("configured_readers");
+-	if(!readers)
+-	{
+-		NULLFREE(token);
+-		fclose(fp);
+-		return 1;
+-	}
++		{ return 1; }
+ 
+ 	struct s_reader *rdr;
+ 	if(!cs_malloc(&rdr, sizeof(struct s_reader)))
+ 	{
+-		ll_destroy(&readers);
+ 		NULLFREE(token);
+-		fclose(fp);
+ 		return 1;
+ 	}
+ 
+-	ll_append(readers, rdr);
++	ll_append(configured_readers, rdr);
+ 	while(fgets(token, MAXLINESIZE, fp))
+ 	{
+ 		int32_t l;
+@@ -1614,15 +1561,11 @@ static int32_t load_readerdb(LLIST **out_readers)
+ 			if(rdr->label[0] && rdr->typ)
+ 			{
+ 				struct s_reader *newreader;
+-				if(!cs_malloc(&newreader, sizeof(struct s_reader)))
++				if(cs_malloc(&newreader, sizeof(struct s_reader)))
+ 				{
+-					free_reader_list(&readers);
+-					NULLFREE(token);
+-					fclose(fp);
+-					return 1;
++					ll_append(configured_readers, newreader);
++					rdr = newreader;
+ 				}
+-				ll_append(readers, newreader);
+-				rdr = newreader;
+ 			}
+ 			reader_set_defaults(rdr);
+ 			continue;
+@@ -1636,35 +1579,21 @@ static int32_t load_readerdb(LLIST **out_readers)
+ 		chk_reader(trim(strtolower(token)), trim(value), rdr);
+ 	}
+ 	NULLFREE(token);
+-	LL_ITER itr = ll_iter_create(readers);
++	LL_ITER itr = ll_iter_create(configured_readers);
+ 	while((rdr = ll_iter_next(&itr))) // build active readers list
+ 	{
+ 		reader_fixups_fn(rdr);
+ 		module_reader_set(rdr);
+ 	}
+ 	fclose(fp);
+-	*out_readers = readers;
+-	return 0;
+-}
+-
+-int32_t init_readerdb(void)
+-{
+-	LLIST *readers = NULL;
+-	if(load_readerdb(&readers) != 0)
+-	{
+-		configured_readers = ll_create("configured_readers");
+-		return 1;
+-	}
+-	configured_readers = readers;
+-	return 0;
++	return (0);
+ }
+ 
+ void free_reader(struct s_reader *rdr)
+ {
+ 	NULLFREE(rdr->emmfile);
+-	cs_lock_destroy(__func__, &rdr->parallel_lock);
+-	rdr->parallel_slots_size = 0;
+-	rdr->parallel_slots_prov_size = 0;
++	if(rdr->parallel_slots || rdr->parallel_slots_prov)
++		{ cs_lock_destroy(__func__, &rdr->parallel_lock); }
+ 	NULLFREE(rdr->parallel_slots);
+ 	NULLFREE(rdr->parallel_slots_prov);
+ 	ll_destroy_data(&rdr->blocked_services);
+@@ -1716,8 +1645,16 @@ void free_reader(struct s_reader *rdr)
+ 
+ int32_t free_readerdb(void)
+ {
+-	int32_t count = free_reader_list(&configured_readers);
++	int count = 0;
++	struct s_reader *rdr;
++	LL_ITER itr = ll_iter_create(configured_readers);
++	while((rdr = ll_iter_next(&itr)))
++	{
++		free_reader(rdr);
++		count++;
++	}
+ 	cs_log("readerdb %d readers freed", count);
++	ll_destroy(&configured_readers);
+ 	return count;
+ }
+ 
+@@ -1743,12 +1680,6 @@ int32_t write_server(void)
+ 
+ void reload_readerdb(void)
+ {
+-	LLIST *new_readers = NULL;
+-	if(load_readerdb(&new_readers) != 0)
+-	{
+-		cs_log("readerdb reload failed: keeping existing readers");
+-		return;
+-	}
+ 	struct s_reader *rdr;
+ 	LL_ITER itr = ll_iter_create(configured_readers);
+ 	while((rdr = ll_iter_next(&itr)))
+@@ -1758,6 +1689,6 @@ void reload_readerdb(void)
+ 		restart_cardreader(rdr,1);
+ 	}
+ 	free_readerdb(); // release the old readerdb
+-	configured_readers = new_readers;
++	init_readerdb(); // reload the new readerdb
+ 	init_cardreader(); // start the readers
+ }
 diff --git a/oscam-config.h b/oscam-config.h
 index b0179dd8..5d0cb840 100644
 --- a/oscam-config.h
@@ -14184,10 +15152,252 @@ index b0179dd8..5d0cb840 100644
  };
  
 diff --git a/oscam-ecm.c b/oscam-ecm.c
-index 6b9c6c52..04cdaa15 100644
+index d9a719ea..04cdaa15 100644
 --- a/oscam-ecm.c
 +++ b/oscam-ecm.c
-@@ -2418,6 +2418,10 @@ int32_t write_ecm_answer(struct s_reader *reader, ECM_REQUEST *er, int8_t rc, ui
+@@ -149,8 +149,11 @@ void ecm_cache_cleanup(bool force)
+  */
+ static inline int32_t get_pending_size(struct s_reader *rdr)
+ {
+-	return (rdr && rdr->parallel_slots_prov && rdr->parallel_slots_prov_size > 0)
+-		? rdr->parallel_slots_prov_size : 0;
++	// parallelfactor <= 0 means no pending slots (disabled or not configured)
++	if(rdr->parallelfactor <= 0.0f)
++		return 0;
++	int32_t size = (int32_t)(rdr->maxparallel * rdr->parallelfactor + 0.5f);
++	return (size < 1) ? 1 : size;
+ }
+ 
+ /**
+@@ -270,17 +273,16 @@ static void clear_blocked_services(struct s_reader *rdr)
+  */
+ static int32_t reader_cleanup_slots_nolock(struct s_reader *rdr, struct timeb *now)
+ {
+-	if(!rdr || rdr->maxparallel <= 0 || !rdr->parallel_slots || rdr->parallel_slots_size <= 0)
++	if(!rdr || rdr->maxparallel <= 0)
+ 		return 0;
+ 
+ 	int32_t i;
+-	int32_t active_size = rdr->parallel_slots_size;
+ 	int32_t active_count = 0;
+ 	int32_t pending_count = 0;
+ 	int32_t free_active = -1;  // First empty slot in active array
+ 
+ 	// Pass 1: Clean expired slots in active array, count active
+-	for(i = 0; i < active_size; i++)
++	for(i = 0; i < rdr->maxparallel; i++)
+ 	{
+ 		if(rdr->parallel_slots[i].srvid == 0)
+ 		{
+@@ -330,7 +332,7 @@ static int32_t reader_cleanup_slots_nolock(struct s_reader *rdr, struct timeb *n
+ 
+ 	// Pass 3: Upgrade pending to active if space available (FIFO)
+ 	// This handles the zapping case: old service expired, new one can be promoted
+-	while(active_count < active_size && pending_count > 0)
++	while(active_count < rdr->maxparallel && pending_count > 0)
+ 	{
+ 		// Find oldest pending (largest age = first to arrive = FIFO upgrade)
+ 		int32_t oldest_idx = -1;
+@@ -355,7 +357,7 @@ static int32_t reader_cleanup_slots_nolock(struct s_reader *rdr, struct timeb *n
+ 		// Find empty slot in active array
+ 		if(free_active < 0)
+ 		{
+-			for(i = 0; i < active_size; i++)
++			for(i = 0; i < rdr->maxparallel; i++)
+ 			{
+ 				if(rdr->parallel_slots[i].srvid == 0)
+ 				{
+@@ -382,7 +384,7 @@ static int32_t reader_cleanup_slots_nolock(struct s_reader *rdr, struct timeb *n
+ 
+ 	// If active slots are now available, clear blocked list
+ 	// This allows previously blocked clients to try again
+-	if(active_count < active_size)
++	if(active_count < rdr->maxparallel)
+ 	{
+ 		clear_blocked_services(rdr);
+ 	}
+@@ -400,17 +402,16 @@ static int32_t reader_cleanup_slots_nolock(struct s_reader *rdr, struct timeb *n
+  */
+ static void reader_drop_pending_nolock(struct s_reader *rdr, struct timeb *now)
+ {
+-	if(!rdr || rdr->maxparallel <= 0 || !rdr->parallel_slots || rdr->parallel_slots_size <= 0)
++	if(!rdr || rdr->maxparallel <= 0)
+ 		return;
+ 
+ 	// Count active and pending
+ 	int32_t i;
+-	int32_t active_size = rdr->parallel_slots_size;
+ 	int32_t active_count = 0;
+ 	int32_t pending_count = 0;
+ 	int32_t pending_size = get_pending_size(rdr);
+ 
+-	for(i = 0; i < active_size; i++)
++	for(i = 0; i < rdr->maxparallel; i++)
+ 	{
+ 		if(rdr->parallel_slots[i].srvid != 0)
+ 			active_count++;
+@@ -422,7 +423,7 @@ static void reader_drop_pending_nolock(struct s_reader *rdr, struct timeb *now)
+ 	}
+ 
+ 	// Drop pending if active array is full (FIFO - oldest dropped first)
+-	while(active_count >= active_size && pending_count > 0)
++	while(active_count >= rdr->maxparallel && pending_count > 0)
+ 	{
+ 		// Find oldest pending (largest age = first to arrive = drop first)
+ 		int32_t oldest_idx = -1;
+@@ -466,22 +467,15 @@ static void reader_drop_pending_nolock(struct s_reader *rdr, struct timeb *now)
+  */
+ static int8_t reader_has_capacity(struct s_reader *rdr, uint16_t srvid, struct s_client *client)
+ {
+-	if(!rdr || rdr->maxparallel <= 0 || !rdr->parallel_lock.name || !rdr->parallel_slots || rdr->parallel_slots_size <= 0)
+-		return 1;  // unlimited or not yet allocated
++	if(!rdr || rdr->maxparallel <= 0)
++		return 1;  // unlimited
+ 
+ 	cs_readlock(__func__, &rdr->parallel_lock);
+ 
+-	if(!rdr->parallel_slots || rdr->parallel_slots_size <= 0)
+-	{
+-		cs_readunlock(__func__, &rdr->parallel_lock);
+-		return 1;
+-	}
+-
+ 	struct timeb now;
+ 	cs_ftime(&now);
+ 
+ 	int32_t i;
+-	int32_t active_size = rdr->parallel_slots_size;
+ 	int32_t pending_size = get_pending_size(rdr);
+ 	int8_t result = 0;
+ 
+@@ -493,7 +487,7 @@ static int8_t reader_has_capacity(struct s_reader *rdr, uint16_t srvid, struct s
+ 	}
+ 
+ 	// Check if service already registered in active array
+-	for(i = 0; i < active_size; i++)
++	for(i = 0; i < rdr->maxparallel; i++)
+ 	{
+ 		if(rdr->parallel_slots[i].srvid == srvid)
+ 		{
+@@ -514,7 +508,7 @@ static int8_t reader_has_capacity(struct s_reader *rdr, uint16_t srvid, struct s
+ 
+ 	// Count active slots (with expiry check)
+ 	int32_t active_count = 0;
+-	for(i = 0; i < active_size; i++)
++	for(i = 0; i < rdr->maxparallel; i++)
+ 	{
+ 		if(rdr->parallel_slots[i].srvid != 0)
+ 		{
+@@ -526,7 +520,7 @@ static int8_t reader_has_capacity(struct s_reader *rdr, uint16_t srvid, struct s
+ 	}
+ 
+ 	// Space in active array?
+-	if(active_count < active_size)
++	if(active_count < rdr->maxparallel)
+ 	{
+ 		result = 1;
+ 		goto done;
+@@ -571,17 +565,11 @@ done:
+  */
+ static int8_t reader_register_service(struct s_reader *rdr, uint16_t srvid, struct s_client *client)
+ {
+-	if(!rdr || rdr->maxparallel <= 0 || !rdr->parallel_lock.name || !rdr->parallel_slots || rdr->parallel_slots_size <= 0)
+-		return 1;  // unlimited or not yet allocated
++	if(!rdr || rdr->maxparallel <= 0)
++		return 1;  // unlimited, always OK
+ 
+ 	cs_writelock(__func__, &rdr->parallel_lock);
+ 
+-	if(!rdr->parallel_slots || rdr->parallel_slots_size <= 0)
+-	{
+-		cs_writeunlock(__func__, &rdr->parallel_lock);
+-		return 1;
+-	}
+-
+ 	// If client is registering a DIFFERENT service, unblock them
+ 	// (they zapped away from the blocked service)
+ 	unblock_client_if_different(rdr, client, srvid);
+@@ -593,7 +581,6 @@ static int8_t reader_register_service(struct s_reader *rdr, uint16_t srvid, stru
+ 	int32_t active_count = reader_cleanup_slots_nolock(rdr, &now);
+ 
+ 	int32_t i;
+-	int32_t active_size = rdr->parallel_slots_size;
+ 	int32_t pending_size = get_pending_size(rdr);
+ 
+ 	// Search for existing slot in both arrays
+@@ -603,7 +590,7 @@ static int8_t reader_register_service(struct s_reader *rdr, uint16_t srvid, stru
+ 	int32_t free_pending = -1;
+ 
+ 	// Search active array
+-	for(i = 0; i < active_size; i++)
++	for(i = 0; i < rdr->maxparallel; i++)
+ 	{
+ 		if(rdr->parallel_slots[i].srvid == srvid)
+ 			existing_active = i;
+@@ -642,7 +629,7 @@ static int8_t reader_register_service(struct s_reader *rdr, uint16_t srvid, stru
+ 		is_pending = 1;
+ 		array_name = "pending";
+ 	}
+-	else if(active_count < active_size && free_active >= 0)
++	else if(active_count < rdr->maxparallel && free_active >= 0)
+ 	{
+ 		// New service, space in active array
+ 		slot = &rdr->parallel_slots[free_active];
+@@ -669,7 +656,7 @@ static int8_t reader_register_service(struct s_reader *rdr, uint16_t srvid, stru
+ 		// No slot available in either array
+ 		cs_writeunlock(__func__, &rdr->parallel_lock);
+ 		cs_log("reader %s: no slot available for service %04X (all %d+%d slots used)",
+-			rdr->label, srvid, active_size, pending_size);
++			rdr->label, srvid, rdr->maxparallel, pending_size);
+ 		return 0;
+ 	}
+ 
+@@ -697,7 +684,7 @@ static int8_t reader_register_service(struct s_reader *rdr, uint16_t srvid, stru
+ 
+ 	// Recount for logging (drop may have changed counts)
+ 	int32_t final_active = 0, final_pending = 0;
+-	for(i = 0; i < active_size; i++)
++	for(i = 0; i < rdr->maxparallel; i++)
+ 	{
+ 		if(rdr->parallel_slots[i].srvid != 0)
+ 			final_active++;
+@@ -713,29 +700,29 @@ static int8_t reader_register_service(struct s_reader *rdr, uint16_t srvid, stru
+ 		if(final_pending > 0)
+ 		{
+ 			cs_log_dbg(D_READER, "reader %s: registered service %04X in %s slot %d (%d/%d active, +%d pending)",
+-				rdr->label, srvid, array_name, slot_idx, final_active, active_size, final_pending);
++				rdr->label, srvid, array_name, slot_idx, final_active, rdr->maxparallel, final_pending);
+ 		}
+ 		else
+ 		{
+ 			cs_log_dbg(D_READER, "reader %s: registered service %04X in %s slot %d (%d/%d active)",
+-				rdr->label, srvid, array_name, slot_idx, final_active, active_size);
++				rdr->label, srvid, array_name, slot_idx, final_active, rdr->maxparallel);
+ 		}
+ 
+ 		// Log "now full" only once per state change, and only for active services
+-		if(!is_pending && final_active >= active_size && !rdr->parallel_full)
++		if(!is_pending && final_active >= rdr->maxparallel && !rdr->parallel_full)
+ 		{
+ 			rdr->parallel_full = 1;
+ 			cs_log("reader %s: now full (%d/%d active)",
+-				rdr->label, final_active, active_size);
++				rdr->label, final_active, rdr->maxparallel);
+ 		}
+ 	}
+ 
+ 	// Reset full flag when capacity becomes available
+-	if(final_active < active_size && rdr->parallel_full)
++	if(final_active < rdr->maxparallel && rdr->parallel_full)
+ 	{
+ 		rdr->parallel_full = 0;
+ 		cs_log_dbg(D_READER, "reader %s: capacity available (%d/%d active)",
+-			rdr->label, final_active, active_size);
++			rdr->label, final_active, rdr->maxparallel);
+ 	}
+ 
+ 	cs_writeunlock(__func__, &rdr->parallel_lock);
+@@ -2431,6 +2418,10 @@ int32_t write_ecm_answer(struct s_reader *reader, ECM_REQUEST *er, int8_t rc, ui
  		return 0;
  	}
  
@@ -14198,7 +15408,7 @@ index 6b9c6c52..04cdaa15 100644
  	// bad/wrong chksum/ecm
  	if(rc == E_NOTFOUND && rcEx == E2_WRONG_CHKSUM)
  	{
-@@ -2437,7 +2441,7 @@ int32_t write_ecm_answer(struct s_reader *reader, ECM_REQUEST *er, int8_t rc, ui
+@@ -2450,7 +2441,7 @@ int32_t write_ecm_answer(struct s_reader *reader, ECM_REQUEST *er, int8_t rc, ui
  		}
  	}
  
@@ -14207,7 +15417,7 @@ index 6b9c6c52..04cdaa15 100644
  	{
  		rc = E_NOTFOUND;
  		cs_log_dbg(D_TRACE | D_LB, "WARNING: reader %s send fake cw, set rc=E_NOTFOUND!", reader ? reader->label : "-");
-@@ -2624,7 +2628,9 @@ int32_t write_ecm_answer(struct s_reader *reader, ECM_REQUEST *er, int8_t rc, ui
+@@ -2637,7 +2628,9 @@ int32_t write_ecm_answer(struct s_reader *reader, ECM_REQUEST *er, int8_t rc, ui
  	if(!ea->is_pending) // not for pending ea - only once for ea
  	{
  		// cache update
@@ -14218,7 +15428,7 @@ index 6b9c6c52..04cdaa15 100644
  		{
  #ifdef CS_CACHEEX_AIO
  			int32_t ecmtime = ea->ecm_time;
-@@ -3267,7 +3273,9 @@ void get_cw(struct s_client *client, ECM_REQUEST *er)
+@@ -3280,7 +3273,9 @@ void get_cw(struct s_client *client, ECM_REQUEST *er)
  	}
  
  	// Check for odd/even byte
