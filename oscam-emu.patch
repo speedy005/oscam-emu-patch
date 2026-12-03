@@ -3,8 +3,8 @@ patch version: 2.26.12-12012-802
 patch date: 2026-12-03
 patch modified by speedy005 (03/12/2026)
 patch base commit: 544f1e48b52c2f6d595c528c3ae89bc9bf762b8a
-patch target commit: 14e9ad8b540a2d18676dde7edd9a2f9f74ac509b
-patch streamboard url: https://github.com/speedy005/oscam-git.git
+patch target commit: 350351560595f1087f98566fb207cab490420264
+patch streamboard url: https://git.streamboard.tv/common/oscam.git
 patch emu repository url: https://github.com/speedy005/Oscam-emu.git
 patch emu branch: master
 ---
@@ -13147,7 +13147,7 @@ index 7bdc6da3..21063266 100644
  										if(ok == 0)
  										{
 diff --git a/module-webif.c b/module-webif.c
-index 05b81e99..5d0e0c44 100644
+index 05b81e99..0c17652a 100644
 --- a/module-webif.c
 +++ b/module-webif.c
 @@ -68,30 +68,6 @@ static uint8_t useLocal = 1;
@@ -13295,12 +13295,12 @@ index 05b81e99..5d0e0c44 100644
 -			}
 -			tpl_addMsg(vars, "GBOX: Reset GSMS datas done!");
 +			cfg.gbox_dest_peers[i]='\0';
-+		}
+ 		}
 +		cfg.gbox_dest_peers_num=0;
 +		for(i = 0; i < GBOX_MAX_MSG_TXT; i++)
 +		{
 +			cfg.gbox_msg_txt[i]='\0';
- 		}
++		}
 +		tpl_addMsg(vars, "GBOX: Reset GSMS datas done!");
  	}
  	/*
@@ -14393,7 +14393,7 @@ index 05b81e99..5d0e0c44 100644
  		if(!apicall)
  		{
  			bool missing = false;
-@@ -9465,87 +9251,30 @@ static int8_t check_valid_origin(IN_ADDR_T addr)
+@@ -9465,12 +9251,6 @@ static int8_t check_valid_origin(IN_ADDR_T addr)
  	return 0;
  }
  
@@ -14403,102 +14403,10 @@ index 05b81e99..5d0e0c44 100644
 - * byte length of the framed request), 0 when more data is needed, or -1 on
 - * malformed/unsupported framing.
 - */
--static int8_t check_request(const char *result, int32_t readen, int32_t max_request_size, int32_t *frame_len)
-+static int8_t check_request(char *result, int32_t readen)
+ static int8_t check_request(const char *result, int32_t readen, int32_t max_request_size, int32_t *frame_len)
  {
--	if(readen <= 0) { return 0; }
--
--	const char *header_end = strstr(result, "\r\n\r\n");
--	if(header_end == NULL)
--	{
--		if(memchr(result, '\0', readen) != NULL) { return -1; }
--		return 0;
--	}
--
--	const char *first_crlf = strstr(result, "\r\n");
--	if(first_crlf == NULL || first_crlf == result) { return -1; }
--
--	size_t reqline_len = (size_t)(first_crlf - result);
--	if(memchr(result, '\r', reqline_len) != NULL || memchr(result, '\n', reqline_len) != NULL)
--		{ return -1; }
--
--	const char *sp1 = memchr(result, ' ', reqline_len);
--	if(!sp1 || sp1 == result) { return -1; }
--	const char *sp2 = memchr(sp1 + 1, ' ', (size_t)(first_crlf - (sp1 + 1)));
--	if(!sp2 || sp2 == sp1 + 1 || sp2 + 1 >= first_crlf) { return -1; }
--
--	int8_t is_post = ((size_t)(sp1 - result) == 4 && memcmp(result, "POST", 4) == 0);
--	int8_t has_cl = 0;
--	int32_t content_length = 0;
--
--	const char *line = first_crlf + 2;
--	while(line < header_end)
-+	if(readen < 50) { return 0; }
-+	result[readen] = '\0';
-+	int8_t method;
-+	if(strncmp(result, "POST", 4) == 0) { method = 1; }
-+	else { method = 0; }
-+	char *headerEnd = strstr(result, "\r\n\r\n");
-+	if(headerEnd == NULL) { return 0; }
-+	else if(method == 0) { return 1; }
-+	else
- 	{
--		const char *line_end = strstr(line, "\r\n");
--		if(!line_end || line_end > header_end) { return -1; }
--
--		size_t line_len = (size_t)(line_end - line);
--		if(memchr(line, '\r', line_len) != NULL || memchr(line, '\n', line_len) != NULL)
--			{ return -1; }
--
--		if(line_len >= 18 && strncasecmp(line, "Transfer-Encoding:", 18) == 0)
--			{ return -1; }
--
--		if(line_len >= 15 && strncasecmp(line, "Content-Length:", 15) == 0)
-+		char *ptr = strstr(result, "Content-Length: ");
-+		if(ptr != NULL)
- 		{
--			const char *p = line + 15;
--			const char *end = line_end;
--			while(p < end && (*p == ' ' || *p == '\t')) { p++; }
--			while(end > p && (end[-1] == ' ' || end[-1] == '\t')) { end--; }
--			if(p == end) { return -1; }
--
--			int32_t parsed = 0;
--			for(; p < end; p++)
-+			ptr += 16;
-+			if(ptr < result + readen)
- 			{
--				if(*p < '0' || *p > '9') { return -1; }
--				int32_t digit = *p - '0';
--				if(digit > max_request_size || parsed > (max_request_size - digit) / 10) { return -1; }
--				parsed = parsed * 10 + digit;
-+				uint32_t length = atoi(ptr);
-+				if(cs_strlen(headerEnd + 4) >= length) { return 1; }
- 			}
--			if(has_cl && parsed != content_length) { return -1; }
--			has_cl = 1;
--			content_length = parsed;
- 		}
--		line = line_end + 2;
- 	}
--
--	int32_t header_len = (int32_t)((header_end + 4) - result);
--	if(is_post)
--	{
--		if(!has_cl || content_length > max_request_size - header_len) { return -1; }
--		if(readen - header_len < content_length) { return 0; }
--		*frame_len = header_len + content_length;
--		return 1;
--	}
--
--	if(has_cl && content_length > 0) { return -1; }
--	*frame_len = header_len;
--	return 1;
-+	return 0;
- }
- 
- /* Keep retries and partial reads within one monotonic deadline. */
-@@ -9612,7 +9341,11 @@ static int32_t readRequest(FILE * f, IN_ADDR_T in, char **result, int8_t forcePl
+ 	if(readen <= 0) { return 0; }
+@@ -9612,7 +9392,11 @@ static int32_t readRequest(FILE * f, IN_ADDR_T in, char **result, int8_t forcePl
  	int32_t fd;
  	int8_t allocation_failed = 0;
  	struct timespec deadline;
@@ -14510,7 +14418,7 @@ index 05b81e99..5d0e0c44 100644
  	if(max_request_size > INT32_MAX - 1) { max_request_size = INT32_MAX - 1; }
  	char buf2[1024];
  #ifdef WITH_SSL
-@@ -9931,22 +9664,13 @@ static int32_t process_request(FILE * f, IN_ADDR_T in)
+@@ -9931,22 +9715,13 @@ static int32_t process_request(FILE * f, IN_ADDR_T in)
  
  		parseParams(&params, pch);
  
@@ -14535,7 +14443,7 @@ index 05b81e99..5d0e0c44 100644
  			{
  				str1[len - 1] = '\0';
  				--len;
-@@ -9983,7 +9707,7 @@ static int32_t process_request(FILE * f, IN_ADDR_T in)
+@@ -9983,7 +9758,7 @@ static int32_t process_request(FILE * f, IN_ADDR_T in)
  			}
  		}
  
@@ -14544,7 +14452,7 @@ index 05b81e99..5d0e0c44 100644
  		{
  			if (!authok || cs_strlen(opaque) != MD5_DIGEST_LENGTH * 2)
  			{
-@@ -10211,7 +9935,7 @@ static int32_t process_request(FILE * f, IN_ADDR_T in)
+@@ -10211,7 +9986,7 @@ static int32_t process_request(FILE * f, IN_ADDR_T in)
  				result = send_oscam_services_edit(vars, &params);
  				break;
  			case WEBIF_PAGE_SAVETEMPLATES:
@@ -14553,7 +14461,7 @@ index 05b81e99..5d0e0c44 100644
  				break;
  			case WEBIF_PAGE_SHUTDOWN:
  				result = send_oscam_shutdown(vars, f, &params, 0, keepalive, extraheader);
-@@ -10410,7 +10134,6 @@ static void *serve_process(void *conn)
+@@ -10410,7 +10185,6 @@ static void *serve_process(void *conn)
  		}
  	}
  
@@ -14561,7 +14469,7 @@ index 05b81e99..5d0e0c44 100644
  	return NULL;
  }
  
-@@ -10580,18 +10303,10 @@ static void *http_server(void *UNUSED(d))
+@@ -10580,18 +10354,10 @@ static void *http_server(void *UNUSED(d))
  		}
  		else
  		{
@@ -14580,7 +14488,7 @@ index 05b81e99..5d0e0c44 100644
  				continue;
  			}
  			setTCPTimeouts(s);
-@@ -10624,10 +10339,8 @@ static void *http_server(void *UNUSED(d))
+@@ -10624,10 +10390,8 @@ static void *http_server(void *UNUSED(d))
  				conn->ssl = SSL_new(ctx);
  				if(conn->ssl == NULL)
  				{
@@ -14592,7 +14500,7 @@ index 05b81e99..5d0e0c44 100644
  					continue;
  				}
  			}
-@@ -10636,12 +10349,7 @@ static void *http_server(void *UNUSED(d))
+@@ -10636,12 +10400,7 @@ static void *http_server(void *UNUSED(d))
  			int32_t ret = start_thread("webif workthread", serve_process, (void *)conn, NULL, 1, 1);
  			if(ret)
  			{
@@ -14605,7 +14513,7 @@ index 05b81e99..5d0e0c44 100644
  			}
  		}
  	}
-@@ -10730,12 +10438,6 @@ void webif_init(void)
+@@ -10730,12 +10489,6 @@ void webif_init(void)
  		return;
  	}
  
