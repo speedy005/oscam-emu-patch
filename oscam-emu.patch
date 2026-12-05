@@ -1,9 +1,9 @@
-patch version: 2.26.12-12020-802
- (08c1ac42)
+patch version: 2.26.12-12021-802
+ (5d4be3d9)
 patch date: 2026-12-05
 patch modified by speedy005 (05/12/2026)
-patch base commit: 08c1ac42120bbe21786c9e3f2f841754b1daba1a
-patch target commit: 75cf584a8ed83df53cfef35a468e2e575f22c074
+patch base commit: 5d4be3d9c2f063428fce7c33c9ce073695cfa5be
+patch target commit: ffddd2694a6544fb74450dad66e29057187b261a
 patch streamboard url: https://github.com/speedy005/oscam-git.git
 patch emu repository url: https://github.com/speedy005/Oscam-emu.git
 patch emu branch: master
@@ -914,7 +914,7 @@ index 7198a585..1e35d033 100755
 -strings "$1" | sed -n 's/^CFG~//p' | openssl enc -d -base64 | gzip -d 2>/dev/null
 +strings $1 | sed -n 's/^CFG~//p' | openssl enc -d -base64 | gzip -d 2>/dev/null
 diff --git a/globals.h b/globals.h
-index 6e5eff5e..08a74ccf 100644
+index c4d51005..8aa16dff 100644
 --- a/globals.h
 +++ b/globals.h
 @@ -368,9 +368,9 @@
@@ -927,7 +927,7 @@ index 6e5eff5e..08a74ccf 100644
 -#define BOARD_URL				"https://board.streamboard.tv"
 +#define BOARD_URL				"https://github.com/speedy005/Oscam-emu/discussions"
  #ifndef CS_VERSION
- #define CS_VERSION				"2.26.12-12020"
+ #define CS_VERSION				"2.26.12-12021"
  #endif
 @@ -407,14 +407,18 @@
  #define CS_ECM_RINGBUFFER_MAX	0x10	// max size for ECM last responsetimes ringbuffer. Keep this set to power of 2 values!
@@ -1053,7 +1053,7 @@ index 6e5eff5e..08a74ccf 100644
 +
  #endif
 diff --git a/module-cacheex.c b/module-cacheex.c
-index 33636e29..2d1226e8 100644
+index cdf27596..2d1226e8 100644
 --- a/module-cacheex.c
 +++ b/module-cacheex.c
 @@ -29,23 +29,6 @@ extern uint8_t camd35_node_id[8];
@@ -1092,7 +1092,20 @@ index 33636e29..2d1226e8 100644
  	er->csp_hash = cacheex_ecm_hash_calc(er->ecm + 3, er->ecmlen - 3);
  }
  
-@@ -669,11 +647,7 @@ void cacheex_cache_push(ECM_REQUEST *er)
+@@ -470,11 +448,7 @@ int32_t cacheex_add_stats(struct s_client *cl, uint16_t caid, uint16_t srvid, ui
+ 
+ 	// create list if doesn't exist
+ 	if(!cl->ll_cacheex_stats)
+-	{
+-		cl->ll_cacheex_stats = ll_create("ll_cacheex_stats");
+-		if(!cl->ll_cacheex_stats)
+-			{ return 0; }
+-	}
++		{ cl->ll_cacheex_stats = ll_create("ll_cacheex_stats"); }
+ 
+ 	time_t now = time((time_t *)0);
+ 	LL_ITER itr = ll_iter_create(cl->ll_cacheex_stats);
+@@ -673,11 +647,7 @@ void cacheex_cache_push(ECM_REQUEST *er)
  						&& chk_ctab(er->caid, &cl->ctab)                                        // Caid-check
  						&& (!checkECMD5(er) || chk_ident_filter(er->caid, er->prid, &cl->ftab)) // Ident-check (not for csp: prid=0 always!)
  						&& chk_srvid(cl, er)                                                    // Service-check
@@ -1105,7 +1118,7 @@ index 33636e29..2d1226e8 100644
  #ifdef CS_CACHEEX_AIO
  						&& (er->localgenerated 													//  lg-flag-check
  						|| chk_srvid_localgenerated_only_exception(er)	 						//		lg-only-service-exception
-@@ -688,12 +662,9 @@ void cacheex_cache_push(ECM_REQUEST *er)
+@@ -692,12 +662,9 @@ void cacheex_cache_push(ECM_REQUEST *er)
  						&& (chk_cwcheck(er, cl->account->cacheex.cw_check_for_push))			// check cw_check-counter if enabled
  						&& chk_nopushafter(er->caid, &cl->account->cacheex.cacheex_nopushafter_tab, er->ecm_time) // no push after check
  #endif
@@ -1121,7 +1134,7 @@ index 33636e29..2d1226e8 100644
  				}
  			}
  		}
-@@ -722,11 +693,7 @@ void cacheex_cache_push(ECM_REQUEST *er)
+@@ -726,11 +693,7 @@ void cacheex_cache_push(ECM_REQUEST *er)
  					&& chk_ctab(er->caid, &rdr->ctab)                                        // Caid-check
  					&& (!checkECMD5(er) || chk_ident_filter(er->caid, er->prid, &rdr->ftab)) // Ident-check (not for csp: prid=0 always!)
  					&& chk_srvid(cl, er)                                                     // Service-check
@@ -1134,7 +1147,7 @@ index 33636e29..2d1226e8 100644
  #ifdef CS_CACHEEX_AIO
  					&& (er->localgenerated 													//  lg-only-check
  						|| chk_srvid_localgenerated_only_exception(er)	 					//		service-exception
-@@ -739,14 +706,11 @@ void cacheex_cache_push(ECM_REQUEST *er)
+@@ -743,14 +706,11 @@ void cacheex_cache_push(ECM_REQUEST *er)
  						)
  					)
  					&& (chk_cwcheck(er, rdr->cacheex.cw_check_for_push))                     // check cw_check-counter if enabled
@@ -1153,7 +1166,7 @@ index 33636e29..2d1226e8 100644
  			}
  		}
  	}
-@@ -913,7 +877,7 @@ static int32_t cacheex_add_to_cache_int(struct s_client *cl, ECM_REQUEST *er, in
+@@ -917,7 +877,7 @@ static int32_t cacheex_add_to_cache_int(struct s_client *cl, ECM_REQUEST *er, in
  #ifdef CS_CACHEEX_AIO
  	if(caid_is_videoguard(er->caid))
  	{
@@ -1162,7 +1175,7 @@ index 33636e29..2d1226e8 100644
  		{
  			if(check_nds_cwex(er))
  			{
-@@ -935,13 +899,13 @@ static int32_t cacheex_add_to_cache_int(struct s_client *cl, ECM_REQUEST *er, in
+@@ -939,13 +899,13 @@ static int32_t cacheex_add_to_cache_int(struct s_client *cl, ECM_REQUEST *er, in
  						uint8_t remotenodeid[8];
  						cacheex_get_srcnodeid(er, remotenodeid);
  
@@ -1178,7 +1191,7 @@ index 33636e29..2d1226e8 100644
  		{
  			if(check_nds_cwex(er))
  			{
-@@ -957,7 +921,9 @@ static int32_t cacheex_add_to_cache_int(struct s_client *cl, ECM_REQUEST *er, in
+@@ -961,7 +921,9 @@ static int32_t cacheex_add_to_cache_int(struct s_client *cl, ECM_REQUEST *er, in
  	}
  #endif
  
@@ -1189,7 +1202,7 @@ index 33636e29..2d1226e8 100644
  	{
  		cs_log_dump_dbg(D_CACHEEX, er->cw, 16, "push received null cw from %s", csp ? "csp" : username(cl));
  		cl->cwcacheexerr++;
-@@ -966,7 +932,9 @@ static int32_t cacheex_add_to_cache_int(struct s_client *cl, ECM_REQUEST *er, in
+@@ -970,7 +932,9 @@ static int32_t cacheex_add_to_cache_int(struct s_client *cl, ECM_REQUEST *er, in
  		return 0;
  	}
  
@@ -1200,7 +1213,7 @@ index 33636e29..2d1226e8 100644
  	{
  		cs_log_dbg(D_CACHEEX, "push received ecm with null odd/even byte from %s", csp ? "csp" : username(cl));
  		cl->cwcacheexerr++;
-@@ -1463,50 +1431,61 @@ void cacheex_timeout(ECM_REQUEST *er)
+@@ -1467,50 +1431,61 @@ void cacheex_timeout(ECM_REQUEST *er)
  #ifdef CS_CACHEEX_AIO
  char* cxaio_ftab_to_buf(FTAB *lg_only_ftab)
  {
@@ -17556,6 +17569,30 @@ index 78d031ea..8096a32b 100644
  	{
  		return 1; // reader caid is not real caid
  	}
+diff --git a/oscam-client.c b/oscam-client.c
+index 8fd0bda9..971768e6 100644
+--- a/oscam-client.c
++++ b/oscam-client.c
+@@ -595,6 +595,9 @@ void kill_all_clients(void)
+ 				cs_log("killing client %s", cl->account->usr);
+ 			}
+ 			kill_thread(cl);
++#ifdef CS_CACHEEX_AIO
++			ll_destroy_data(&cl->ll_cacheex_stats);
++#endif
+ 		}
+ 	}
+ 	NULLFREE(processUsername);
+@@ -900,9 +903,6 @@ void free_client(struct s_client *cl)
+ 	}
+ 
+ 	ll_destroy_data(&cl->cascadeusers);
+-#ifdef CS_CACHEEX
+-	ll_destroy_data(&cl->ll_cacheex_stats);
+-#endif
+ 
+ 	ftab_clear(&cl->ftab);
+ 	ftab_clear(&cl->fchid);
 diff --git a/oscam-conf.c b/oscam-conf.c
 index c9bf27e4..63218829 100644
 --- a/oscam-conf.c
@@ -18958,7 +18995,7 @@ index 3cf9e6c2..b687fe8b 100644
  void *get_first_node_list(void *ll);
  void *get_first_elem_list(void *ll);
 diff --git a/oscam-reader.c b/oscam-reader.c
-index 5c478291..feb33dd0 100644
+index 14439130..feb33dd0 100644
 --- a/oscam-reader.c
 +++ b/oscam-reader.c
 @@ -794,23 +794,15 @@ void clear_block_delay(struct s_reader *rdr)
@@ -19025,6 +19062,16 @@ index 5c478291..feb33dd0 100644
  		client->udp_fd = 0;
  		block_connect(rdr);
  		return -1;
+@@ -1556,6 +1538,9 @@ void kill_all_readers(void)
+ 			{ continue; }
+ 		rdr_log(rdr, "Killing reader");
+ 		kill_thread(cl);
++#ifdef CS_CACHEEX_AIO
++			ll_destroy_data(&cl->ll_cacheex_stats);
++#endif
+ 	}
+ 	first_active_reader = NULL;
+ }
 diff --git a/oscam-simples.c b/oscam-simples.c
 index 576804c9..157531b4 100644
 --- a/oscam-simples.c
