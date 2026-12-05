@@ -2,7 +2,7 @@ patch version: 2.26.12-12030-802 (5ac1dbc0)
 patch date: 2026-12-05
 patch modified by speedy005 (05/12/2026)
 patch base commit: 5ac1dbc06508f11d9ba3655f64c31dc707fe8be2
-patch target commit: 2366c7630a8d5eb8fd7b725df9baabf80a77b3bc
+patch target commit: b6e4b050576b09a4a05d2af72ad9630f9c451648
 patch streamboard url: https://github.com/speedy005/oscam-git.git
 patch emu repository url: https://github.com/speedy005/Oscam-emu.git
 patch emu branch: master
@@ -162,110 +162,115 @@ index 03c70f7d..9b99c3c4 100644
        readers: READER_NAGRA READER_NAGRA_MERLIN READER_IRDETO READER_CONAX READER_CRYPTOWORKS READER_SECA READER_VIACCESS READER_VIDEOGUARD READER_DRE READER_TONGFANG READER_BULCRYPT READER_GRIFFIN READER_DGCRYPT
   card_readers: CARDREADER_PHOENIX CARDREADER_INTERNAL CARDREADER_SC8IN1 CARDREADER_MP35 CARDREADER_SMARGO CARDREADER_DB2COM CARDREADER_STAPI CARDREADER_STAPI5 CARDREADER_STINGER CARDREADER_DRECAS
 diff --git a/README.md b/README.md
-index dc13a255..5d514452 100644
+index dc13a255..54aa2bd9 100644
 --- a/README.md
 +++ b/README.md
-@@ -1,79 +1,110 @@
+@@ -1,79 +1,289 @@
 -# OSCam: Open Source Conditional Access Module
-+OSCam-Emu: Open Source CAM with Emulator
-+========================================
-+[![build](https://github.com/oscam-mirror/oscam-emu/actions/workflows/build-oscam.yml/badge.svg)](https://github.com/oscam-mirror/oscam-emu/actions/workflows/build-oscam.yml) [![sync](https://github.com/oscam-mirror/oscam-emu/actions/workflows/sync-gitlab.yml/badge.svg)](https://github.com/oscam-mirror/oscam-emu/actions/workflows/sync-gitlab.yml) [![patch](https://github.com/oscam-mirror/oscam-emu/actions/workflows/create-patch.yml/badge.svg)](https://github.com/oscam-mirror/oscam-emu/actions/workflows/create-patch.yml)
  
 -[![GitLab Last Commit](https://img.shields.io/gitlab/last-commit/11?gitlab_url=https%3A%2F%2Fgit.streamboard.info&style=for-the-badge)](https://git.streamboard.info/common/oscam/-/commits/master)
 -[![GitLab Tag](https://img.shields.io/gitlab/v/tag/11?gitlab_url=https%3A%2F%2Fgit.streamboard.info&style=for-the-badge)](https://git.streamboard.info/common/oscam/-/tags)
 -[![GitLab License](https://img.shields.io/gitlab/license/11?gitlab_url=https%3A%2F%2Fgit.streamboard.info&style=for-the-badge)](https://git.streamboard.info/common/oscam/-/blob/master/COPYING)
-+Wiki
-+====
-+https://git.streamboard.tv/common/oscam/-/wikis/home
++<div align="center">
  
 -## Quick links
-+License
-+=======
++# ⚡ OSCam-Emu | Speedy005
  
 -- [Releases](https://git.streamboard.info/common/oscam/-/commits/master)
 -- [GitLab repository](https://git.streamboard.info/common/oscam)
 -- [Wiki](https://git.streamboard.info/common/oscam/-/wikis/home)
 -- [Issue tracker](https://git.streamboard.info/common/oscam/-/issues)
 -- [Support forum](https://board.streamboard.tv/forum/)
-+OSCam-Emu: Open Source CAM with Emulator
-+Copyright (C) 2009-2026 OSCam-Emu developers
++### Open Source CAM with Emulator
  
 -## Releases
-+OSCam-Emu is based on the Streamboard mp-cardserver 0.9d by dukat and
-+has been extended and worked on by many more since then.
++**Open Source • Multi-Architecture • Custom Builds • Automated Patch Management**
  
 -For the latest changes and release history, see the
 -[OSCam commits](https://git.streamboard.info/common/oscam/-/commits/master) page.
-+This program is free software: you can redistribute it and/or modify
-+it under the terms of the GNU General Public License as published by
-+the Free Software Foundation, either version 3 of the License, or
-+(at your option) any later version.
++[![Patch](https://img.shields.io/github/actions/workflow/status/speedy005/Oscam-emu/create-patch.yml?branch=master&style=for-the-badge&logo=githubactions&logoColor=white&label=PATCH)](https://github.com/speedy005/Oscam-emu/actions/workflows/create-patch.yml)
++[![License](https://img.shields.io/badge/License-GPL--3.0+-blue?style=for-the-badge&logo=gnu)](https://www.gnu.org/licenses/gpl-3.0.html)
++[![Last Commit](https://img.shields.io/github/last-commit/speedy005/Oscam-emu?style=for-the-badge&logo=git)](https://github.com/speedy005/Oscam-emu/commits/master/)
  
 -## GitLab repository
-+This program is distributed in the hope that it will be useful,
-+but WITHOUT ANY WARRANTY; without even the implied warranty of
-+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-+GNU General Public License for more details.
++[![Stars](https://img.shields.io/github/stars/speedy005/Oscam-emu?style=flat-square&color=gold)](https://github.com/speedy005/Oscam-emu/stargazers)
++[![Forks](https://img.shields.io/github/forks/speedy005/Oscam-emu?style=flat-square&color=blue)](https://github.com/speedy005/Oscam-emu/forks)
++[![Issues](https://img.shields.io/github/issues/speedy005/Oscam-emu?style=flat-square)](https://github.com/speedy005/Oscam-emu/issues)
++[![Repo Size](https://img.shields.io/github/repo-size/speedy005/Oscam-emu?style=flat-square)](https://github.com/speedy005/Oscam-emu)
  
 -Project page: [git.streamboard.info/common/oscam](https://git.streamboard.info/common/oscam)
-+You should have received a copy of the GNU General Public License
-+along with this program.  If not, see <http://www.gnu.org/licenses/>.
++---
  
 -## Building & Dependencies
-+For the full text of the licese, please read COPYING file in OSCam-Emu
-+top directory or visit http://www.gnu.org/licenses/gpl-3.0.html
++[📖 Documentation](https://git.streamboard.tv/common/oscam/-/wikis/home) •
++[📦 Releases](https://github.com/speedy005/Oscam-emu/releases) •
++[💬 Discussions](https://github.com/speedy005/Oscam-emu/discussions) •
++[🐛 Report a Bug](https://github.com/speedy005/Oscam-emu/issues/new)
  
 -For detailed information about building OSCam, cross-compilation for
 -different CPUs, required and optional dependencies, SSL support, hardware
 -modules, and platform-specific or distribution-specific notes, please
 -refer to the OSCam wiki:
++</div>
  
 -- [Wiki Home](https://git.streamboard.info/common/oscam/-/wikis/home)
-+Version history
-+===============
++---
  
 -## License
-+OSCam-Emu history is accessible through GitHub history at:
-+   https://github.com/oscam-mirror/oscam-emu/commits/master/
++## 🚀 About this project
  
 -OSCam: Open Source CAM
++**OSCam-Emu by Speedy005** is an independently maintained
++repository based on the original OSCam and OSCam-Emu projects.
  
 -Copyright (C) 2009-2026 OSCam developers
-+Repositories
-+============
++This repository focuses on source code maintenance,
++EMU patch integration, automated patch generation
++and multi-platform compilation.
  
 -OSCam is based on the Streamboard mp-cardserver 0.9d by dukat and has been
 -extended and worked on by many more since then.
-+GIT repository:
-+   git clone https://github.com/oscam-mirror/oscam-emu.git
++### ✨ Project highlights
  
 -This program is free software: you can redistribute it and/or modify it under
 -the terms of the GNU General Public License as published by the Free Software
 -Foundation, either version 3 of the License, or (at your option) any later
 -version.
++- 🔄 OSCam and OSCam-Emu source integration
++- 🧩 Automated EMU patch generation
++- 🛡️ Git-based source integrity verification
++- 📦 Multi-architecture build support
++- 🔐 Optional OpenSSL integration
++- 🌐 Integrated Web Interface
++- ⚙️ Flexible build configuration
++- 🐧 Linux and embedded system support
++- 📜 Open source under the GNU GPL
  
 -This program is distributed in the hope that it will be useful, but WITHOUT
 -ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
 -FOR A PARTICULAR PURPOSE. See the GNU General Public License for more
 -details.
-+Building OSCam-Emu from source
-+==========================
++---
  
 -You should have received a copy of the GNU General Public License along with
 -this program. If not, see <https://www.gnu.org/licenses/>.
-+https://git.streamboard.tv/common/oscam/-/wikis/BuildingOscam
++## 🛠️ Speedy005 Project Ecosystem
  
 -For the full text of the license, please see the
 -[COPYING](https://git.streamboard.info/common/oscam/-/blob/master/COPYING)
 -file in the OSCam repository.
-+For more information and examples on using the build system, please
-+see README.build and README.config files.
++| Project | Description |
++| :--- | :--- |
++| [⚡ OSCam-Emu](https://github.com/speedy005/Oscam-emu) | OSCam source code with EMU integration |
++| [🔄 OSCam Git](https://github.com/speedy005/oscam-git) | OSCam base source repository |
++| [🧩 OSCam Patch Manager New](https://github.com/speedy005/oscam_patch_manager_new) | Patch generation, management and GitHub integration |
++| [🏗️ Speedy OSCam Build](https://github.com/speedy005/speedy_oscam_build) | OSCam build project and releases |
  
 -## Contributing
++---
  
 -Contributions are welcome. If you want to help improve OSCam:
-+Building OSCam-Emu for different CPUs (cross-compilation)
-+=====================================================
++## 📥 Getting started
  
 -- Browse the existing [issues](https://git.streamboard.info/common/oscam/-/issues)
 -  and open a new issue if you find a bug or have a feature request.
@@ -273,11 +278,13 @@ index dc13a255..5d514452 100644
 -  create a topic branch, and submit a merge request.
 -- Check the [OSCam wiki](https://git.streamboard.info/common/oscam/-/wikis/home)
 -  for additional project information and guidelines.
-+First you need to install the target CPU toolchain. Already built toolchains
-+for various architectures can be downloaded from:
++Clone the repository:
  
 -## Help and Support
-+    https://git.streamboard.tv/common/oscam/-/wikis/CrossCompiling
++```bash
++git clone https://github.com/speedy005/Oscam-emu.git
++cd Oscam-emu
++```
  
 -- Man pages and text documentation are available in the
 -  `Distribution/doc` directory of the source tree.
@@ -287,51 +294,223 @@ index dc13a255..5d514452 100644
 -  visit the [support forum](https://board.streamboard.tv/forum/).
 -- For configuration guides and examples, FAQs, and detailed documentation, see the
 -  [OSCam wiki](https://git.streamboard.info/common/oscam/-/wikis/home).
-+In order to cross compile OSCam-Emu you need to set CROSS variable when
-+running make. For example to compile for SH4 architecture you need
-+to run: `make CROSS=sh4-linux-` or if your cross compilers are not
-+in your PATH - `make CROSS=/opt/STM/STLinux-2.3/devkit/sh4/bin/sh4-linux-`.
++Update an existing local repository:
 +
++```bash
++git pull --ff-only origin master
++```
 +
-+Dependencies
-+============
++Display available build options:
 +
-+OSCam-Emu by default do not depend on external libraries except when compilation
-+with SSL is requested. In that case openssl (libcrypto) library must be
-+installed.
++```bash
++make help
++```
 +
-+OSCam-Emu supports building with the following external dependencies:
-+  - libcrypto (libssl) - 'make USE_LIBCRYPTO=1'
-+  - libusb             - 'make USE_LIBUSB=1'
-+  - PCSC               - 'make USE_PCSC=1'
-+  - SH4 STAPI support  - 'make USE_STAPI=1'
-+  - SH4 STAPI5 support - 'make USE_STAPI5=1'
-+  - Coolapi support    - 'make USE_COOLAPI=1'
-+  - AZBOX support      - 'make USE_AZBOX=1'
++Build OSCam-Emu:
 +
-+For STAPI support you need to download liboscam_stapi.a library and place
-+it in stapi directory under oscam/ root dir.
++```bash
++make
++```
 +
-+For STAPI5 support you need to download liboscam_stapi5.a library and place
-+it in stapi directory under oscam/ root dir.
++---
 +
-+For more information and examples on using the build system, run `make help`.
++## 🖥️ Target architectures
 +
++OSCam-Emu can be cross-compiled for different target
++architectures using compatible toolchains.
 +
-+Help and Support
-+================
++| Architecture | Typical target platforms |
++| :--- | :--- |
++| x86 | 32-bit Linux systems |
++| x86_64 | 64-bit Linux systems |
++| ARM | ARM-based embedded devices |
++| AArch64 | 64-bit ARM devices |
++| MIPS | MIPS-based embedded systems |
++| MIPSel | Little-endian MIPS devices |
++| SH4 | SuperH-based embedded systems |
++| PowerPC | PowerPC-based systems |
 +
-+man pages and configuration examples are in Distribution/doc directory.
++Actual compatibility depends on the selected toolchain,
++target operating system and build configuration.
 +
-+You may visit our GitHub system for tracking and filling bug reports.
-+   https://github.com/oscam-mirror/oscam-emu/issues/new
++---
 +
-+If you experience any problems with OSCam, feel free to post in our support
-+forum under (mainly German and English language) at:
-+   https://github.com/oscam-mirror/oscam-emu/discussions
++## 🔨 Building from source
 +
-+Configuration wiki:
-+   https://wiki.streamboard.tv/wiki/OSCam/de/Config/oscam.conf
++For detailed build instructions, please refer to the
++official OSCam documentation:
++
++- [Building OSCam](https://git.streamboard.tv/common/oscam/-/wikis/BuildingOscam)
++- [Cross-compilation](https://git.streamboard.tv/common/oscam/-/wikis/CrossCompiling)
++- [README.build](README.build)
++- [README.config](README.config)
++
++### Cross-compilation
++
++Install a suitable toolchain for your target architecture.
++
++Example for SH4:
++
++```bash
++make CROSS=sh4-linux-
++```
++
++Using an absolute toolchain path:
++
++```bash
++make CROSS=/opt/STM/STLinux-2.3/devkit/sh4/bin/sh4-linux-
++```
++
++---
++
++## 📚 Optional dependencies
++
++OSCam-Emu supports various optional external libraries
++and hardware-specific integrations.
++
++| Dependency | Build option |
++| :--- | :--- |
++| 🔐 OpenSSL / libcrypto | `make USE_LIBCRYPTO=1` |
++| 🔌 libusb | `make USE_LIBUSB=1` |
++| 💳 PCSC | `make USE_PCSC=1` |
++| 📡 STAPI | `make USE_STAPI=1` |
++| 📡 STAPI5 | `make USE_STAPI5=1` |
++| ⚙️ CoolAPI | `make USE_COOLAPI=1` |
++| 📺 AZBOX | `make USE_AZBOX=1` |
++
++Example build with optional libraries:
++
++```bash
++make USE_LIBCRYPTO=1 USE_LIBUSB=1 USE_PCSC=1
++```
++
++The required libraries must be available for the
++selected target architecture.
++
++### STAPI / STAPI5
++
++For STAPI support, place `liboscam_stapi.a` inside
++the `stapi/` directory.
++
++For STAPI5 support, place `liboscam_stapi5.a` inside
++the `stapi/` directory.
++
++---
++
++## 🔄 Patch management
++
++The Speedy005 project ecosystem provides tools for
++creating and managing OSCam-Emu patches.
++
++- OSCam base revision selection
++- OSCam-Emu source selection
++- Git-based patch generation
++- Patch validation and application
++- LF line-ending preservation
++- Git object and file tree verification
++- GitHub repository synchronization
++
++[![Patch Manager](https://img.shields.io/badge/OSCam-Patch_Manager_New-0078D4?style=for-the-badge&logo=github)](https://github.com/speedy005/oscam_patch_manager_new)
++
++---
++
++## 📖 Documentation & Configuration
++
++| Resource | Link |
++| :--- | :--- |
++| Official OSCam Wiki | [Open Wiki](https://git.streamboard.tv/common/oscam/-/wikis/home) |
++| Configuration Wiki | [oscam.conf](https://wiki.streamboard.tv/wiki/OSCam/de/Config/oscam.conf) |
++| Build Documentation | [Building OSCam](https://git.streamboard.tv/common/oscam/-/wikis/BuildingOscam) |
++| Cross-compilation | [Toolchains & CrossCompiling](https://git.streamboard.tv/common/oscam/-/wikis/CrossCompiling) |
++| Manual Pages | [Distribution/doc](Distribution/doc) |
++| Version History | [Git Commit History](https://github.com/speedy005/Oscam-emu/commits/master/) |
++
++---
++
++## 💬 Help & Support
++
++Found a bug or have a suggestion?
++
++- 🐛 [Report an issue](https://github.com/speedy005/Oscam-emu/issues/new)
++- 💬 [Join the discussion](https://github.com/speedy005/Oscam-emu/discussions)
++- 🔍 [Browse existing issues](https://github.com/speedy005/Oscam-emu/issues)
++
++When reporting an issue, please include:
++
++- OSCam version and revision
++- Target architecture
++- Operating system
++- Build configuration
++- Relevant error messages or logs
++
++Please remove passwords, keys and other sensitive
++information before sharing configuration files or logs.
++
++---
++
++## 🤝 Credits & Upstream Projects
++
++This project would not be possible without the
++work of the original OSCam and OSCam-Emu developers.
++
++OSCam-Emu is based on the Streamboard mp-cardserver
++0.9d by dukat and has been extended by numerous
++contributors over the years.
++
++### Upstream repositories
++
++- [Original OSCam – Streamboard](https://git.streamboard.tv/common/oscam)
++- [OSCam-Emu Mirror](https://github.com/oscam-mirror/oscam-emu)
++
++Special thanks to all developers, contributors,
++testers and members of the open-source community.
++
++---
++
++## ⚖️ License
++
++**OSCam-Emu: Open Source CAM with Emulator**
++
++Copyright (C) 2009–2026 OSCam-Emu developers.
++
++This program is free software: you can redistribute it
++and/or modify it under the terms of the GNU General
++Public License as published by the Free Software
++Foundation, either version 3 of the License, or
++(at your option) any later version.
++
++This program is distributed in the hope that it will
++be useful, but WITHOUT ANY WARRANTY; without even
++the implied warranty of MERCHANTABILITY or FITNESS
++FOR A PARTICULAR PURPOSE.
++
++See the GNU General Public License for more details.
++
++You should have received a copy of the GNU General
++Public License along with this program. If not, see
++https://www.gnu.org/licenses/.
++
++Full license: [COPYING](COPYING)
++
++Use this software only in accordance with applicable
++laws and for systems and services you are authorized
++to access.
++
++---
++
++<div align="center">
++
++### ⚡ SPEEDY005 • OSCAM DEVELOPMENT
++
++**Open Source. Community Driven. Built with Passion.**
++
++[![GitHub](https://img.shields.io/badge/GitHub-speedy005-181717?style=for-the-badge&logo=github)](https://github.com/speedy005)
++
++⭐ If you like this project, consider giving it a star!
++
++**Made for the OSCam community.**
++
++</div>
 diff --git a/config.h b/config.h
 index 06b18eec..47afd658 100644
 --- a/config.h
