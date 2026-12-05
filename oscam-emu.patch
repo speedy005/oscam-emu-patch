@@ -1,9 +1,9 @@
-patch version: 2.26.12-12023-802
- (fee54106)
+patch version: 2.26.12-12024-802
+ (d5290422)
 patch date: 2026-12-05
 patch modified by speedy005 (05/12/2026)
-patch base commit: fee541060d461932a4095e41359c02d2182d0c92
-patch target commit: bb2de62a4327b2be0b352c590c05f5931643ccf5
+patch base commit: d529042260d8e5bbc164f5fb8a17299074f23d48
+patch target commit: b6180dca6d2e1ce9dd548376cba5cfe5876c924a
 patch streamboard url: https://github.com/speedy005/oscam-git.git
 patch emu repository url: https://github.com/speedy005/Oscam-emu.git
 patch emu branch: master
@@ -914,7 +914,7 @@ index 7198a585..1e35d033 100755
 -strings "$1" | sed -n 's/^CFG~//p' | openssl enc -d -base64 | gzip -d 2>/dev/null
 +strings $1 | sed -n 's/^CFG~//p' | openssl enc -d -base64 | gzip -d 2>/dev/null
 diff --git a/globals.h b/globals.h
-index 1017d981..d0ea31eb 100644
+index 1d26b066..e504acab 100644
 --- a/globals.h
 +++ b/globals.h
 @@ -368,9 +368,9 @@
@@ -927,7 +927,7 @@ index 1017d981..d0ea31eb 100644
 -#define BOARD_URL				"https://board.streamboard.tv"
 +#define BOARD_URL				"https://github.com/speedy005/Oscam-emu/discussions"
  #ifndef CS_VERSION
- #define CS_VERSION				"2.26.12-12023"
+ #define CS_VERSION				"2.26.12-12024"
  #endif
 @@ -407,14 +407,18 @@
  #define CS_ECM_RINGBUFFER_MAX	0x10	// max size for ECM last responsetimes ringbuffer. Keep this set to power of 2 values!
@@ -971,7 +971,17 @@ index 1017d981..d0ea31eb 100644
  } S_ENTITLEMENT;
  
  struct s_client;
-@@ -1794,6 +1806,7 @@ struct s_reader										// contains device info, reader info and card info
+@@ -1148,9 +1160,6 @@ struct s_ecm_answer
+ 	struct s_ecm_answer *pending;
+ 	struct s_ecm_answer *pending_next;
+ 	bool is_pending;
+-#ifdef CS_CACHEEX_AIO
+-	uint8_t			localgenerated;
+-#endif
+ };
+ 
+ struct s_acasc_shm
+@@ -1797,6 +1806,7 @@ struct s_reader										// contains device info, reader info and card info
  	char			cc_build[7];					// cccam build number
  	int8_t			cc_maxhops;						// cccam max distance
  	int8_t			cc_mindown;						// cccam min downhops
@@ -979,7 +989,7 @@ index 1017d981..d0ea31eb 100644
  	uint32_t		cc_id;
  	int8_t			cc_keepalive;
  	int8_t			cc_hop;							// For non-cccam reader: hop for virtual cards
-@@ -1925,10 +1938,8 @@ struct s_reader										// contains device info, reader info and card info
+@@ -1928,10 +1938,8 @@ struct s_reader										// contains device info, reader info and card info
  	int32_t			maxparallel;						// max parallel active services, 0 = unlimited (default)
  	float			parallelfactor;						// zapping tolerance multiplier (default: 2.0)
  	int32_t			paralleltimeout;					// timeout buffer in ms after expected ECM (default: 1000)
@@ -992,7 +1002,7 @@ index 1017d981..d0ea31eb 100644
  	LLIST			*blocked_services;					// list of s_blocked_client for dropped services
  	CS_MUTEX_LOCK	parallel_lock;						// lock for parallel_slots access
  	int8_t			parallel_full;						// flag: 1 if reader is at capacity limit
-@@ -1992,6 +2003,11 @@ struct s_reader										// contains device info, reader info and card info
+@@ -1995,6 +2003,11 @@ struct s_reader										// contains device info, reader info and card info
  #ifdef MODULE_GHTTP
  	uint8_t			ghttp_use_ssl;
  #endif
@@ -1004,7 +1014,7 @@ index 1017d981..d0ea31eb 100644
  #ifdef READER_CONAX
  	uint8_t			cnxlastecm;						// == 0 - last ecm has not been paired ecm, > 0 last ecm has been paired ecm
  #endif
-@@ -2527,6 +2543,10 @@ struct s_config
+@@ -2530,6 +2543,10 @@ struct s_config
  #else
  #define DEFAULT_STREAM_SOURCE_PORT 8001 //Enigma2
  #endif
@@ -1015,7 +1025,7 @@ index 1017d981..d0ea31eb 100644
  #endif
  
  	int32_t			max_cache_time;					// seconds ecms are stored in ecmcwcache
-@@ -2563,7 +2583,7 @@ struct s_config
+@@ -2566,7 +2583,7 @@ struct s_config
  #ifdef CS_CACHEEX_AIO
  	CAIDVALUETAB	cacheex_nopushafter_tab;
  	uint8_t			waittime_block_start;
@@ -1024,7 +1034,7 @@ index 1017d981..d0ea31eb 100644
  #endif
  	CECSP			csp;							// CSP Settings
  	uint8_t			cacheex_enable_stats;			// enable stats
-@@ -2712,12 +2732,18 @@ bool boxtype_is(const char *boxtype);
+@@ -2715,12 +2732,18 @@ bool boxtype_is(const char *boxtype);
  bool boxname_is(const char *boxname);
  const char *boxtype_get(void);
  const char *boxname_get(void);
@@ -1043,7 +1053,7 @@ index 1017d981..d0ea31eb 100644
  static inline bool caid_is_betacrypt(uint16_t caid) { return caid >> 8 == 0x17; }
  static inline bool caid_is_nagra(uint16_t caid) { return caid >> 8 == 0x18; }
  static inline bool caid_is_bulcrypt(uint16_t caid) { return caid == 0x5581 || caid == 0x4AEE; }
-@@ -2735,4 +2761,8 @@ static inline uint8_t get_ecm_mode(const ECM_REQUEST *er) {
+@@ -2738,4 +2761,8 @@ static inline uint8_t get_ecm_mode(const ECM_REQUEST *er) {
  #endif
  const char *get_cardsystem_desc_by_caid(uint16_t caid);
  
@@ -3417,7 +3427,7 @@ index 14de266f..ecd2d326 100644
  				cs_log_dump_dbg(D_TRACE, buf, l, "received ecm request from csp onid=%04X caid=%04X srvid=%04X hash=%08X (tag: %02X)", er->onid, er->caid, er->srvid, er->csp_hash, commandTag);
  				cacheex_add_to_cache_from_csp(client, er);
 diff --git a/module-cw-cycle-check.c b/module-cw-cycle-check.c
-index 999b6bb8..c849f447 100644
+index 19f8ca36..c849f447 100644
 --- a/module-cw-cycle-check.c
 +++ b/module-cw-cycle-check.c
 @@ -123,7 +123,9 @@ static uint8_t checkvalidCW(ECM_REQUEST *er)
@@ -3431,6 +3441,63 @@ index 999b6bb8..c849f447 100644
  	{ er->rc = E_NOTFOUND; }
  
  	if(er->rc == E_NOTFOUND)
+@@ -725,11 +727,7 @@ static void count_ign(struct s_client *client)
+ 	}
+ }
+ 
+-uint8_t checkcwcycle(struct s_client *client, ECM_REQUEST *er, struct s_reader *reader, uint8_t *cw, int8_t rc, uint8_t cycletime_fr, uint8_t next_cw_cycle_fr
+-#ifdef CS_CACHEEX_AIO
+-		, uint8_t localgenerated
+-#endif
+-)
++uint8_t checkcwcycle(struct s_client *client, ECM_REQUEST *er, struct s_reader *reader, uint8_t *cw, int8_t rc, uint8_t cycletime_fr, uint8_t next_cw_cycle_fr)
+ {
+ 
+ 	if(!cfg.cwcycle_check_enable)
+@@ -780,7 +778,7 @@ uint8_t checkcwcycle(struct s_client *client, ECM_REQUEST *er, struct s_reader *
+ 		if(cfg.onbadcycle > 0)    // ignore ECM Request
+ 		{
+ #ifdef CS_CACHEEX_AIO
+-			if(!localgenerated)
++			if(!er->localgenerated)
+ 			{
+ #endif
+ 				cs_log("cyclecheck [Bad CW Cycle] for: %s %s from: %s -> drop cw (ECM Answer)", user, er_ecmf, c_reader); //D_CWC| D_TRACE
+@@ -803,7 +801,7 @@ uint8_t checkcwcycle(struct s_client *client, ECM_REQUEST *er, struct s_reader *
+ 
+ 	case 2: // ER to OLD
+ #ifdef CS_CACHEEX_AIO
+-		if(!localgenerated)
++		if(!er->localgenerated)
+ 		{
+ #endif
+ 			count_nok(client);
+@@ -849,7 +847,7 @@ uint8_t checkcwcycle(struct s_client *client, ECM_REQUEST *er, struct s_reader *
+ 		if(cfg.onbadcycle > 0)    // ignore ECM Request
+ 		{
+ #ifdef CS_CACHEEX_AIO
+-			if(!localgenerated)
++			if(!er->localgenerated)
+ 			{
+ #endif
+ 				cs_log("cyclecheck [Bad CW Cycle already Counted] for: %s %s from: %s -> drop cw (ECM Answer)", user, er_ecmf, c_reader);
+diff --git a/module-cw-cycle-check.h b/module-cw-cycle-check.h
+index 4b0893f5..a7e8a293 100644
+--- a/module-cw-cycle-check.h
++++ b/module-cw-cycle-check.h
+@@ -1,11 +1,7 @@
+ #ifndef MODULE_CW_CYCLE_CHECK_H_
+ #define MODULE_CW_CYCLE_CHECK_H_
+ 
+-uint8_t checkcwcycle(struct s_client *client, ECM_REQUEST *er, struct s_reader *reader, uint8_t *cw, int8_t rc, uint8_t cycletime_fr, uint8_t next_cw_cycle_fr
+-#ifdef CS_CACHEEX_AIO
+-		, uint8_t localgenerated
+-#endif
+-);
++uint8_t checkcwcycle(struct s_client *client, ECM_REQUEST *er, struct s_reader *reader, uint8_t *cw, int8_t rc, uint8_t cycletime_fr, uint8_t next_cw_cycle_fr);
+ 
+ #ifdef CW_CYCLE_CHECK
+ void cleanupcwcycle(void);
 diff --git a/module-dvbapi-azbox.c b/module-dvbapi-azbox.c
 index 7387f02d..185524fa 100644
 --- a/module-dvbapi-azbox.c
@@ -17349,7 +17416,7 @@ index fdfc2224..0c17652a 100644
  	use_srvid2 = file_exists(fname);
  
 diff --git a/oscam-cache.c b/oscam-cache.c
-index 642e7ebc..d78da9da 100644
+index f9f61b8c..d78da9da 100644
 --- a/oscam-cache.c
 +++ b/oscam-cache.c
 @@ -106,17 +106,11 @@ static uint32_t lg_cache_size = 0;
@@ -17450,7 +17517,28 @@ index 642e7ebc..d78da9da 100644
  }
  #endif
  
-@@ -381,20 +341,14 @@ struct ecm_request_t *check_cache(ECM_REQUEST *er, struct s_client *cl)
+@@ -308,18 +268,14 @@ static bool cwcycle_check_cache(struct s_client *cl, ECM_REQUEST *er, CW *cw)
+ 
+ 	uint8_t cwc_ct   = cw->cwc_cycletime > 0 ? cw->cwc_cycletime : 0;
+ 	uint8_t cwc_ncwc = cw->cwc_next_cw_cycle < 2 ? cw->cwc_next_cw_cycle : 2;
+-	if(checkcwcycle(cl, er, NULL, cw->cw, 0, cwc_ct, cwc_ncwc
+-#ifdef CS_CACHEEX_AIO
+-			, cw->localgenerated
+-#endif
+-		) != 0)
++	if(checkcwcycle(cl, er, NULL, cw->cw, 0, cwc_ct, cwc_ncwc) != 0)
+ 	{
+ 		cs_log_dbg(D_CWC | D_LB, "{client %s, caid %04X, srvid %04X} [check_cache] cyclecheck passed ecm in INT. cache.", (cl ? cl->account->usr : "-"), er->caid, er->srvid);
+ 	}
+ 	else
+ 	{
+ #ifdef CS_CACHEEX_AIO
+-		if(!cw->localgenerated)
++		if(!er->localgenerated)
+ 		{
+ #endif
+ 			cs_log_dbg(D_CWC, "cyclecheck [BAD CW Cycle] from Int. Cache detected.. {client %s, caid %04X, srvid %04X} [check_cache] -> skip cache answer", (cl ? cl->account->usr : "-"), er->caid, er->srvid);
+@@ -385,20 +341,14 @@ struct ecm_request_t *check_cache(ECM_REQUEST *er, struct s_client *cl)
  
  #ifdef CS_CACHEEX_AIO
  		// client
@@ -17478,7 +17566,7 @@ index 642e7ebc..d78da9da 100644
  		}
  #endif
  #endif
-@@ -427,10 +381,7 @@ out_err:
+@@ -431,10 +381,7 @@ out_err:
  #ifdef CS_CACHEEX_AIO
  uint16_t get_cacheex_nopushafter(ECM_REQUEST *er)
  {
@@ -17490,7 +17578,7 @@ index 642e7ebc..d78da9da 100644
  }
  #endif
  
-@@ -598,7 +549,7 @@ CW_CACHE_SETTING get_cw_cache(ECM_REQUEST *er)
+@@ -602,7 +549,7 @@ CW_CACHE_SETTING get_cw_cache(ECM_REQUEST *er)
  
  static bool cw_cache_check(ECM_REQUEST *er)
  {
@@ -17499,7 +17587,7 @@ index 642e7ebc..d78da9da 100644
  	{
  		CW_CACHE_SETTING cw_cache_setting = get_cw_cache(er);
  		if(cw_cache_setting.mode > 0)
-@@ -606,40 +557,42 @@ static bool cw_cache_check(ECM_REQUEST *er)
+@@ -610,40 +557,42 @@ static bool cw_cache_check(ECM_REQUEST *er)
  			CW_CACHE *cw_cache = NULL;
  			SAFE_RWLOCK_WRLOCK(&cw_cache_lock);
  			cw_cache = find_hash_table(&ht_cw_cache, &er->cw, sizeof(er->cw), &compare_cw_cache);
@@ -17508,12 +17596,7 @@ index 642e7ebc..d78da9da 100644
  			if(!cw_cache)
  			{
 -				while(cw_cache_is_full())
-+				// cw_cache-size(count/memory) pre-check
-+				if(
-+					(cfg.cw_cache_size && (cfg.cw_cache_size > tommy_hashlin_count(&ht_cw_cache)))
-+					|| 	(cfg.cw_cache_memory && (cfg.cw_cache_memory*1024*1024 > (2 * tommy_hashlin_memory_usage(&ht_cw_cache))))
-+				)
- 				{
+-				{
 -					node *head = get_first_node_list(&ll_cw_cache);
 -					if(!head)
 -						{ break; }
@@ -17525,7 +17608,12 @@ index 642e7ebc..d78da9da 100644
 -				}
 -
 -				if(cs_malloc(&cw_cache, sizeof(CW_CACHE)))
--				{
++				// cw_cache-size(count/memory) pre-check
++				if(
++					(cfg.cw_cache_size && (cfg.cw_cache_size > tommy_hashlin_count(&ht_cw_cache)))
++					|| 	(cfg.cw_cache_memory && (cfg.cw_cache_memory*1024*1024 > (2 * tommy_hashlin_memory_usage(&ht_cw_cache))))
++				)
+ 				{
 -					memcpy(cw_cache->cw, er->cw, sizeof(er->cw));
 -					cw_cache->caid = er->caid;
 -					cw_cache->prid = er->prid;
@@ -17567,7 +17655,7 @@ index 642e7ebc..d78da9da 100644
  					return false;
  				}
  			}
-@@ -651,7 +604,6 @@ static bool cw_cache_check(ECM_REQUEST *er)
+@@ -655,7 +604,6 @@ static bool cw_cache_check(ECM_REQUEST *er)
  				int8_t drop_cw = 0;
  				int64_t gone_diff = 0;
  
@@ -17575,7 +17663,7 @@ index 642e7ebc..d78da9da 100644
  				gone_diff = comp_timeb(&er->tps, &cw_cache->first_recv_time);
  
  				if(D_CW_CACHE & cs_dblevel)
-@@ -672,12 +624,14 @@ static bool cw_cache_check(ECM_REQUEST *er)
+@@ -676,12 +624,14 @@ static bool cw_cache_check(ECM_REQUEST *er)
  
  					if(cw_cache->srvid == er->srvid && cw_cache->caid == er->caid) // same cw for same caid&srvid
  					{
@@ -17590,7 +17678,7 @@ index 642e7ebc..d78da9da 100644
  						cs_log_dbg(D_CW_CACHE,"[dupe&late CW] cache: %04X:%06X:%04X:%s | in: %04X:%06X:%04X:%s| diff(now): %"PRIi64" ms - %s - hop %i%s", cw_cache->caid, cw_cache->prid, cw_cache->srvid, cw1, er->caid, er->prid, er->srvid, cw2, gone_diff, (er->selected_reader && cs_strlen(er->selected_reader->label)) ? er->selected_reader->label : username(er->cacheex_src), ll_count(er->csp_lastnodes), (er->localgenerated) ? " (lg)" : "");
  						drop_cw = 1;
  					}
-@@ -697,7 +651,7 @@ static bool cw_cache_check(ECM_REQUEST *er)
+@@ -701,7 +651,7 @@ static bool cw_cache_check(ECM_REQUEST *er)
  					if(cw_cache_setting.mode > 1 && drop_cw)
  					{
  						// cw_cache->drop_count++;
@@ -17599,6 +17687,17 @@ index 642e7ebc..d78da9da 100644
  						SAFE_RWLOCK_UNLOCK(&cw_cache_lock);
  						return false;
  					}
+@@ -831,6 +781,10 @@ void add_cache(ECM_REQUEST *er)
+ 			lg_cache_size++;
+ 		}
+ 	}
++	else
++	{
++		cw->localgenerated = 0;
++	}
+ #endif
+ 
+ 	// always update group and counter
 @@ -847,39 +801,29 @@ void add_cache(ECM_REQUEST *er)
  
  #ifdef CS_CACHEEX_AIO
@@ -18524,7 +18623,7 @@ index c2c14e43..5d0cb840 100644
  };
  
 diff --git a/oscam-ecm.c b/oscam-ecm.c
-index 252a5d4b..04cdaa15 100644
+index e74f48eb..04cdaa15 100644
 --- a/oscam-ecm.c
 +++ b/oscam-ecm.c
 @@ -59,11 +59,6 @@ static int8_t ecm_cache_init_done = 0;
@@ -18563,15 +18662,15 @@ index 252a5d4b..04cdaa15 100644
  }
  
 -static size_t ecm_cache_mem_usage(void)
--{
++static uint8_t time_sort(ECM_CACHE *a, ECM_CACHE *b)
+ {
 -	size_t count = tommy_hashlin_count(&ht_ecm_cache);
 -	return tommy_hashlin_memory_usage(&ht_ecm_cache)
 -		+ count * (sizeof(ECM_CACHE) - sizeof(tommy_hashlin_node));
 -}
 -
 -static bool ecm_cache_is_full(void)
-+static uint8_t time_sort(ECM_CACHE *a, ECM_CACHE *b)
- {
+-{
 -	if(cfg.ecm_cache_size && tommy_hashlin_count(&ht_ecm_cache) >= cfg.ecm_cache_size)
 -		{ return true; }
 -
@@ -18883,11 +18982,89 @@ index 252a5d4b..04cdaa15 100644
  	}
  
  	cs_writeunlock(__func__, &rdr->parallel_lock);
-@@ -2449,22 +2397,12 @@ int32_t write_ecm_answer(struct s_reader *reader, ECM_REQUEST *er, int8_t rc, ui
- 	}
+@@ -1418,7 +1366,7 @@ void distribute_ea(struct s_ecm_answer *ea)
+ 	{
+ 		cs_log_dbg(D_LB, "{client %s, caid %04X, prid %06X, srvid %04X} [distribute_ea] send ea (%s) by reader %s answering for client %s", (check_client(ea_temp->er->client) ? ea_temp->er->client->account->usr : "-"), ea_temp->er->caid, ea_temp->er->prid, ea_temp->er->srvid, ea->rc==E_FOUND?"OK":"NOK", ea_temp->reader->label, (check_client(ea->er->client) ? ea->er->client->account->usr : "-"));
+ #ifdef CS_CACHEEX_AIO
+-		if(ea->rc==E_FOUND && ea->localgenerated)
++		if(ea->rc==E_FOUND && ea->er->localgenerated)
+ 			ea_temp->er->localgenerated = 1;
+ #endif
+ 		// e.g. we cannot send timeout, because "ea_temp->er->client" could wait/ask other readers! Simply set not_found if different from E_FOUND!
+@@ -1604,11 +1552,11 @@ int32_t send_dcw(struct s_client *client, ECM_REQUEST *er)
+ 	if(er->cw_count>1)
+ 	{
+ #ifdef CS_CACHEEX_AIO
+-		if(er->cw_count >= 0x0F000000 || er->localgenerated)
++		if(er->cw_count > 0x0F000000 || er->localgenerated)
+ 		{
+-			uint32_t cw_count_cleaned = (er->cw_count >= 0x0F000000) ? (er->cw_count & ~0x0F000000U) : er->cw_count;
++			uint32_t cw_count_cleaned = er->cw_count ^ 0x0F000000;
+ 			if(cw_count_cleaned > 1)
+-				snprintf(sreason+cx2, (sizeof sreason)-cx2, " (cw count %u) (lg)", cw_count_cleaned);
++				snprintf(sreason+cx2, (sizeof sreason)-cx2, " (cw count %d) (lg)", cw_count_cleaned);
+ 			else
+ 				snprintf(sreason+cx2, (sizeof sreason)-cx2, " (lg)");
+ 		}
+@@ -2086,7 +2034,7 @@ void request_cw_from_readers(ECM_REQUEST *er, uint8_t stop_stage)
+ 
+ void add_cache_from_reader(ECM_REQUEST *er, struct s_reader *rdr, uint32_t csp_hash, uint8_t *ecmd5, uint8_t *cw, int16_t caid, int32_t prid, int16_t srvid
+ #ifdef CS_CACHEEX_AIO
+-				, int32_t ecm_time, uint8_t localgenerated
++				, int32_t ecm_time
+ #endif
+ )
+ {
+@@ -2109,7 +2057,7 @@ void add_cache_from_reader(ECM_REQUEST *er, struct s_reader *rdr, uint32_t csp_h
+ 		ecm->selected_reader = rdr;
+ #ifdef CS_CACHEEX_AIO
+ 		ecm->ecm_time = ecm_time;
+-		ecm->localgenerated = localgenerated;
++		ecm->localgenerated = er->localgenerated;
+ #endif
+ #ifdef CS_CACHEEX
+ 		if(rdr && cacheex_reader(rdr))
+@@ -2218,9 +2166,6 @@ void chk_dcw(struct s_ecm_answer *ea)
+ 		ert->cw_ex = ea->cw_ex;
+ 		ert->rcEx = 0;
+ 		ert->rc = ea->rc;
+-#ifdef CS_CACHEEX_AIO
+-		ert->localgenerated = ea->localgenerated;
+-#endif
+ 		ert->grp |= eardr->grp;
+ 		cs_strncpy(ert->msglog, ea->msglog, sizeof(ert->msglog));
+ #ifdef HAVE_DVBAPI
+@@ -2431,7 +2376,7 @@ int32_t write_ecm_answer(struct s_reader *reader, ECM_REQUEST *er, int8_t rc, ui
+ 	cs_ftime(&now);
  
  #ifdef CS_CACHEEX_AIO
--	if(rc < E_NOTFOUND && !er->localgenerated && !chk_srvid_localgenerated_only_exception(er))
+-	uint8_t is_lg = (rc < E_NOTFOUND && reader && !is_network_reader(reader)) ? 1 : 0;
++	uint8_t dontsetAnswered = 0;
+ #endif
+ 	uint8_t dontwriteStats = 0;
+ 
+@@ -2443,37 +2388,21 @@ int32_t write_ecm_answer(struct s_reader *reader, ECM_REQUEST *er, int8_t rc, ui
+ 		er_reader_cp->rc = rc;
+ 		er_reader_cp->idx = 0;
+ #ifdef CS_CACHEEX_AIO
+-		if(rc < E_NOTFOUND && er_reader_cp->localgenerated)
+-			{ is_lg = 1; }
++		er->localgenerated = er_reader_cp->localgenerated;
+ #endif
+ 
+ 		timeout = time(NULL) - ((cfg.ctimeout + 500) / 1000 + 1);
+ 		if(er->tps.time < timeout)
+ 			{ return 0; }
+ 	}
+-#ifdef CS_CACHEEX_AIO
+-	else if(er && rc < E_NOTFOUND && er->localgenerated)
+-	{
+-		is_lg = 1;
+-	}
+-#endif
+ 
+ #ifdef CS_CACHEEX_AIO
+-	if(rc < E_NOTFOUND && !is_lg && !chk_srvid_localgenerated_only_exception(er))
 +	if(rc < E_NOTFOUND && !er->localgenerated && (reader->cacheex.localgenerated_only_in || chk_lg_only(er, &reader->cacheex.lg_only_in_tab)) && !chk_srvid_localgenerated_only_exception(er))
  	{
 -		bool lg_only_in = reader->cacheex.localgenerated_only_in;
@@ -18901,7 +19078,6 @@ index 252a5d4b..04cdaa15 100644
 -		{
 -			cs_log_dbg(D_CACHEEX, "reader: %s !er->localgenerated - rc: E_NOTFOUND set, no stats written for reader", reader ? reader->label : "-");
 -			rc = E_NOTFOUND;
--			dontsetAnswered = 1;
 -			dontwriteStats = 1;
 -		}
 +		cs_log_dbg(D_CACHEEX, "reader: %s !er->localgenerated - rc: E_NOTFOUND set, no stats written for reader", reader ? reader->label : "-");
@@ -18911,7 +19087,7 @@ index 252a5d4b..04cdaa15 100644
  	}
  #endif
  
-@@ -2480,6 +2418,10 @@ int32_t write_ecm_answer(struct s_reader *reader, ECM_REQUEST *er, int8_t rc, ui
+@@ -2489,6 +2418,10 @@ int32_t write_ecm_answer(struct s_reader *reader, ECM_REQUEST *er, int8_t rc, ui
  		return 0;
  	}
  
@@ -18922,7 +19098,7 @@ index 252a5d4b..04cdaa15 100644
  	// bad/wrong chksum/ecm
  	if(rc == E_NOTFOUND && rcEx == E2_WRONG_CHKSUM)
  	{
-@@ -2499,7 +2441,7 @@ int32_t write_ecm_answer(struct s_reader *reader, ECM_REQUEST *er, int8_t rc, ui
+@@ -2508,7 +2441,7 @@ int32_t write_ecm_answer(struct s_reader *reader, ECM_REQUEST *er, int8_t rc, ui
  		}
  	}
  
@@ -18931,7 +19107,61 @@ index 252a5d4b..04cdaa15 100644
  	{
  		rc = E_NOTFOUND;
  		cs_log_dbg(D_TRACE | D_LB, "WARNING: reader %s send fake cw, set rc=E_NOTFOUND!", reader ? reader->label : "-");
-@@ -2686,7 +2628,9 @@ int32_t write_ecm_answer(struct s_reader *reader, ECM_REQUEST *er, int8_t rc, ui
+@@ -2606,7 +2539,7 @@ int32_t write_ecm_answer(struct s_reader *reader, ECM_REQUEST *er, int8_t rc, ui
+ 					rcEx = E2_WRONG_CHKSUM;
+ 					cs_log("Probably got bad CW from reader: %s, caid %04X, srvid %04X (%s) - dropping CW, lg: %i", reader->label, er->caid, er->srvid, ecmd5s
+ #ifdef CS_CACHEEX_AIO
+-						, is_lg);
++						, er->localgenerated);
+ #else
+ 						, 0);
+ #endif
+@@ -2615,7 +2548,7 @@ int32_t write_ecm_answer(struct s_reader *reader, ECM_REQUEST *er, int8_t rc, ui
+ 				{
+ 					cs_log("Probably got bad CW from reader: %s, caid %04X, srvid %04X (%s), lg: %i", reader->label, er->caid, er->srvid, ecmd5s
+ #ifdef CS_CACHEEX_AIO
+-						, is_lg);
++						, er->localgenerated);
+ #else
+ 						, 0);
+ #endif
+@@ -2628,14 +2561,10 @@ int32_t write_ecm_answer(struct s_reader *reader, ECM_REQUEST *er, int8_t rc, ui
+ #ifdef CW_CYCLE_CHECK
+ 	uint8_t cwc_ct = er->cwc_cycletime > 0 ? er->cwc_cycletime : 0;
+ 	uint8_t cwc_ncwc = er->cwc_next_cw_cycle < 2 ? er->cwc_next_cw_cycle : 2;
+-	if(!checkcwcycle(er->client, er, reader, cw, rc, cwc_ct, cwc_ncwc
+-#ifdef CS_CACHEEX_AIO
+-			, is_lg
+-#endif
+-		))
++	if(!checkcwcycle(er->client, er, reader, cw, rc, cwc_ct, cwc_ncwc))
+ 	{
+ #ifdef CS_CACHEEX_AIO
+-		if(!is_lg)
++		if(!er->localgenerated)
+ 		{
+ #endif
+ 			rc = E_NOTFOUND;
+@@ -2654,11 +2583,15 @@ int32_t write_ecm_answer(struct s_reader *reader, ECM_REQUEST *er, int8_t rc, ui
+ #endif
+ 	//END -- SPECIAL CHECKs for rc
+ 
+-	ea->status |= REQUEST_ANSWERED;
+-	ea->rc = rc;
+ #ifdef CS_CACHEEX_AIO
+-	ea->localgenerated = (rc < E_NOTFOUND) ? is_lg : 0;
++	if(!dontsetAnswered)
++	{
++#endif
++		ea->status |= REQUEST_ANSWERED;
++#ifdef CS_CACHEEX_AIO
++	}
+ #endif
++	ea->rc = rc;
+ 	ea->ecm_time = comp_timeb(&now, &ea->time_request_sent);
+ 	if(ea->ecm_time < 1) { ea->ecm_time = 1; } // set ecm_time 1 if answer immediately
+ 	ea->rcEx = rcEx;
+@@ -2695,7 +2628,9 @@ int32_t write_ecm_answer(struct s_reader *reader, ECM_REQUEST *er, int8_t rc, ui
  	if(!ea->is_pending) // not for pending ea - only once for ea
  	{
  		// cache update
@@ -18942,7 +19172,62 @@ index 252a5d4b..04cdaa15 100644
  		{
  #ifdef CS_CACHEEX_AIO
  			int32_t ecmtime = ea->ecm_time;
-@@ -2971,56 +2915,53 @@ void write_ecm_answer_fromcache(struct s_write_from_cache *wfc)
+@@ -2705,7 +2640,7 @@ int32_t write_ecm_answer(struct s_reader *reader, ECM_REQUEST *er, int8_t rc, ui
+ #endif
+ 			add_cache_from_reader(er, reader, er->csp_hash, er->ecmd5, ea->cw, er->caid, er->prid, er->srvid
+ #ifdef CS_CACHEEX_AIO
+-					, ecmtime, ea->localgenerated);
++					, ecmtime);
+ #else
+ 					);
+ #endif
+@@ -2734,7 +2669,7 @@ int32_t write_ecm_answer(struct s_reader *reader, ECM_REQUEST *er, int8_t rc, ui
+ 
+ 			reader->ecmsok++;
+ #ifdef CS_CACHEEX_AIO
+-			if(ea->localgenerated)
++			if(er->localgenerated)
+ 				reader->ecmsoklg++;
+ #endif
+ 			reader->webif_ecmsok++;
+@@ -2745,13 +2680,13 @@ int32_t write_ecm_answer(struct s_reader *reader, ECM_REQUEST *er, int8_t rc, ui
+ 				eacl->cwcacheexgot++;
+ 				cacheex_add_stats(eacl, ea->er->caid, ea->er->srvid, ea->er->prid, 1
+ #ifdef CS_CACHEEX_AIO
+-						, ea->localgenerated);
++						, er->localgenerated);
+ #else
+ 						);
+ #endif
+ 				first_client->cwcacheexgot++;
+ #ifdef CS_CACHEEX_AIO
+-				if(ea->localgenerated)
++				if(er->localgenerated)
+ 				{
+ 					eacl->cwcacheexgotlg++;
+ 					first_client->cwcacheexgotlg++;
+@@ -2892,7 +2827,7 @@ void write_ecm_answer_fromcache(struct s_write_from_cache *wfc)
+ 	ecm = wfc->er_cache;
+ 
+ #ifdef CS_CACHEEX_AIO
+-	if(ecm->localgenerated || (ecm->cw_count >= 0x0F000000))
++	if(ecm->localgenerated || (ecm->cw_count > 0x0F000000))
+ 		er->localgenerated = 1;
+ #endif
+ 
+@@ -2966,9 +2901,9 @@ void write_ecm_answer_fromcache(struct s_write_from_cache *wfc)
+ 
+ 		if(rc_orig == E_UNHANDLED)
+ 		{
+-			cs_log_dbg(D_LB,"{client %s, caid %04X, prid %06X, srvid %04X} [write_ecm_answer_fromcache] found cw in CACHE (count %u)!", (check_client(er->client)?er->client->account->usr:"-"),er->caid, er->prid, er->srvid,
++			cs_log_dbg(D_LB,"{client %s, caid %04X, prid %06X, srvid %04X} [write_ecm_answer_fromcache] found cw in CACHE (count %d)!", (check_client(er->client)?er->client->account->usr:"-"),er->caid, er->prid, er->srvid,
+ #ifdef CS_CACHEEX_AIO
+-					(er->cw_count >= 0x0F000000) ? (er->cw_count & ~0x0F000000U) : er->cw_count);
++					(er->cw_count > 0x0F000000) ? er->cw_count ^= 0x0F000000 : er->cw_count);
+ #else
+ 					er->cw_count);
+ #endif
+@@ -2980,56 +2915,53 @@ void write_ecm_answer_fromcache(struct s_write_from_cache *wfc)
  #ifdef CS_CACHEEX_AIO
  static bool ecm_cache_check(ECM_REQUEST *er)
  {
@@ -19029,7 +19314,7 @@ index 252a5d4b..04cdaa15 100644
  				SAFE_RWLOCK_UNLOCK(&ecm_cache_lock);
  				return false;
  			}
-@@ -3029,8 +2970,7 @@ static bool ecm_cache_check(ECM_REQUEST *er)
+@@ -3038,8 +2970,7 @@ static bool ecm_cache_check(ECM_REQUEST *er)
  		SAFE_RWLOCK_UNLOCK(&ecm_cache_lock);
  		return true;
  	}
@@ -19039,7 +19324,7 @@ index 252a5d4b..04cdaa15 100644
  		cs_log_dbg(D_CW_CACHE,"[ecm_cache] ecm_cache_init_done %i cfg.ecm_cache_size: %"PRIu32" cfg.ecm_cache_memory %"PRIu32" MiB", ecm_cache_init_done, cfg.ecm_cache_size, cfg.ecm_cache_memory);
  		return true;
  	}
-@@ -3039,6 +2979,16 @@ static bool ecm_cache_check(ECM_REQUEST *er)
+@@ -3048,6 +2979,16 @@ static bool ecm_cache_check(ECM_REQUEST *er)
  
  void get_cw(struct s_client *client, ECM_REQUEST *er)
  {
@@ -19056,7 +19341,7 @@ index 252a5d4b..04cdaa15 100644
  	cs_log_dump_dbg(D_ATR, er->ecm, er->ecmlen, "get cw for ecm:");
  	cs_log_dbg(D_LB, "{client %s, caid %04X, prid %06X, srvid %04X} [get_cw] NEW REQUEST!", (check_client(er->client) ? er->client->account->usr : "-"), er->caid, er->prid, er->srvid);
  	increment_n_request(client);
-@@ -3323,7 +3273,9 @@ void get_cw(struct s_client *client, ECM_REQUEST *er)
+@@ -3332,7 +3273,9 @@ void get_cw(struct s_client *client, ECM_REQUEST *er)
  	}
  
  	// Check for odd/even byte
@@ -19067,7 +19352,7 @@ index 252a5d4b..04cdaa15 100644
  	{
  		cs_log_dbg(D_TRACE, "warning: ecm with null odd/even byte from %s", (check_client(er->client) ? er->client->account->usr : "-"));
  		er->rc = E_INVALID;
-@@ -3374,15 +3326,6 @@ void get_cw(struct s_client *client, ECM_REQUEST *er)
+@@ -3383,15 +3326,6 @@ void get_cw(struct s_client *client, ECM_REQUEST *er)
  	// store ECM in cache
  	memcpy(er->ecmd5, MD5(er->ecm + offset, er->ecmlen - offset, md5tmp), CS_ECMSTORESIZE);
  	cacheex_update_hash(er);
@@ -19185,7 +19470,7 @@ index 3cf9e6c2..b687fe8b 100644
  void *get_first_node_list(void *ll);
  void *get_first_elem_list(void *ll);
 diff --git a/oscam-reader.c b/oscam-reader.c
-index 14439130..feb33dd0 100644
+index 62e73178..feb33dd0 100644
 --- a/oscam-reader.c
 +++ b/oscam-reader.c
 @@ -794,23 +794,15 @@ void clear_block_delay(struct s_reader *rdr)
@@ -19252,7 +19537,17 @@ index 14439130..feb33dd0 100644
  		client->udp_fd = 0;
  		block_connect(rdr);
  		return -1;
-@@ -1556,6 +1538,9 @@ void kill_all_readers(void)
+@@ -1107,9 +1089,6 @@ int32_t casc_process_ecm(struct s_reader *reader, ECM_REQUEST *er)
+ 	cl->ecmtask[n].matching_rdr = NULL; // This avoids double free of matching_rdr!
+ #ifdef CS_CACHEEX
+ 	cl->ecmtask[n].csp_lastnodes = NULL; // This avoids double free of csp_lastnodes!
+-#endif
+-#ifdef CS_CACHEEX_AIO
+-	cl->ecmtask[n].localgenerated = 0;
+ #endif
+ 	cl->ecmtask[n].parent = er;
+ 
+@@ -1559,6 +1538,9 @@ void kill_all_readers(void)
  			{ continue; }
  		rdr_log(rdr, "Killing reader");
  		kill_thread(cl);
@@ -19328,7 +19623,7 @@ index 4dc38edb..14fc66b3 100644
  	init_signal();
  	init_provid();
 diff --git a/reader-common.c b/reader-common.c
-index bc036210..52602e17 100644
+index c40d687d..52602e17 100644
 --- a/reader-common.c
 +++ b/reader-common.c
 @@ -15,6 +15,7 @@
@@ -19358,6 +19653,16 @@ index bc036210..52602e17 100644
  	for(i = 0; cardsystems[i]; i++)
  	{
  		NULLFREE(reader->csystem_data);
+@@ -585,6 +598,9 @@ void cardreader_process_ecm(struct s_reader *reader, struct s_client *cl, ECM_RE
+ 		ea.rcEx = E2_WRONG_CHKSUM; // flag it as wrong checksum
+ 		memcpy(ea.msglog, "Invalid ecm type for card", 25);
+ 	}
++#ifdef CS_CACHEEX_AIO
++	er->localgenerated = 1;
++#endif
+ 	write_ecm_answer(reader, er, ea.rc, ea.rcEx, ea.cw, ea.msglog, ea.tier, &ea.cw_ex);
+ 
+ 	cl->lastecm = time((time_t *)0);
 diff --git a/readers.h b/readers.h
 index eec350e9..e2030604 100644
 --- a/readers.h
