@@ -1,15 +1,14 @@
-patch version: 2.26.12-12029-802
- (293824d9)
+patch version: 2.26.12-12029-802 (5ac1dbc0)
 patch date: 2026-12-05
 patch modified by speedy005 (05/12/2026)
-patch base commit: 293824d95b273b1bff65dfbc989a39e53ad421fb
-patch target commit: 9df936f8a12a487febe2e09a9f56319c76e77553
+patch base commit: 5ac1dbc06508f11d9ba3655f64c31dc707fe8be2
+patch target commit: c74c7c5e56af0b12c584d84d50119e44515d0c11
 patch streamboard url: https://github.com/speedy005/oscam-git.git
 patch emu repository url: https://github.com/speedy005/Oscam-emu.git
 patch emu branch: master
 ---
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index f5fe90a2..1be7fd3d 100644
+index f5fe90a2..4c031a4f 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
 @@ -637,6 +637,22 @@ endif (CONFIG_STREAMRELAY MATCHES "Y" AND NOT MODULE_STREAMRELAY EQUAL 1)
@@ -73,7 +72,7 @@ index f5fe90a2..1be7fd3d 100644
 +
  message (STATUS "")
 diff --git a/Distribution/doc/man/oscam.server.5 b/Distribution/doc/man/oscam.server.5
-index 56d1925c..4e7a4595 100644
+index 56d1925c..27fff61b 100644
 --- a/Distribution/doc/man/oscam.server.5
 +++ b/Distribution/doc/man/oscam.server.5
 @@ -649,6 +649,11 @@ set reader's CCcam reshare hop, default:0
@@ -89,7 +88,7 @@ index 56d1925c..4e7a4595 100644
  .RS 3n
  1 = send keepalive messages to keep connection to remote CCCam server up, default:0
 diff --git a/Distribution/doc/txt/oscam.server.txt b/Distribution/doc/txt/oscam.server.txt
-index a43c9db6..d26f3a10 100644
+index a43c9db6..4b5d2a76 100644
 --- a/Distribution/doc/txt/oscam.server.txt
 +++ b/Distribution/doc/txt/oscam.server.txt
 @@ -509,6 +509,9 @@ DESCRIPTIONS
@@ -103,7 +102,7 @@ index a43c9db6..d26f3a10 100644
  	  1 = send keepalive messages to keep connection to remote CCCam server up, default:0
  
 diff --git a/Makefile b/Makefile
-index e4a83b80..84555e27 100644
+index e4a83b80..369bdd59 100644
 --- a/Makefile
 +++ b/Makefile
 @@ -28,6 +28,9 @@ ifeq ($(uname_S),Darwin)
@@ -150,7 +149,7 @@ index e4a83b80..84555e27 100644
  SRC-$(CONFIG_CW_CYCLE_CHECK) += module-cw-cycle-check.c
  SRC-$(CONFIG_WITH_AZBOX) += module-dvbapi-azbox.c
 diff --git a/README.config b/README.config
-index 03c70f7d..af65bc5c 100644
+index 03c70f7d..9b99c3c4 100644
 --- a/README.config
 +++ b/README.config
 @@ -81,7 +81,7 @@ Examples:
@@ -334,7 +333,7 @@ index dc13a255..5d514452 100644
 +Configuration wiki:
 +   https://wiki.streamboard.tv/wiki/OSCam/de/Config/oscam.conf
 diff --git a/config.h b/config.h
-index 06b18eec..c396fd8f 100644
+index 06b18eec..47afd658 100644
 --- a/config.h
 +++ b/config.h
 @@ -1,6 +1,8 @@
@@ -356,7 +355,7 @@ index 06b18eec..c396fd8f 100644
  //#define WITH_NEUTRINO 1
  #define READ_SDT_CHARSETS 1
 diff --git a/config.sh b/config.sh
-index 8cbf8eef..08560c70 100755
+index 8cbf8eef..67faf9ac 100755
 --- a/config.sh
 +++ b/config.sh
 @@ -1,6 +1,6 @@
@@ -448,7 +447,7 @@ index 8cbf8eef..08560c70 100755
  		break
  	;;
 diff --git a/csctapi/cardreaders.h b/csctapi/cardreaders.h
-index 4cda2edd..74491272 100644
+index 4cda2edd..6cd27dae 100644
 --- a/csctapi/cardreaders.h
 +++ b/csctapi/cardreaders.h
 @@ -15,5 +15,6 @@ extern const struct s_cardreader cardreader_smartreader;
@@ -459,10 +458,10 @@ index 4cda2edd..74491272 100644
  
  #endif
 diff --git a/globals.h b/globals.h
-index f5f21328..30436abd 100644
+index d90a32d2..6fa27c31 100644
 --- a/globals.h
 +++ b/globals.h
-@@ -368,9 +368,9 @@
+@@ -368,11 +368,11 @@
  /* ===========================
   *			constants
   * =========================== */
@@ -472,8 +471,11 @@ index f5f21328..30436abd 100644
 -#define BOARD_URL				"https://board.streamboard.tv"
 +#define BOARD_URL				"https://github.com/oscam-mirror/oscam-emu/discussions"
  #ifndef CS_VERSION
- #define CS_VERSION				"2.26.12-12029"
+-#define CS_VERSION				"2.26.12-12030"
++#define CS_VERSION				"2.26.12-12029"
  #endif
+ #ifndef CS_GIT_COMMIT
+ #define CS_GIT_COMMIT			"a2b4c6d8"
 @@ -407,14 +407,18 @@
  #define CS_ECM_RINGBUFFER_MAX	0x10	// max size for ECM last responsetimes ringbuffer. Keep this set to power of 2 values!
  
@@ -586,10 +588,108 @@ index f5f21328..30436abd 100644
 +
  #endif
 diff --git a/module-cacheex.c b/module-cacheex.c
-index f5b086d7..b685df72 100644
+index fcb7af44..9bfe04e0 100644
 --- a/module-cacheex.c
 +++ b/module-cacheex.c
-@@ -682,8 +682,11 @@ void cacheex_cache_push(ECM_REQUEST *er)
+@@ -67,7 +67,6 @@ typedef struct cache_hit_t {
+ 	group_t			grp_last_max_hitcache_time;
+ #ifdef CS_CACHEEX_AIO
+ 	int32_t			waittime_block;
+-	struct timeb	waittime_block_since;
+ #endif
+ 	node			ht_node;
+ 	node			ll_node;
+@@ -121,17 +120,13 @@ static int32_t cacheex_check_hitcache(ECM_REQUEST *er, struct s_client *cl)
+ 		int64_t gone = comp_timeb(&now, &result->time);
+ 		group_t grp = cl ? cl->grp : 0;
+ 
+-#ifdef CS_CACHEEX_AIO
+-		bool is_blocked = (cfg.waittime_block_start && cfg.waittime_block_time > 0
+-			&& result->waittime_block >= cfg.waittime_block_start);
+-#endif
+ 		if(
+ 			gone <= (cfg.max_hitcache_time*1000)
+ 			&&
+ 			(!grp || !result->grp || (grp & result->grp))
+ #ifdef CS_CACHEEX_AIO
+ 			&&
+-			!is_blocked
++			result->waittime_block <= cfg.waittime_block_start
+ #endif
+ 		)
+ 		{
+@@ -193,36 +188,6 @@ static void cacheex_add_hitcache(struct s_client *cl, ECM_REQUEST *er)
+ 	SAFE_RWLOCK_UNLOCK(&hitcache_lock);
+ }
+ 
+-#ifdef CS_CACHEEX_AIO
+-void cacheex_reset_hitcache_block(ECM_REQUEST *er)
+-{
+-	if(!cfg.waittime_block_start || cfg.waittime_block_time <= 0)
+-		{ return; }
+-
+-	HIT_KEY search;
+-	memset(&search, 0, sizeof(HIT_KEY));
+-	search.caid = er->caid;
+-	search.prid = er->prid;
+-	search.srvid = er->srvid;
+-
+-	SAFE_RWLOCK_RDLOCK(&hitcache_lock);
+-	CACHE_HIT *result = find_hash_table(&ht_hitcache, &search, sizeof(HIT_KEY), &cacheex_compare_hitkey);
+-	bool needs_reset = (result && result->waittime_block > 0 && result->waittime_block < cfg.waittime_block_start);
+-	SAFE_RWLOCK_UNLOCK(&hitcache_lock);
+-
+-	if(!needs_reset)
+-		{ return; }
+-
+-	SAFE_RWLOCK_WRLOCK(&hitcache_lock);
+-	result = find_hash_table(&ht_hitcache, &search, sizeof(HIT_KEY), &cacheex_compare_hitkey);
+-	if(result && result->waittime_block > 0 && result->waittime_block < cfg.waittime_block_start)
+-	{
+-		result->waittime_block = 0;
+-	}
+-	SAFE_RWLOCK_UNLOCK(&hitcache_lock);
+-}
+-#endif
+-
+ static void cacheex_del_hitcache(struct s_client *cl, ECM_REQUEST *er)
+ {
+ 	HIT_KEY search;
+@@ -275,16 +240,11 @@ void cacheex_cleanup_hitcache(bool force)
+ 		gone = comp_timeb(&now, &cachehit->time);
+ 		gone_max_hitcache_time = comp_timeb(&now, &cachehit->max_hitcache_time);
+ 
++		if(force || gone>timeout
+ #ifdef CS_CACHEEX_AIO
+-		bool is_blocked = (cfg.waittime_block_start && cfg.waittime_block_time > 0
+-			&& cachehit->waittime_block >= cfg.waittime_block_start);
+-		bool expired = is_blocked
+-			? (comp_timeb(&now, &cachehit->waittime_block_since) >= (int64_t)cfg.waittime_block_time * 1000)
+-			: (gone > timeout);
+-		if(force || expired)
+-#else
+-		if(force || gone>timeout)
++			 || (cachehit->waittime_block > (cfg.waittime_block_time / 3 + 1))
+ #endif
++		)
+ 		{
+ 			remove_elem_list(&ll_hitcache, &cachehit->ll_node);
+ 			remove_elem_hash_table(&ht_hitcache, &cachehit->ht_node);
+@@ -295,6 +255,13 @@ void cacheex_cleanup_hitcache(bool force)
+ 			cachehit->grp_last_max_hitcache_time = 0;
+ 			cs_ftime(&cachehit->max_hitcache_time);
+ 		}
++
++#ifdef CS_CACHEEX_AIO
++		if(cfg.waittime_block_start && (cachehit && cachehit->waittime_block >= cfg.waittime_block_start))
++		{
++			cachehit->waittime_block++;
++		}
++#endif
+ 		i = i_next;
+ 	}
+ 	SAFE_RWLOCK_UNLOCK(&hitcache_lock);
+@@ -715,8 +682,11 @@ void cacheex_cache_push(ECM_REQUEST *er)
  						&& (er->localgenerated 													//  lg-flag-check
  						|| chk_srvid_localgenerated_only_exception(er)	 						//		lg-only-service-exception
  						|| !(cl->account->cacheex.localgenerated_only						 	//		usr-lg-only
@@ -603,7 +703,7 @@ index f5b086d7..b685df72 100644
  						)
  					)
  						&& (chk_cwcheck(er, cl->account->cacheex.cw_check_for_push))			// check cw_check-counter if enabled
-@@ -732,8 +735,11 @@ void cacheex_cache_push(ECM_REQUEST *er)
+@@ -765,8 +735,11 @@ void cacheex_cache_push(ECM_REQUEST *er)
  					&& (er->localgenerated 													//  lg-only-check
  						|| chk_srvid_localgenerated_only_exception(er)	 					//		service-exception
  						|| !(rdr->cacheex.localgenerated_only							 	//		rdr-lg-only
@@ -617,7 +717,7 @@ index f5b086d7..b685df72 100644
  						)
  					)
  					&& (chk_cwcheck(er, rdr->cacheex.cw_check_for_push))                     // check cw_check-counter if enabled
-@@ -955,7 +961,9 @@ static int32_t cacheex_add_to_cache_int(struct s_client *cl, ECM_REQUEST *er, in
+@@ -988,7 +961,9 @@ static int32_t cacheex_add_to_cache_int(struct s_client *cl, ECM_REQUEST *er, in
  	}
  #endif
  
@@ -628,7 +728,7 @@ index f5b086d7..b685df72 100644
  	{
  		cs_log_dump_dbg(D_CACHEEX, er->cw, 16, "push received null cw from %s", csp ? "csp" : username(cl));
  		cl->cwcacheexerr++;
-@@ -964,7 +972,9 @@ static int32_t cacheex_add_to_cache_int(struct s_client *cl, ECM_REQUEST *er, in
+@@ -997,7 +972,9 @@ static int32_t cacheex_add_to_cache_int(struct s_client *cl, ECM_REQUEST *er, in
  		return 0;
  	}
  
@@ -639,7 +739,52 @@ index f5b086d7..b685df72 100644
  	{
  		cs_log_dbg(D_CACHEEX, "push received ecm with null odd/even byte from %s", csp ? "csp" : username(cl));
  		cl->cwcacheexerr++;
-@@ -1497,7 +1507,7 @@ char* cxaio_ftab_to_buf(FTAB *lg_only_ftab)
+@@ -1417,30 +1394,28 @@ void cacheex_timeout(ECM_REQUEST *er)
+ 					(check_client(er->client) ? er->client->account->usr : "-"), er->caid, er->prid, er->srvid);
+ 
+ #ifdef CS_CACHEEX_AIO
+-		if(cfg.waittime_block_start && cfg.waittime_block_time > 0)
+-		{
+-			CACHE_HIT *result;
+-			HIT_KEY search;
++		CACHE_HIT *result;
++		HIT_KEY search;
+ 
+-			memset(&search, 0, sizeof(HIT_KEY));
+-			search.caid = er->caid;
+-			search.prid = er->prid;
+-			search.srvid = er->srvid;
++		memset(&search, 0, sizeof(HIT_KEY));
++		search.caid = er->caid;
++		search.prid = er->prid;
++		search.srvid = er->srvid;
+ 
+-			SAFE_RWLOCK_WRLOCK(&hitcache_lock);
++		SAFE_RWLOCK_WRLOCK(&hitcache_lock);
+ 
+-			result = find_hash_table(&ht_hitcache, &search, sizeof(HIT_KEY), &cacheex_compare_hitkey);
+-			if(result && result->waittime_block < cfg.waittime_block_start)
++		result = find_hash_table(&ht_hitcache, &search, sizeof(HIT_KEY), &cacheex_compare_hitkey);
++		if(result)
++		{
++			if(cfg.waittime_block_start && (result->waittime_block <= cfg.waittime_block_start))
+ 			{
+ 				result->waittime_block++;
+-				if(result->waittime_block >= cfg.waittime_block_start)
+-					{ cs_ftime(&result->waittime_block_since); }
+-				cs_log_dbg(D_LB, "{client %s, caid %04X, prid %06X, srvid %04X} waittime_block count: %d ",
++				cs_log_dbg(D_LB, "{client %s, caid %04X, prid %06X, srvid %04X} waittime_block count: %u ",
+ 					(check_client(er->client) ? er->client->account->usr : "-"), er->caid, er->prid, er->srvid, result->waittime_block);
+ 			}
+-
+-			SAFE_RWLOCK_UNLOCK(&hitcache_lock);
+ 		}
++
++		SAFE_RWLOCK_UNLOCK(&hitcache_lock);
+ #endif
+ 		// if check_cw mode=0, first try to get cw from cache without check counter!
+ 		CWCHECK check_cw = get_cwcheck(er);
+@@ -1532,7 +1507,7 @@ char* cxaio_ftab_to_buf(FTAB *lg_only_ftab)
  
  		if(!nprids)
  		{
@@ -648,8 +793,20 @@ index f5b086d7..b685df72 100644
  		}
  		else
  		{
+diff --git a/module-cacheex.h b/module-cacheex.h
+index 2049d80d..59136958 100644
+--- a/module-cacheex.h
++++ b/module-cacheex.h
+@@ -50,7 +50,6 @@ void cacheex_update_hash(ECM_REQUEST *er);
+ void cacheex_mode1_delay(ECM_REQUEST *er);
+ void cacheex_timeout(ECM_REQUEST *er);
+ #ifdef CS_CACHEEX_AIO
+-void cacheex_reset_hitcache_block(ECM_REQUEST *er);
+ char* cxaio_ftab_to_buf(FTAB *lg_only_ftab);
+ FTAB caidtab2ftab(CAIDTAB *ctab);
+ void caidtab2ftab_add(CAIDTAB *lgonly_ctab, FTAB *lgonly_tab);
 diff --git a/module-camd35-cacheex.c b/module-camd35-cacheex.c
-index f41d5bf8..57780847 100644
+index f41d5bf8..cfdcb4c1 100644
 --- a/module-camd35-cacheex.c
 +++ b/module-camd35-cacheex.c
 @@ -283,16 +283,20 @@ void camd35_cacheex_feature_trigger_in(struct s_client *cl, uint8_t *buf, int32_
@@ -893,7 +1050,7 @@ index f41d5bf8..57780847 100644
  	case 0x42:	// cacheex-feature trigger in
  		camd35_cacheex_feature_trigger_in(client, buf, buflen);
 diff --git a/module-camd35.c b/module-camd35.c
-index bf0a007e..aa4de035 100644
+index bf0a007e..49fbc45a 100644
 --- a/module-camd35.c
 +++ b/module-camd35.c
 @@ -55,11 +55,7 @@ static int32_t __camd35_send(struct s_client *cl, uint8_t *buf, int32_t buflen,
@@ -956,7 +1113,7 @@ index bf0a007e..aa4de035 100644
  	)
  	{
 diff --git a/module-cccam-cacheex.c b/module-cccam-cacheex.c
-index e880d13d..0109e26a 100644
+index e880d13d..3abf9031 100644
 --- a/module-cccam-cacheex.c
 +++ b/module-cccam-cacheex.c
 @@ -279,16 +279,20 @@ void cc_cacheex_feature_trigger_in(struct s_client *cl, uint8_t *buf, int32_t bu
@@ -1190,7 +1347,7 @@ index e880d13d..0109e26a 100644
  					)
  				)
 diff --git a/module-cccam.c b/module-cccam.c
-index 2799759a..9b9a6e5d 100644
+index 2799759a..fe874e3f 100644
 --- a/module-cccam.c
 +++ b/module-cccam.c
 @@ -1009,7 +1009,7 @@ int32_t cc_send_cli_data(struct s_client *cl)
@@ -1222,7 +1379,7 @@ index 2799759a..9b9a6e5d 100644
  				xcard = ncard; // remember card (D+ / 1810 fix) if request has no provider, but card has
  			}
 diff --git a/module-cw-cycle-check.c b/module-cw-cycle-check.c
-index 19f8ca36..c849f447 100644
+index 19f8ca36..9afb237c 100644
 --- a/module-cw-cycle-check.c
 +++ b/module-cw-cycle-check.c
 @@ -123,7 +123,9 @@ static uint8_t checkvalidCW(ECM_REQUEST *er)
@@ -1277,7 +1434,7 @@ index 19f8ca36..c849f447 100644
  #endif
  				cs_log("cyclecheck [Bad CW Cycle already Counted] for: %s %s from: %s -> drop cw (ECM Answer)", user, er_ecmf, c_reader);
 diff --git a/module-cw-cycle-check.h b/module-cw-cycle-check.h
-index 4b0893f5..a7e8a293 100644
+index 4b0893f5..8534e805 100644
 --- a/module-cw-cycle-check.h
 +++ b/module-cw-cycle-check.h
 @@ -1,11 +1,7 @@
@@ -1294,7 +1451,7 @@ index 4b0893f5..a7e8a293 100644
  #ifdef CW_CYCLE_CHECK
  void cleanupcwcycle(void);
 diff --git a/module-dvbapi-azbox.c b/module-dvbapi-azbox.c
-index 7387f02d..185524fa 100644
+index 7387f02d..321f19e8 100644
 --- a/module-dvbapi-azbox.c
 +++ b/module-dvbapi-azbox.c
 @@ -312,7 +312,9 @@ void azbox_send_dcw(struct s_client *client, ECM_REQUEST *er)
@@ -1309,7 +1466,7 @@ index 7387f02d..185524fa 100644
  			memcpy(demux[0].last_cw[0][n], er->cw + (n * 8), 8);
  			memcpy(openxcas_cw + (n * 8), er->cw + (n * 8), 8);
 diff --git a/module-dvbapi-mca.c b/module-dvbapi-mca.c
-index 8b4d44d5..e72841f4 100644
+index 8b4d44d5..cc399e40 100644
 --- a/module-dvbapi-mca.c
 +++ b/module-dvbapi-mca.c
 @@ -601,8 +601,10 @@ void mca_send_dcw(struct s_client *client, ECM_REQUEST *er)
@@ -1325,7 +1482,7 @@ index 8b4d44d5..e72841f4 100644
  			memcpy(demux[0].last_cw[0][n], er->cw + (n * 8), 8);
  			memcpy(openxcas_cw + (n * 8), er->cw + (n * 8), 8);
 diff --git a/module-dvbapi-stapi.c b/module-dvbapi-stapi.c
-index e136091d..e82e5187 100644
+index e136091d..2264bfc2 100644
 --- a/module-dvbapi-stapi.c
 +++ b/module-dvbapi-stapi.c
 @@ -730,8 +730,10 @@ int32_t stapi_write_cw(int32_t demux_id, uint8_t *cw, uint16_t *STREAMpids, int3
@@ -1341,7 +1498,7 @@ index e136091d..e82e5187 100644
  			for(n = 0; n < PTINUM; n++)
  			{
 diff --git a/module-dvbapi-stapi5.c b/module-dvbapi-stapi5.c
-index 2adf4518..17ad3d00 100644
+index 2adf4518..76f0a6ff 100644
 --- a/module-dvbapi-stapi5.c
 +++ b/module-dvbapi-stapi5.c
 @@ -731,8 +731,10 @@ int32_t stapi_write_cw(int32_t demux_id, uint8_t *cw, uint16_t *STREAMpids, int3
@@ -1357,7 +1514,7 @@ index 2adf4518..17ad3d00 100644
  			ErrorCode = oscam_sttkd_KeyWrite(tkd_desc_info[demux[demux_id].dev_index].key_hndl, l, cw + (l * 8));
  
 diff --git a/module-dvbapi.c b/module-dvbapi.c
-index f40f5825..27cc50b2 100644
+index f40f5825..2eed8d86 100644
 --- a/module-dvbapi.c
 +++ b/module-dvbapi.c
 @@ -1893,7 +1893,14 @@ void dvbapi_start_emm_filter(int32_t demux_id)
@@ -1617,7 +1774,7 @@ index f40f5825..27cc50b2 100644
  		return 5;
  	}
 diff --git a/module-dvbapi.h b/module-dvbapi.h
-index df2f20a4..f6253575 100644
+index df2f20a4..bbcc192f 100644
 --- a/module-dvbapi.h
 +++ b/module-dvbapi.h
 @@ -336,6 +336,9 @@ typedef struct filter_s
@@ -1642,7 +1799,7 @@ index df2f20a4..f6253575 100644
  typedef struct s_emmpid
 diff --git a/module-emulator-biss.c b/module-emulator-biss.c
 new file mode 100644
-index 00000000..c2a2de6c
+index 00000000..a6b0c9e6
 --- /dev/null
 +++ b/module-emulator-biss.c
 @@ -0,0 +1,883 @@
@@ -2531,7 +2688,7 @@ index 00000000..c2a2de6c
 +#endif // WITH_EMU
 diff --git a/module-emulator-biss.h b/module-emulator-biss.h
 new file mode 100644
-index 00000000..c686c1d4
+index 00000000..0f5900cc
 --- /dev/null
 +++ b/module-emulator-biss.h
 @@ -0,0 +1,22 @@
@@ -2559,7 +2716,7 @@ index 00000000..c686c1d4
 +#endif // MODULE_EMULATOR_BISS_H
 diff --git a/module-emulator-cryptoworks.c b/module-emulator-cryptoworks.c
 new file mode 100644
-index 00000000..c11f3254
+index 00000000..df6509ac
 --- /dev/null
 +++ b/module-emulator-cryptoworks.c
 @@ -0,0 +1,688 @@
@@ -3253,7 +3410,7 @@ index 00000000..c11f3254
 +#endif // WITH_EMU
 diff --git a/module-emulator-cryptoworks.h b/module-emulator-cryptoworks.h
 new file mode 100644
-index 00000000..a7c999ab
+index 00000000..c2424e24
 --- /dev/null
 +++ b/module-emulator-cryptoworks.h
 @@ -0,0 +1,10 @@
@@ -3269,7 +3426,7 @@ index 00000000..a7c999ab
 +#endif // MODULE_EMULATOR_CRYPTOWORKS_H
 diff --git a/module-emulator-director.c b/module-emulator-director.c
 new file mode 100644
-index 00000000..dece67a0
+index 00000000..c8c28b9c
 --- /dev/null
 +++ b/module-emulator-director.c
 @@ -0,0 +1,644 @@
@@ -3919,7 +4076,7 @@ index 00000000..dece67a0
 +#endif // WITH_EMU
 diff --git a/module-emulator-director.h b/module-emulator-director.h
 new file mode 100644
-index 00000000..cfd39657
+index 00000000..de430cf2
 --- /dev/null
 +++ b/module-emulator-director.h
 @@ -0,0 +1,11 @@
@@ -3936,7 +4093,7 @@ index 00000000..cfd39657
 +#endif // MODULE_EMULATOR_DIRECTOR_H
 diff --git a/module-emulator-irdeto.c b/module-emulator-irdeto.c
 new file mode 100644
-index 00000000..e7536d57
+index 00000000..c9df9708
 --- /dev/null
 +++ b/module-emulator-irdeto.c
 @@ -0,0 +1,602 @@
@@ -4544,7 +4701,7 @@ index 00000000..e7536d57
 +#endif // WITH_EMU
 diff --git a/module-emulator-irdeto.h b/module-emulator-irdeto.h
 new file mode 100644
-index 00000000..079d6f7c
+index 00000000..e13af0a0
 --- /dev/null
 +++ b/module-emulator-irdeto.h
 @@ -0,0 +1,15 @@
@@ -4565,7 +4722,7 @@ index 00000000..079d6f7c
 +#endif // MODULE_EMULATOR_IRDETO_H
 diff --git a/module-emulator-nagravision.c b/module-emulator-nagravision.c
 new file mode 100644
-index 00000000..7c3fa6c8
+index 00000000..a0978713
 --- /dev/null
 +++ b/module-emulator-nagravision.c
 @@ -0,0 +1,376 @@
@@ -4947,7 +5104,7 @@ index 00000000..7c3fa6c8
 +#endif // WITH_EMU
 diff --git a/module-emulator-nagravision.h b/module-emulator-nagravision.h
 new file mode 100644
-index 00000000..080b894a
+index 00000000..31810eb0
 --- /dev/null
 +++ b/module-emulator-nagravision.h
 @@ -0,0 +1,10 @@
@@ -4963,7 +5120,7 @@ index 00000000..080b894a
 +#endif // MODULE_EMULATOR_NAGRAVISION_H
 diff --git a/module-emulator-omnicrypt.c b/module-emulator-omnicrypt.c
 new file mode 100644
-index 00000000..3da1bcc9
+index 00000000..805926db
 --- /dev/null
 +++ b/module-emulator-omnicrypt.c
 @@ -0,0 +1,72 @@
@@ -5041,7 +5198,7 @@ index 00000000..3da1bcc9
 +#endif // WITH_EMU
 diff --git a/module-emulator-omnicrypt.h b/module-emulator-omnicrypt.h
 new file mode 100644
-index 00000000..1ff64d6e
+index 00000000..3af8915c
 --- /dev/null
 +++ b/module-emulator-omnicrypt.h
 @@ -0,0 +1,10 @@
@@ -5057,7 +5214,7 @@ index 00000000..1ff64d6e
 +#endif // MODULE_EMULATOR_OMNICRYPT_H
 diff --git a/module-emulator-osemu.c b/module-emulator-osemu.c
 new file mode 100644
-index 00000000..4b9649fd
+index 00000000..a3f8db3f
 --- /dev/null
 +++ b/module-emulator-osemu.c
 @@ -0,0 +1,986 @@
@@ -6049,7 +6206,7 @@ index 00000000..4b9649fd
 +#endif // WITH_EMU
 diff --git a/module-emulator-osemu.h b/module-emulator-osemu.h
 new file mode 100644
-index 00000000..10cd6acc
+index 00000000..a83dc64a
 --- /dev/null
 +++ b/module-emulator-osemu.h
 @@ -0,0 +1,96 @@
@@ -6151,7 +6308,7 @@ index 00000000..10cd6acc
 +#endif // MODULE_EMULATOR_H_
 diff --git a/module-emulator-powervu.c b/module-emulator-powervu.c
 new file mode 100644
-index 00000000..503e2026
+index 00000000..810fcecf
 --- /dev/null
 +++ b/module-emulator-powervu.c
 @@ -0,0 +1,2795 @@
@@ -8952,7 +9109,7 @@ index 00000000..503e2026
 +#endif // WITH_EMU
 diff --git a/module-emulator-powervu.h b/module-emulator-powervu.h
 new file mode 100644
-index 00000000..7dd9dc56
+index 00000000..b50d2088
 --- /dev/null
 +++ b/module-emulator-powervu.h
 @@ -0,0 +1,63 @@
@@ -9021,7 +9178,7 @@ index 00000000..7dd9dc56
 +#endif // MODULE_EMULATOR_POWERVU_H
 diff --git a/module-emulator-viaccess.c b/module-emulator-viaccess.c
 new file mode 100644
-index 00000000..07b8c0c7
+index 00000000..b5fea651
 --- /dev/null
 +++ b/module-emulator-viaccess.c
 @@ -0,0 +1,1183 @@
@@ -10210,7 +10367,7 @@ index 00000000..07b8c0c7
 +#endif // WITH_EMU
 diff --git a/module-emulator-viaccess.h b/module-emulator-viaccess.h
 new file mode 100644
-index 00000000..a7239715
+index 00000000..6f4afcab
 --- /dev/null
 +++ b/module-emulator-viaccess.h
 @@ -0,0 +1,11 @@
@@ -10227,7 +10384,7 @@ index 00000000..a7239715
 +#endif // MODULE_EMULATOR_VIACCESS_H
 diff --git a/module-emulator.c b/module-emulator.c
 new file mode 100644
-index 00000000..b6ffb467
+index 00000000..865e6687
 --- /dev/null
 +++ b/module-emulator.c
 @@ -0,0 +1,894 @@
@@ -11126,7 +11283,7 @@ index 00000000..b6ffb467
 +
 +#endif // WITH_EMU
 diff --git a/module-newcamd-des.h b/module-newcamd-des.h
-index 7b048140..624cc193 100644
+index 7b048140..29f96e4e 100644
 --- a/module-newcamd-des.h
 +++ b/module-newcamd-des.h
 @@ -6,6 +6,9 @@
@@ -11140,7 +11297,7 @@ index 7b048140..624cc193 100644
  int nc_des_encrypt(uint8_t *buffer, int len, uint8_t *deskey);
  int nc_des_decrypt(uint8_t *buffer, int len, uint8_t *deskey);
 diff --git a/module-newcamd.c b/module-newcamd.c
-index 0c3fd9e9..996a5b91 100644
+index 0c3fd9e9..a92471b5 100644
 --- a/module-newcamd.c
 +++ b/module-newcamd.c
 @@ -1118,6 +1118,13 @@ static int8_t newcamd_auth_client(IN_ADDR_T ip, uint8_t *deskey)
@@ -11167,7 +11324,7 @@ index 0c3fd9e9..996a5b91 100644
  						for(k = 0; k < aureader->nprov; k++)
  						{
 diff --git a/module-stat.c b/module-stat.c
-index 324c43bc..bd6054f1 100644
+index 324c43bc..284f47e0 100644
 --- a/module-stat.c
 +++ b/module-stat.c
 @@ -901,7 +901,7 @@ void check_lb_auto_betatunnel_mode(ECM_REQUEST *er)
@@ -11189,7 +11346,7 @@ index 324c43bc..bd6054f1 100644
  				prv = ea;
  				continue; // proxy can convert or reject
 diff --git a/module-streamrelay.c b/module-streamrelay.c
-index b313a914..c7b9bb69 100644
+index b313a914..17fb28f2 100644
 --- a/module-streamrelay.c
 +++ b/module-streamrelay.c
 @@ -15,6 +15,12 @@
@@ -12325,7 +12482,7 @@ index b313a914..c7b9bb69 100644
  {
  	int32_t i;
 diff --git a/module-streamrelay.h b/module-streamrelay.h
-index f43ff557..d76daceb 100644
+index f43ff557..2f0e1b16 100644
 --- a/module-streamrelay.h
 +++ b/module-streamrelay.h
 @@ -10,26 +10,47 @@
@@ -12438,7 +12595,7 @@ index f43ff557..d76daceb 100644
  
  #endif // MODULE_STREAMRELAY_H_
 diff --git a/module-webif-tpl.c b/module-webif-tpl.c
-index 7bdc6da3..21063266 100644
+index 7bdc6da3..bd13862c 100644
 --- a/module-webif-tpl.c
 +++ b/module-webif-tpl.c
 @@ -456,6 +456,7 @@ char *tpl_getUnparsedTpl(const char *name, int8_t removeHeader, const char *subd
@@ -12450,7 +12607,7 @@ index 7bdc6da3..21063266 100644
  										if(ok == 0)
  										{
 diff --git a/module-webif.c b/module-webif.c
-index 4030e1b3..34521568 100644
+index 4030e1b3..52a10064 100644
 --- a/module-webif.c
 +++ b/module-webif.c
 @@ -227,8 +227,9 @@ static void tpl_add_group_limit_vars(struct templatevars *vars)
@@ -12824,7 +12981,7 @@ index 4030e1b3..34521568 100644
  	char buf2[1024];
  #ifdef WITH_SSL
 diff --git a/oscam-cache.c b/oscam-cache.c
-index f9f61b8c..61c4c1eb 100644
+index f9f61b8c..642e7ebc 100644
 --- a/oscam-cache.c
 +++ b/oscam-cache.c
 @@ -308,18 +308,14 @@ static bool cwcycle_check_cache(struct s_client *cl, ECM_REQUEST *er, CW *cw)
@@ -12860,7 +13017,7 @@ index f9f61b8c..61c4c1eb 100644
  
  	// always update group and counter
 diff --git a/oscam-chk.c b/oscam-chk.c
-index 78d031ea..8096a32b 100644
+index 78d031ea..0396bf71 100644
 --- a/oscam-chk.c
 +++ b/oscam-chk.c
 @@ -898,7 +898,7 @@ int32_t matching_reader(ECM_REQUEST *er, struct s_reader *rdr)
@@ -12900,7 +13057,7 @@ index 78d031ea..8096a32b 100644
  		return 1; // reader caid is not real caid
  	}
 diff --git a/oscam-config-global.c b/oscam-config-global.c
-index 875aced2..0ab9ee99 100644
+index 875aced2..85252783 100644
 --- a/oscam-config-global.c
 +++ b/oscam-config-global.c
 @@ -1024,6 +1024,10 @@ static const struct config_list streamrelay_opts[] =
@@ -12915,7 +13072,7 @@ index 875aced2..0ab9ee99 100644
  	DEF_OPT_INT8("stream_reuse_client"           , OFS(stream_reuse_client),          0),
  #ifdef WEBIF
 diff --git a/oscam-config-reader.c b/oscam-config-reader.c
-index dab2eb49..a8556324 100644
+index dab2eb49..71857825 100644
 --- a/oscam-config-reader.c
 +++ b/oscam-config-reader.c
 @@ -112,6 +112,7 @@ static void protocol_fn(const char *token, char *value, void *setting, FILE *f)
@@ -12965,7 +13122,7 @@ index dab2eb49..a8556324 100644
  		0
  	};
 diff --git a/oscam-config.c b/oscam-config.c
-index de0ecb77..6dc1ddc9 100644
+index de0ecb77..28e6dee5 100644
 --- a/oscam-config.c
 +++ b/oscam-config.c
 @@ -102,9 +102,34 @@ static void chk_entry4sidtab(char *value, struct s_sidtab *sidtab, int32_t what)
@@ -13025,7 +13182,7 @@ index de0ecb77..6dc1ddc9 100644
  	}
  #endif
 diff --git a/oscam-config.h b/oscam-config.h
-index c2c14e43..2bb56713 100644
+index c2c14e43..5a4d5db0 100644
 --- a/oscam-config.h
 +++ b/oscam-config.h
 @@ -68,6 +68,7 @@ enum ftab_fn
@@ -13037,7 +13194,7 @@ index c2c14e43..2bb56713 100644
  };
  
 diff --git a/oscam-ecm.c b/oscam-ecm.c
-index e74f48eb..1df4c647 100644
+index 25a9918d..c5a7e736 100644
 --- a/oscam-ecm.c
 +++ b/oscam-ecm.c
 @@ -1418,7 +1418,7 @@ void distribute_ea(struct s_ecm_answer *ea)
@@ -13263,7 +13420,18 @@ index e74f48eb..1df4c647 100644
  		er->localgenerated = 1;
  #endif
  
-@@ -2966,9 +2963,9 @@ void write_ecm_answer_fromcache(struct s_write_from_cache *wfc)
+@@ -2909,10 +2906,6 @@ void write_ecm_answer_fromcache(struct s_write_from_cache *wfc)
+ 		if(ecm->cacheex_src) // from cacheex or csp
+ 			{
+ 				er->rc = E_CACHEEX;
+-#ifdef CS_CACHEEX_AIO
+-				if(!er->cacheex_wait_time_expired)
+-					{ cacheex_reset_hitcache_block(er); }
+-#endif
+ 			}
+ 		else
+ #endif
+@@ -2970,9 +2963,9 @@ void write_ecm_answer_fromcache(struct s_write_from_cache *wfc)
  
  		if(rc_orig == E_UNHANDLED)
  		{
@@ -13275,7 +13443,7 @@ index e74f48eb..1df4c647 100644
  #else
  					er->cw_count);
  #endif
-@@ -3332,7 +3329,9 @@ void get_cw(struct s_client *client, ECM_REQUEST *er)
+@@ -3336,7 +3329,9 @@ void get_cw(struct s_client *client, ECM_REQUEST *er)
  	}
  
  	// Check for odd/even byte
@@ -13287,7 +13455,7 @@ index e74f48eb..1df4c647 100644
  		cs_log_dbg(D_TRACE, "warning: ecm with null odd/even byte from %s", (check_client(er->client) ? er->client->account->usr : "-"));
  		er->rc = E_INVALID;
 diff --git a/oscam-emm.c b/oscam-emm.c
-index 486d62c3..fecc5f46 100644
+index 486d62c3..1bf94e52 100644
 --- a/oscam-emm.c
 +++ b/oscam-emm.c
 @@ -40,6 +40,7 @@ static int8_t cs_emmlen_is_blocked(struct s_reader *rdr, int16_t len)
@@ -13324,7 +13492,7 @@ index 486d62c3..fecc5f46 100644
  	{
  		rdr_log_dbg(reader, D_EMM, "reader auprovid = %06X matching with emm provid = %06X -> SEND!", prid, provid);
 diff --git a/oscam-reader.c b/oscam-reader.c
-index e7a07f6a..fd8ddf00 100644
+index e7a07f6a..14439130 100644
 --- a/oscam-reader.c
 +++ b/oscam-reader.c
 @@ -1056,11 +1056,6 @@ void network_tcp_connection_close(struct s_reader *reader, char *reason)
@@ -13350,7 +13518,7 @@ index e7a07f6a..fd8ddf00 100644
  	cl->ecmtask[n].parent = er;
  
 diff --git a/oscam-simples.c b/oscam-simples.c
-index 576804c9..157531b4 100644
+index 576804c9..6e1c7137 100644
 --- a/oscam-simples.c
 +++ b/oscam-simples.c
 @@ -468,6 +468,8 @@ const char *get_cardsystem_desc_by_caid(uint16_t caid)
@@ -13371,7 +13539,7 @@ index 576804c9..157531b4 100644
  	return "unknown";
  }
 diff --git a/oscam.c b/oscam.c
-index 4dc38edb..14fc66b3 100644
+index 4dc38edb..799ac264 100644
 --- a/oscam.c
 +++ b/oscam.c
 @@ -44,6 +44,10 @@
@@ -13415,7 +13583,7 @@ index 4dc38edb..14fc66b3 100644
  	init_signal();
  	init_provid();
 diff --git a/reader-common.c b/reader-common.c
-index c40d687d..52602e17 100644
+index c40d687d..8bc32839 100644
 --- a/reader-common.c
 +++ b/reader-common.c
 @@ -15,6 +15,7 @@
@@ -13456,7 +13624,7 @@ index c40d687d..52602e17 100644
  
  	cl->lastecm = time((time_t *)0);
 diff --git a/readers.h b/readers.h
-index eec350e9..e2030604 100644
+index eec350e9..316c2bea 100644
 --- a/readers.h
 +++ b/readers.h
 @@ -17,5 +17,6 @@ extern const struct s_cardsystem reader_tongfang;
@@ -13467,7 +13635,7 @@ index eec350e9..e2030604 100644
  
  #endif
 diff --git a/webif/api.json/cacheexaiobit.json b/webif/api.json/cacheexaiobit.json
-index 6bdbdf3a..00eda4b3 100644
+index 6bdbdf3a..2de0c531 100644
 --- a/webif/api.json/cacheexaiobit.json
 +++ b/webif/api.json/cacheexaiobit.json
 @@ -10,7 +10,7 @@
@@ -13480,7 +13648,7 @@ index 6bdbdf3a..00eda4b3 100644
      "hit":"##HIT##",
      "err":"##ERR##",
 diff --git a/webif/config/streamrelay.html b/webif/config/streamrelay.html
-index f79d5a1c..74b20b00 100644
+index f79d5a1c..3804d00f 100644
 --- a/webif/config/streamrelay.html
 +++ b/webif/config/streamrelay.html
 @@ -27,6 +27,7 @@
@@ -13493,7 +13661,7 @@ index f79d5a1c..74b20b00 100644
  					<TABLE>
 diff --git a/webif/config/streamrelay_emusettings.html b/webif/config/streamrelay_emusettings.html
 new file mode 100644
-index 00000000..08b4647b
+index 00000000..dcb0618b
 --- /dev/null
 +++ b/webif/config/streamrelay_emusettings.html
 @@ -0,0 +1,9 @@
@@ -13507,7 +13675,7 @@ index 00000000..08b4647b
 +			</TR>
 +			<TR><TD><A>ECM fix delay (emu):</A></TD><TD><input name="stream_ecm_delay" class="short" type="text" maxlength="5" value="##STREAM_ECM_DELAY##"><label> ms (delay for PowerVU processing)</label></TD></TR>
 diff --git a/webif/files/menu.html b/webif/files/menu.html
-index 4dc6f02e..acc8488e 100644
+index 4dc6f02e..2e4e6b62 100644
 --- a/webif/files/menu.html
 +++ b/webif/files/menu.html
 @@ -10,7 +10,7 @@
@@ -13529,13 +13697,13 @@ index 4dc6f02e..acc8488e 100644
  	</UL>
 diff --git a/webif/files/menu_softcamkey.html b/webif/files/menu_softcamkey.html
 new file mode 100644
-index 00000000..5898ce2d
+index 00000000..cf718779
 --- /dev/null
 +++ b/webif/files/menu_softcamkey.html
 @@ -0,0 +1 @@
 +			<LI CLASS="##CMENUACTIVE30##"><A HREF="files.html?file=SoftCam.Key">SoftCam.Key</A></LI>
 diff --git a/webif/include/jscript.js b/webif/include/jscript.js
-index f6a76212..84108170 100644
+index f6a76212..383aeaac 100644
 --- a/webif/include/jscript.js
 +++ b/webif/include/jscript.js
 @@ -1064,7 +1064,7 @@ function fillStatus(list, type, data) {
@@ -13548,7 +13716,7 @@ index f6a76212..84108170 100644
  
  /*
 diff --git a/webif/pages_index.txt b/webif/pages_index.txt
-index 46434100..39134ccf 100644
+index 46434100..8460bf2c 100644
 --- a/webif/pages_index.txt
 +++ b/webif/pages_index.txt
 @@ -1,10 +1,10 @@
@@ -13598,7 +13766,7 @@ index 46434100..39134ccf 100644
  READERCONFIGGBOXBIT           readerconfig/readerconfig_gboxbit.html                      MODULE_GBOX
  READERINFOGBOXREMM            readerconfig/readerinfo_gbox_remm.html                      MODULE_GBOX
 diff --git a/webif/readerconfig/readerconfig_cccambit.html b/webif/readerconfig/readerconfig_cccambit.html
-index 9b4678aa..3a560025 100644
+index 9b4678aa..63d9e7bd 100644
 --- a/webif/readerconfig/readerconfig_cccambit.html
 +++ b/webif/readerconfig/readerconfig_cccambit.html
 @@ -22,4 +22,5 @@
@@ -13609,14 +13777,14 @@ index 9b4678aa..3a560025 100644
  			<TR><TD><A>Keep alive:</A></TD><TD><input name="ccckeepalive" type="hidden" value="0"><input name="ccckeepalive" type="checkbox" value="1" ##KEEPALIVECHECKED##><label></label></TD></TR>
 diff --git a/webif/readerconfig/readerconfig_emubit.html b/webif/readerconfig/readerconfig_emubit.html
 new file mode 100644
-index 00000000..156b34f8
+index 00000000..8c130b7c
 --- /dev/null
 +++ b/webif/readerconfig/readerconfig_emubit.html
 @@ -0,0 +1,2 @@
 +			<TR><TD><A>AU providers:</A></TD><TD><textarea name="emu_auproviders" rows="3" class="bt">##EMUAUPROVIDERS##</textarea></TD></TR>
 +			<TR><TD><A>[BISS] Enable date-coded keys:</A></TD><TD><input name="emu_datecodedenabled" type="hidden" value="0"><input name="emu_datecodedenabled" type="checkbox" value="1" ##EMUDATECODEDENABLED##><label></label></TD></TR>
 diff --git a/webif/status/status.html b/webif/status/status.html
-index adcc5d64..f03c3cab 100644
+index adcc5d64..68415d8e 100644
 --- a/webif/status/status.html
 +++ b/webif/status/status.html
 @@ -51,7 +51,8 @@
