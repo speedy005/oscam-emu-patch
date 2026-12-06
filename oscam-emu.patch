@@ -1,8 +1,8 @@
-patch version: 2.26.12-12034-802 (029e8818)
+patch version: 2.26.12-12034-803 (029e8818)
 patch date: 2026-12-06
 patch modified by speedy005 (06/12/2026)
 patch base commit: 029e881867d08d07c19886f6502ec4fb7ebc7f25
-patch target commit: 55e10fe47a259812c4e41d5adcd9018d667aac17
+patch target commit: d7d913be7a88d3fd3f57e9de31cf2f8a79adb3b1
 patch streamboard url: https://git.streamboard.tv/common/oscam.git
 patch emu repository url: https://github.com/speedy005/Oscam-emu.git
 patch emu branch: master
@@ -102,7 +102,7 @@ index a43c9db6..4b5d2a76 100644
  	  1 = send keepalive messages to keep connection to remote CCCam server up, default:0
  
 diff --git a/Makefile b/Makefile
-index e4a83b80..369bdd59 100644
+index e4a83b80..4c9b534a 100644
 --- a/Makefile
 +++ b/Makefile
 @@ -28,6 +28,9 @@ ifeq ($(uname_S),Darwin)
@@ -115,7 +115,7 @@ index e4a83b80..369bdd59 100644
  ifdef USE_SSL
  	override USE_LIBCRYPTO=1
  endif
-@@ -370,6 +373,32 @@ SRC-$(CONFIG_CS_CACHEEX) += module-cccam-cacheex.c
+@@ -370,6 +373,33 @@ SRC-$(CONFIG_CS_CACHEEX) += module-cccam-cacheex.c
  SRC-$(CONFIG_MODULE_CCCAM) += module-cccam.c
  SRC-$(CONFIG_MODULE_CCCSHARE) += module-cccshare.c
  SRC-$(CONFIG_MODULE_CONSTCW) += module-constcw.c
@@ -129,6 +129,7 @@ index e4a83b80..369bdd59 100644
 +SRC-$(CONFIG_WITH_EMU) += module-emulator-omnicrypt.c
 +SRC-$(CONFIG_WITH_EMU) += module-emulator-powervu.c
 +SRC-$(CONFIG_WITH_EMU) += module-emulator-viaccess.c
++SRC-$(CONFIG_WITH_EMU) += module-emulator-tvcas.c
 +ifeq "$(CONFIG_WITH_EMU)" "y"
 +ifeq "$(CONFIG_WITH_SOFTCAM)" "y"
 +UNAME := $(shell uname -s)
@@ -759,10 +760,21 @@ index 4cda2edd..6cd27dae 100644
  
  #endif
 diff --git a/globals.h b/globals.h
-index 93eb0d58..9ad31dfe 100644
+index 93eb0d58..75cd8687 100644
 --- a/globals.h
 +++ b/globals.h
-@@ -368,9 +368,9 @@
+@@ -59,6 +59,10 @@
+ 
+ #include "config.h"
+ 
++#if defined(MODULE_CCCAM) || defined(MODULE_NEWCAMD) || defined(MODULE_CAMD35) || defined(MODULE_RADEGAST)
++#define WITH_CCCAM_CFG 1
++#endif
++
+ #if defined(WITH_SSL) && !defined(WITH_LIBCRYPTO)
+ # define WITH_LIBCRYPTO 1
+ #endif
+@@ -368,9 +372,9 @@
  /* ===========================
   *			constants
   * =========================== */
@@ -774,7 +786,7 @@ index 93eb0d58..9ad31dfe 100644
  #ifndef CS_VERSION
  #define CS_VERSION				"2.26.12-12034"
  #endif
-@@ -407,14 +407,18 @@
+@@ -407,14 +411,18 @@
  #define CS_ECM_RINGBUFFER_MAX	0x10	// max size for ECM last responsetimes ringbuffer. Keep this set to power of 2 values!
  
  // Support for multiple CWs per channel and other encryption algos
@@ -794,7 +806,7 @@ index 93eb0d58..9ad31dfe 100644
  #define MSGLOGSIZE				64		// size of string buffer for a ecm to return messages
  
  #define D_TRACE					0x0001	// Generate very detailed error/trace messages per routine
-@@ -453,6 +457,7 @@
+@@ -453,6 +461,7 @@
  #define R_SMART					0x7		// Smartreader+
  #define R_PCSC					0x8		// PCSC
  #define R_DRECAS				0x9		// Reader DRECAS
@@ -802,7 +814,7 @@ index 93eb0d58..9ad31dfe 100644
  /////// proxy readers after R_CS378X
  #define R_CAMD35				0x20	// Reader cascading camd 3.5x
  #define R_CAMD33				0x21	// Reader cascading camd 3.3x
-@@ -897,6 +902,13 @@ typedef struct s_entitlement						// contains entitlement Info
+@@ -897,6 +906,13 @@ typedef struct s_entitlement						// contains entitlement Info
  	uint32_t		class;							// the class needed for some systems
  	time_t			start;							// startdate
  	time_t			end;							// enddate
@@ -816,7 +828,7 @@ index 93eb0d58..9ad31dfe 100644
  } S_ENTITLEMENT;
  
  struct s_client;
-@@ -1797,6 +1809,7 @@ struct s_reader										// contains device info, reader info and card info
+@@ -1797,6 +1813,7 @@ struct s_reader										// contains device info, reader info and card info
  	char			cc_build[7];					// cccam build number
  	int8_t			cc_maxhops;						// cccam max distance
  	int8_t			cc_mindown;						// cccam min downhops
@@ -824,7 +836,20 @@ index 93eb0d58..9ad31dfe 100644
  	uint32_t		cc_id;
  	int8_t			cc_keepalive;
  	int8_t			cc_hop;							// For non-cccam reader: hop for virtual cards
-@@ -1995,6 +2008,11 @@ struct s_reader										// contains device info, reader info and card info
+@@ -1806,6 +1823,12 @@ struct s_reader										// contains device info, reader info and card info
+ 	int8_t			tcp_connected;
+ 	int32_t			tcp_ito;						// inactivity timeout
+ 	int32_t			tcp_rto;						// reconnect timeout
++#ifdef WITH_CCCAM_CFG
++	bool			cccam_cfg_imported;
++	bool			cccam_cfg_transient;
++	uint8_t			cccam_cfg_retry_limit;
++	uint8_t			cccam_cfg_failures;
++#endif
+ 	int32_t			tcp_reconnect_delay;			// max tcp connection block delay
+ 	uint8_t			ipv4force;
+ 	uint8_t			ipv6_connect_failed;
+@@ -1995,6 +2018,11 @@ struct s_reader										// contains device info, reader info and card info
  #ifdef MODULE_GHTTP
  	uint8_t			ghttp_use_ssl;
  #endif
@@ -836,7 +861,31 @@ index 93eb0d58..9ad31dfe 100644
  #ifdef READER_CONAX
  	uint8_t			cnxlastecm;						// == 0 - last ecm has not been paired ecm, > 0 last ecm has been paired ecm
  #endif
-@@ -2530,6 +2548,10 @@ struct s_config
+@@ -2223,8 +2251,23 @@ struct s_cacheex_matcher
+ 	struct s_cacheex_matcher *next;
+ };
+ 
++#ifdef WITH_CCCAM_CFG
++struct s_cccam_cfg
++{
++	bool enabled;
++	bool save;
++	bool repetitions_forced;
++	uint32_t reconnect_delay;
++	uint32_t reconnect_attempts;
++	char path[1024];
++};
++#endif
++
+ struct s_config
+ {
++#ifdef WITH_CCCAM_CFG
++	struct s_cccam_cfg	cccam_cfg;
++#endif
+ 	int32_t			nice;
+ 	uint32_t		netprio;
+ 	uint32_t		ctimeout;
+@@ -2530,6 +2573,10 @@ struct s_config
  #else
  #define DEFAULT_STREAM_SOURCE_PORT 8001 //Enigma2
  #endif
@@ -847,7 +896,7 @@ index 93eb0d58..9ad31dfe 100644
  #endif
  
  	int32_t			max_cache_time;					// seconds ecms are stored in ecmcwcache
-@@ -2715,12 +2737,18 @@ bool boxtype_is(const char *boxtype);
+@@ -2715,12 +2762,18 @@ bool boxtype_is(const char *boxtype);
  bool boxname_is(const char *boxname);
  const char *boxtype_get(void);
  const char *boxname_get(void);
@@ -866,7 +915,7 @@ index 93eb0d58..9ad31dfe 100644
  static inline bool caid_is_betacrypt(uint16_t caid) { return caid >> 8 == 0x17; }
  static inline bool caid_is_nagra(uint16_t caid) { return caid >> 8 == 0x18; }
  static inline bool caid_is_bulcrypt(uint16_t caid) { return caid == 0x5581 || caid == 0x4AEE; }
-@@ -2738,4 +2766,8 @@ static inline uint8_t get_ecm_mode(const ECM_REQUEST *er) {
+@@ -2738,4 +2791,8 @@ static inline uint8_t get_ecm_mode(const ECM_REQUEST *er) {
  #endif
  const char *get_cardsystem_desc_by_caid(uint16_t caid);
  
@@ -902,7 +951,7 @@ index 229cd912..86a1fffe 100644
  		cs_log_dbg(D_CACHEEX, "push received ecm with null odd/even byte from %s", csp ? "csp" : username(cl));
  		cl->cwcacheexerr++;
 diff --git a/module-cccam.c b/module-cccam.c
-index 2799759a..fe874e3f 100644
+index 2799759a..eff49e9c 100644
 --- a/module-cccam.c
 +++ b/module-cccam.c
 @@ -1009,7 +1009,7 @@ int32_t cc_send_cli_data(struct s_client *cl)
@@ -933,6 +982,16 @@ index 2799759a..fe874e3f 100644
  			{
  				xcard = ncard; // remember card (D+ / 1810 fix) if request has no provider, but card has
  			}
+@@ -4794,6 +4795,9 @@ int32_t cc_cli_connect(struct s_client *cl)
+ 	}
+ 
+ 	rdr->card_status = CARD_NEED_INIT;
++#ifdef WITH_CCCAM_CFG
++	rdr->cccam_cfg_failures = 0;
++#endif
+ 	rdr->last_g = rdr->last_s = time((time_t *) 0);
+ 	rdr->tcp_connected = 1;
+ 
 diff --git a/module-cw-cycle-check.c b/module-cw-cycle-check.c
 index 19f8ca36..848a7852 100644
 --- a/module-cw-cycle-check.c
@@ -4712,10 +4771,10 @@ index 00000000..3af8915c
 +#endif // MODULE_EMULATOR_OMNICRYPT_H
 diff --git a/module-emulator-osemu.c b/module-emulator-osemu.c
 new file mode 100644
-index 00000000..a3f8db3f
+index 00000000..1f8e55fc
 --- /dev/null
 +++ b/module-emulator-osemu.c
-@@ -0,0 +1,986 @@
+@@ -0,0 +1,993 @@
 +#define MODULE_LOG_PREFIX "emu"
 +
 +#include "globals.h"
@@ -4733,6 +4792,7 @@ index 00000000..a3f8db3f
 +#include "module-emulator-omnicrypt.h"
 +#include "module-emulator-powervu.h"
 +#include "module-emulator-viaccess.h"
++#include "module-emulator-tvcas.h"
 +
 +// Shared functions
 +
@@ -4850,6 +4910,7 @@ index 00000000..a3f8db3f
 +KeyDataContainer PowervuKeys = { NULL, 0, 0 };
 +KeyDataContainer TandbergKeys = { NULL, 0, 0 };
 +KeyDataContainer StreamKeys = { NULL, 0, 0 };
++KeyDataContainer ConaxKeys = { NULL, 0, 0 };
 +
 +KeyDataContainer *emu_get_key_container(char identifier)
 +{
@@ -4875,6 +4936,8 @@ index 00000000..a3f8db3f
 +			return &TandbergKeys;
 +		case 'A':
 +			return &StreamKeys;
++		case 'C':
++			return &ConaxKeys;
 +		default:
 +			return NULL;
 +	}
@@ -4946,7 +5009,7 @@ index 00000000..a3f8db3f
 +	snprintf(filepath, pathLength, "%s/%s", path, filename);
 +	free(path);
 +
-+	cs_log("Writing key file: %s", filepath);
++	cs_log_dbg(D_READER, "Writing key file: %s", filepath);
 +
 +	file = fopen(filepath, "a");
 +	free(filepath);
@@ -4976,7 +5039,7 @@ index 00000000..a3f8db3f
 +					identifier, provider, keyName, keyValue, dateText);
 +	}
 +
-+	cs_log("Key written: %c %08X %s %s", identifier, provider, keyName, keyValue);
++	cs_log_dbg(D_READER, "Key written: %c %08X %s %s", identifier, provider, keyName, keyValue);
 +
 +	free(keyValue);
 +
@@ -5390,13 +5453,14 @@ index 00000000..a3f8db3f
 +	total += PowervuKeys.keyCount;
 +	total += TandbergKeys.keyCount;
 +	total += StreamKeys.keyCount;
++	total += ConaxKeys.keyCount;
 +
 +	if (total != 0)
 +	{
-+		cs_log("Freeing keys in memory: W:%d V:%d N:%d I:%d F:%d G:%d O:%d P:%d T:%d A:%d",
++		cs_log("Freeing keys in memory: W:%d V:%d N:%d I:%d F:%d G:%d O:%d P:%d T:%d A:%d C:%d",
 +				CwKeys.keyCount, ViKeys.keyCount, NagraKeys.keyCount, IrdetoKeys.keyCount, BissSWs.keyCount,
 +				Biss2Keys.keyCount, OmnicryptKeys.keyCount, PowervuKeys.keyCount, TandbergKeys.keyCount,
-+				StreamKeys.keyCount);
++				StreamKeys.keyCount, ConaxKeys.keyCount);
 +
 +		delete_keys_in_container('W');
 +		delete_keys_in_container('V');
@@ -5408,6 +5472,7 @@ index 00000000..a3f8db3f
 +		delete_keys_in_container('P');
 +		delete_keys_in_container('T');
 +		delete_keys_in_container('A');
++		delete_keys_in_container('C');
 +	}
 +}
 +
@@ -5517,8 +5582,8 @@ index 00000000..a3f8db3f
 +				!(identifier == 'F' && 0 == strncmp(keyString, "XXXXXXXXXXXX", 12))) // Skip warning for BISS 'Example key' lines
 +			{
 +				// Alert user regarding faulty line
-+				cs_log("WARNING: non-hex value in %s at %c %08X %s %s",
-+						EMU_KEY_FILENAME, identifier, provider, keyName, keyString);
++				cs_log_dbg(D_READER, "Skipped non-hex: %c %08X %s %s",
++						identifier, provider, keyName, keyString);
 +			}
 +		}
 +		free(key);
@@ -5665,6 +5730,7 @@ index 00000000..a3f8db3f
 +	else if (caid_is_nagra(er->caid))       result = nagra2_ecm(ecmCopy, cw);
 +	else if (caid_is_biss(er->caid))        result = biss_ecm(rdr, er->ecm, er->caid, er->pid, cw, cw_ex);
 +	else if (er->caid == 0x00FF)			result = omnicrypt_ecm(ecmCopy, cw); // temp caid
++	else if (caid_is_conax(er->caid))       result = conax_ecm(er->caid, ecmCopy, ecmLen, cw);
 +
 +	if (result != 0)
 +	{
@@ -5704,17 +5770,17 @@ index 00000000..a3f8db3f
 +#endif // WITH_EMU
 diff --git a/module-emulator-osemu.h b/module-emulator-osemu.h
 new file mode 100644
-index 00000000..a83dc64a
+index 00000000..6c4c39cf
 --- /dev/null
 +++ b/module-emulator-osemu.h
-@@ -0,0 +1,96 @@
+@@ -0,0 +1,97 @@
 +#ifndef MODULE_EMULATOR_OSEMU_H_
 +#define MODULE_EMULATOR_OSEMU_H_
 +
 +#ifdef WITH_EMU
 +
 +// Version info
-+#define EMU_VERSION 802
++#define EMU_VERSION 803
 +
 +#define EMU_MAX_CHAR_KEYNAME 12
 +#define EMU_KEY_FILENAME "SoftCam.Key"
@@ -5772,6 +5838,7 @@ index 00000000..a83dc64a
 +extern KeyDataContainer PowervuKeys;
 +extern KeyDataContainer TandbergKeys;
 +extern KeyDataContainer StreamKeys;
++extern KeyDataContainer ConaxKeys;
 +extern uint8_t viasat_const[];
 +extern char *emu_keyfile_path;
 +extern pthread_mutex_t emu_key_data_mutex;
@@ -8674,6 +8741,108 @@ index 00000000..b50d2088
 +#endif // WITH_EMU
 +
 +#endif // MODULE_EMULATOR_POWERVU_H
+diff --git a/module-emulator-tvcas.c b/module-emulator-tvcas.c
+new file mode 100644
+index 00000000..5f10d4f9
+--- /dev/null
++++ b/module-emulator-tvcas.c
+@@ -0,0 +1,80 @@
++#define MODULE_LOG_PREFIX "emu"
++#include "globals.h"
++
++#ifdef WITH_EMU
++
++#include "cscrypt/des.h"
++#include "module-emulator-osemu.h"
++#include "oscam-string.h"
++
++static uint8_t csum(uint8_t *bytes, uint8_t len)
++{
++	uint8_t i, cs = 0;
++	for(i = 0; i < len; i++)
++	{
++		cs += bytes[i];
++	}
++	return cs;
++}
++
++int8_t conax_ecm(uint16_t caid, uint8_t *ecm, uint16_t length, uint8_t *dw)
++{
++	if (length < 55)
++	{
++		return EMU_NOT_SUPPORTED;
++	}
++
++	uint32_t ks1[32], ks2[32];
++	uint8_t i, key[16], keyIndex = ecm[0] & 3, ecm_len = ecm[4] - 2, nano = ecm[5], *ecm_data = ecm + 7;
++
++	/* TVCAS3 test ... */
++	if(ecm_len != 48 || nano != 0x64)
++	{
++		return EMU_NOT_SUPPORTED;
++	}
++
++	if(!emu_find_key('C', caid, 0, keyIndex ? "01" : "00", key, 16, 0, 0, 0, NULL))
++	{
++		cs_log("Key not found: C %04X %02X", caid, keyIndex);
++		return EMU_KEY_NOT_FOUND;
++	}
++
++	cs_log_dbg(D_ATR | D_READER, "CAID: %04X, Key index: %02X, Nano: %02X, ECM len: %d", caid, keyIndex, nano, ecm_len);
++	//char tmp[16 * 2 + 1];
++	//cs_log_dbg(D_ATR | D_READER, "Found key: C %04X %02X %s", caid, keyIndex, cs_hexdump(0, key, 16, tmp, sizeof(tmp)));
++
++	des_set_key(key, ks1);
++	des_set_key(key + 8, ks2);
++
++	cs_log_dump_dbg(D_ATR | D_READER, ecm_data, ecm_len, "Encrypted ECM segment:");
++
++	for(i = 0; i < ecm_len; i += 8)
++	{
++		des(ecm_data + i, ks1, 0);
++		des(ecm_data + i, ks2, 1);
++		des(ecm_data + i, ks1, 0);
++	}
++
++	cs_log_dump_dbg(D_ATR | D_READER, ecm_data, ecm_len, "Decrypted ECM segment:");
++/*
++	time_t timestamp = (time_t)b2i(4, ecm_data);
++	struct tm tm_info;
++	localtime_r(&timestamp, &tm_info);
++	cs_log_dbg(D_ATR | D_READER, "Timestamp: %04d-%02d-%02d %02d:%02d:%02d, Access Criteria: %08X",
++		tm_info.tm_year + 1900,
++		tm_info.tm_mon + 1,
++		tm_info.tm_mday,
++		tm_info.tm_hour,
++		tm_info.tm_min,
++		tm_info.tm_sec,
++		b2i(4, ecm_data + 20));
++*/
++	memcpy(dw + 8, ecm_data + 4, 8);
++	memcpy(dw, ecm_data + 12, 8);
++
++	cs_log_dump_dbg(D_ATR | D_READER, dw, 16, "Control Word:");
++
++	return (ecm_data[ecm_len - 1] == csum(ecm_data, ecm_len - 1)) ? EMU_OK : EMU_CHECKSUM_ERROR;
++}
++
++#endif
+diff --git a/module-emulator-tvcas.h b/module-emulator-tvcas.h
+new file mode 100644
+index 00000000..e9b9c57a
+--- /dev/null
++++ b/module-emulator-tvcas.h
+@@ -0,0 +1,10 @@
++#ifndef MODULE_EMULATOR_CONAX_H
++#define MODULE_EMULATOR_CONAX_H
++
++#ifdef WITH_EMU
++
++int8_t conax_ecm(uint16_t caid, uint8_t *ecm, uint16_t length, uint8_t *dw);
++
++#endif // WITH_EMU
++
++#endif // MODULE_EMULATOR_CONAX_H
 diff --git a/module-emulator-viaccess.c b/module-emulator-viaccess.c
 new file mode 100644
 index 00000000..b5fea651
@@ -9882,10 +10051,10 @@ index 00000000..6f4afcab
 +#endif // MODULE_EMULATOR_VIACCESS_H
 diff --git a/module-emulator.c b/module-emulator.c
 new file mode 100644
-index 00000000..865e6687
+index 00000000..c88b64b5
 --- /dev/null
 +++ b/module-emulator.c
-@@ -0,0 +1,894 @@
+@@ -0,0 +1,896 @@
 +#define MODULE_LOG_PREFIX "emu"
 +
 +#include "globals.h"
@@ -9927,9 +10096,7 @@ index 00000000..865e6687
 +#define CS_ERROR 0
 +
 +extern char cs_confdir[128];
-+#ifdef MODULE_STREAMRELAY
 +static int8_t emu_key_data_mutex_init = 0;
-+#endif
 +pthread_mutex_t emu_key_data_mutex;
 +
 +static void set_hexserial_to_version(struct s_reader *rdr)
@@ -10063,6 +10230,12 @@ index 00000000..865e6687
 +							Biss2Keys.EmuKeys[i].keyName, Biss2Keys.EmuKeys[i].keyLength, 0);
 +	}
 +
++	for (i = 0; i < ConaxKeys.keyCount; i++)
++	{
++		emu_add_entitlement(rdr, ConaxKeys.EmuKeys[i].provider, 0,
++							ConaxKeys.EmuKeys[i].key, ConaxKeys.EmuKeys[i].keyName, ConaxKeys.EmuKeys[i].keyLength, 0);
++	}
++
 +	// RSA keys (EMM keys) for BISS2 mode CA
 +	itr = ll_iter_create(rdr->ll_biss2_rsa_keys);
 +	while ((item = ll_iter_next(&itr)))
@@ -10141,10 +10314,10 @@ index 00000000..865e6687
 +	// Read BISS2 mode CA RSA keys from PEM files
 +	biss_read_pem(rdr, BISS2_MAX_RSA_KEYS);
 +
-+	cs_log("Total keys in memory: W:%d V:%d N:%d I:%d F:%d G:%d O:%d P:%d T:%d A:%d",
++	cs_log("Total keys in memory: W:%d V:%d N:%d I:%d F:%d G:%d O:%d P:%d T:%d A:%d C:%d",
 +			CwKeys.keyCount, ViKeys.keyCount, NagraKeys.keyCount, IrdetoKeys.keyCount, BissSWs.keyCount,
 +			Biss2Keys.keyCount, OmnicryptKeys.keyCount, PowervuKeys.keyCount, TandbergKeys.keyCount,
-+			StreamKeys.keyCount);
++			StreamKeys.keyCount, ConaxKeys.keyCount);
 +
 +	// Inform OSCam about all available keys.
 +	// This is used for listing the "entitlements" in the webif's reader page.
@@ -10596,7 +10769,7 @@ index 00000000..865e6687
 +const struct s_cardsystem reader_emu =
 +{
 +	.desc = "emu",
-+	.caids = (uint16_t[]){ 0x05, 0x06, 0x0D, 0x0E, 0x10, 0x18, 0x26, 0 },
++	.caids = (uint16_t[]){ 0x05, 0x06, 0x0B, 0x0D, 0x0E, 0x10, 0x18, 0x26, 0 },
 +	.do_ecm = emu_do_ecm,
 +	.do_emm = emu_do_emm,
 +	.card_info = emu_card_info,
@@ -10620,6 +10793,11 @@ index 00000000..865e6687
 +
 +static int32_t emu_reader_init(struct s_reader *UNUSED(reader))
 +{
++	if (!emu_key_data_mutex_init)
++	{
++		SAFE_MUTEX_INIT(&emu_key_data_mutex, NULL);
++		emu_key_data_mutex_init = 1;
++	}
 +#ifdef MODULE_STREAMRELAY
 +	if (cfg.stream_relay_enabled && (stream_server_thread_init == 0))
 +	{
@@ -10636,13 +10814,6 @@ index 00000000..865e6687
 +
 +		start_thread("stream_key_delayer", stream_key_delayer, NULL, NULL, 1, 1);
 +		cs_log("Stream key delayer initialized");
-+	}
-+
-+	// Initialize mutex for exclusive access to key database and key file
-+	if (!emu_key_data_mutex_init)
-+	{
-+		SAFE_MUTEX_INIT(&emu_key_data_mutex, NULL);
-+		emu_key_data_mutex_init = 1;
 +	}
 +#endif
 +	return CR_OK;
@@ -12105,21 +12276,40 @@ index e54bd2cb..fe4f5213 100644
  										if(ok == 0)
  										{
 diff --git a/module-webif.c b/module-webif.c
-index 1a5f7a86..af5039df 100644
+index 1a5f7a86..4159f473 100644
 --- a/module-webif.c
 +++ b/module-webif.c
-@@ -228,8 +228,9 @@ static void tpl_add_group_limit_vars(struct templatevars *vars)
+@@ -228,8 +228,10 @@ static void tpl_add_group_limit_vars(struct templatevars *vars)
  #define MNU_GBX_FSTAINF     27
  #define MNU_GBX_FEXPINF     28
  #define MNU_GBX_INFOLOG     29
 +#define MNU_CFG_FSOFTCAMKEY 30
  
 -#define MNU_CFG_TOTAL_ITEMS 30 // sum of items above. Use it for "All inactive" in function calls too.
-+#define MNU_CFG_TOTAL_ITEMS 31 // sum of items above. Use it for "All inactive" in function calls too.
++#define MNU_CFG_FCCCAMCFG  31
++#define MNU_CFG_TOTAL_ITEMS 32 // sum of items above. Use it for "All inactive" in function calls too.
  
  static void set_status_info_var(struct templatevars *vars, char *varname, int no_data, char *fmt, double value)
  {
-@@ -1462,6 +1463,11 @@ static char *send_oscam_config_streamrelay(struct templatevars *vars, struct uri
+@@ -748,6 +750,17 @@ static char *send_oscam_config_global(struct templatevars *vars, struct uriparam
+ 
+ 	webif_save_config("global", vars, params);
+ 
++#ifdef WITH_CCCAM_CFG
++	struct s_cccam_cfg cccam_cfg;
++	cccam_cfg_get(&cccam_cfg);
++	tpl_addVar(vars, TPLADD, cccam_cfg.enabled ? "CCCAMCFGENABLED1" : "CCCAMCFGENABLED0", "selected");
++	tpl_addVar(vars, TPLADD, cccam_cfg.save ? "CCCAMCFGSAVE1" : "CCCAMCFGSAVE0", "selected");
++	tpl_addVar(vars, TPLADD, cccam_cfg.repetitions_forced ? "CCCAMCFGREPETITIONS1" : "CCCAMCFGREPETITIONS0", "selected");
++	tpl_addVar(vars, TPLADD, "CCCAMCFGPATH", xml_encode(vars, cccam_cfg.path));
++	tpl_printf(vars, TPLADD, "CCCAMCFGDELAY", "%u", cccam_cfg.reconnect_delay);
++	tpl_printf(vars, TPLADD, "CCCAMCFGATTEMPTS", "%u", cccam_cfg.reconnect_attempts);
++#endif
++
+ 	if(IP_ISSET(cfg.srvip))
+ 		{ tpl_addVar(vars, TPLADD, "SERVERIP", cs_inet_ntoa(cfg.srvip)); }
+ 	tpl_printf(vars, TPLADD, "NICE", "%d", cfg.nice);
+@@ -1462,6 +1475,11 @@ static char *send_oscam_config_streamrelay(struct templatevars *vars, struct uri
  
  	tpl_printf(vars, TPLADD, "STREAM_RELAY_BUFFER_TIME", "%d", cfg.stream_relay_buffer_time);
  	tpl_printf(vars, TPLADD, "STREAM_RELAY_RECONNECT_COUNT", "%d", cfg.stream_relay_reconnect_count);
@@ -12131,7 +12321,7 @@ index 1a5f7a86..af5039df 100644
  
  	tpl_printf(vars, TPLADD, "TMP", "STREAMCONFIGCLIENTSELECTED%d", cfg.stream_display_client);
  	tpl_addVar(vars, TPLADD, tpl_getVar(vars, "TMP"), "selected");
-@@ -2572,7 +2578,7 @@ static char *send_oscam_reader_config(struct templatevars *vars, struct uriparam
+@@ -2572,7 +2590,7 @@ static char *send_oscam_reader_config(struct templatevars *vars, struct uriparam
  			chk_reader("services", servicelabels, rdr);
  			chk_reader("lb_whitelist_services", servicelabelslb, rdr);
  
@@ -12140,7 +12330,7 @@ index 1a5f7a86..af5039df 100644
  			{
  				if(rdr)
  					{
-@@ -3377,6 +3383,8 @@ static char *send_oscam_reader_config(struct templatevars *vars, struct uriparam
+@@ -3377,6 +3395,8 @@ static char *send_oscam_reader_config(struct templatevars *vars, struct uriparam
  	tpl_printf(vars, TPLADD, "RESHARE",      "%d", cfg.cc_reshare);
  	tpl_printf(vars, TPLADD, "CCCRECONNECT", "%d", rdr->cc_reconnect);
  
@@ -12149,7 +12339,7 @@ index 1a5f7a86..af5039df 100644
  	if(rdr->cc_keepalive)
  		{ tpl_addVar(vars, TPLADD, "KEEPALIVECHECKED", "checked"); }
  #endif
-@@ -3414,6 +3422,23 @@ static char *send_oscam_reader_config(struct templatevars *vars, struct uriparam
+@@ -3414,6 +3434,23 @@ static char *send_oscam_reader_config(struct templatevars *vars, struct uriparam
  	tpl_addVar(vars, TPLADD, "USERSCRIPT", rdr->userscript);
  #endif
  
@@ -12173,7 +12363,7 @@ index 1a5f7a86..af5039df 100644
  	tpl_addVar(vars, TPLADD, "PROTOCOL", reader_get_type_desc(rdr, 0));
  
  	// Show only parameters which needed for the reader
-@@ -3435,6 +3460,9 @@ static char *send_oscam_reader_config(struct templatevars *vars, struct uriparam
+@@ -3435,6 +3472,9 @@ static char *send_oscam_reader_config(struct templatevars *vars, struct uriparam
  	case R_CAMD35 :
  		tpl_addVar(vars, TPLAPPEND, "READERDEPENDINGCONFIG", tpl_getTpl(vars, "READERCONFIGCAMD35BIT"));
  		break;
@@ -12183,7 +12373,7 @@ index 1a5f7a86..af5039df 100644
  	case R_CS378X :
  		tpl_addVar(vars, TPLAPPEND, "READERDEPENDINGCONFIG", tpl_getTpl(vars, "READERCONFIGCS378XBIT"));
  		break;
-@@ -5517,9 +5545,34 @@ static char *send_oscam_entitlement(struct templatevars *vars, struct uriparams
+@@ -5517,9 +5557,34 @@ static char *send_oscam_entitlement(struct templatevars *vars, struct uriparams
  
  					tpl_addVar(vars, TPLAPPEND, "LOGHISTORY", "<BR><BR>New Structure:<BR>");
  					char tbuffer[83];
@@ -12218,7 +12408,7 @@ index 1a5f7a86..af5039df 100644
  						localtime_r(&item->start, &start_t);
  						localtime_r(&item->end, &end_t);
  
-@@ -6016,6 +6069,9 @@ static char *send_oscam_status(struct templatevars * vars, struct uriparams * pa
+@@ -6016,6 +6081,9 @@ static char *send_oscam_status(struct templatevars * vars, struct uriparams * pa
  						filtered = (type == cl->typ) || (type == 'x' && (cl->typ == 'p' || cl->typ == 'r') && (cl->reader && cl->reader->cacheex.mode));
  #else
  						filtered = (type == cl->typ);
@@ -12228,17 +12418,122 @@ index 1a5f7a86..af5039df 100644
  #endif
  					}
  				}
-@@ -8050,6 +8106,9 @@ static char *send_oscam_files(struct templatevars * vars, struct uriparams * par
+@@ -7991,7 +8059,7 @@ static void webif_process_userfile(struct templatevars * vars, struct uriparams
+ 	tpl_addVar(vars, TPLADD, "FILTERFORM", tpl_getTpl(vars, "FILTERFORM"));
+ }
+ 
+-enum file_types { FTYPE_CONFIG, FTYPE_VERSION, FTYPE_ANTICASC, FTYPE_LOGFILE, FTYPE_USERFILE , FTYPE_GBOX };
++enum file_types { FTYPE_CONFIG, FTYPE_VERSION, FTYPE_ANTICASC, FTYPE_LOGFILE, FTYPE_USERFILE, FTYPE_GBOX, FTYPE_CCCAMCFG };
+ 
+ struct files
+ {
+@@ -8003,6 +8071,11 @@ struct files
+ static char *send_oscam_files(struct templatevars * vars, struct uriparams * params, int8_t apicall)
+ {
+ 	bool writable = false;
++#ifdef WITH_CCCAM_CFG
++	struct s_cccam_cfg cccam_cfg;
++	cccam_cfg_get(&cccam_cfg);
++	bool cccam_cfg_in_webif = !cccam_cfg.path[0] && cfg.http_user && cfg.http_pwd;
++#endif
+ 	const struct files *entry;
+ 	static struct files config_files[] =
+ 	{
+@@ -8050,6 +8123,12 @@ static char *send_oscam_files(struct templatevars * vars, struct uriparams * par
  		{ "stats.info",      MNU_GBX_FSTAINF,   FTYPE_GBOX },     // id 27
  		{ "expired.info",    MNU_GBX_FEXPINF,   FTYPE_GBOX },     // id 28
  		{ "info.log",        MNU_GBX_INFOLOG,   FTYPE_GBOX },     // id 29
 +#endif
 +#ifdef WITH_EMU
 +		{ "SoftCam.Key",     MNU_CFG_FSOFTCAMKEY,FTYPE_CONFIG },  // id 30
++#endif
++#ifdef WITH_CCCAM_CFG
++		{ "CCcam.cfg",       MNU_CFG_FCCCAMCFG, FTYPE_CCCAMCFG },
  #endif
  		{ NULL, 0, 0 },
  	};
-@@ -8597,7 +8656,11 @@ static char *send_oscam_EMM_running(struct templatevars * vars, struct uriparams
+@@ -8119,6 +8198,15 @@ static char *send_oscam_files(struct templatevars * vars, struct uriparams * par
+ 			menu_id = entry->menu_id;
+ 			switch(entry->type)
+ 			{
++			case FTYPE_CCCAMCFG:
++#ifdef WITH_CCCAM_CFG
++				if(cccam_cfg_in_webif)
++				{
++					writable = !cfg.http_readonly;
++					get_config_filename(targetfile, sizeof(targetfile), entry->file);
++				}
++#endif
++				break;
+ 			case FTYPE_CONFIG:
+ 				writable = 1;
+ 				get_config_filename(targetfile, sizeof(targetfile), entry->file);
+@@ -8156,6 +8244,11 @@ static char *send_oscam_files(struct templatevars * vars, struct uriparams * par
+ 		}
+ 	}
+ 
++#ifdef WITH_CCCAM_CFG
++	if(cccam_cfg_in_webif)
++		{ tpl_addVar(vars, TPLADD, "VIEW_FILEMENUCCCAMCFG", tpl_getTpl(vars, "FILEMENUCCCAMCFG")); }
++#endif
++
+ 	if(cfg.http_css)
+ 	{
+ 		tpl_addVar(vars, TPLADD, "VIEW_FILEMENUCSS", tpl_getTpl(vars, "FILEMENUCSS"));
+@@ -8169,7 +8262,23 @@ static char *send_oscam_files(struct templatevars * vars, struct uriparams * par
+ 			{
+ 				FILE *fpsave;
+ 				char *fcontent = getParam(params, "filecontent");
+-				if((fpsave = fopen(targetfile, "w")))
++				char temporary[sizeof(targetfile) + sizeof(".XXXXXX")];
++				bool cccam_file = menu_id == MNU_CFG_FCCCAMCFG;
++				if(cccam_file)
++				{
++					snprintf(temporary, sizeof(temporary), "%s.XXXXXX", targetfile);
++					int fd = mkstemp(temporary);
++					fpsave = fd < 0 ? NULL : fdopen(fd, "w");
++					if(fd >= 0 && !fpsave)
++					{
++						close(fd);
++						unlink(temporary);
++					}
++				}
++				else
++					{ fpsave = fopen(targetfile, "w"); }
++
++				if(fpsave)
+ 				{
+ 					int32_t i, lastpos = 0, len = cs_strlen(fcontent) + 1;
+ 					//write submitted file line by line to disk and remove windows linebreaks
+@@ -8184,8 +8293,16 @@ static char *send_oscam_files(struct templatevars * vars, struct uriparams * par
+ 							lastpos = i + 1;
+ 						}
+ 					}
+-					fclose(fpsave);
+-					tpl_addVar(vars, TPLAPPEND, "APIFILENAME", " saved!");
++					bool failed = ferror(fpsave);
++					if(fclose(fpsave) != 0)
++						{ failed = true; }
++					if(cccam_file && (failed || rename(temporary, targetfile) != 0))
++					{
++						unlink(temporary);
++						tpl_addMsg(vars, "ERROR: Failed to save CCcam.cfg.");
++					}
++					else
++						{ tpl_addVar(vars, TPLAPPEND, "APIFILENAME", " saved!"); }
+ 					// Reinit on save
+ 					switch(menu_id)
+ 					{
+@@ -8212,6 +8329,8 @@ static char *send_oscam_files(struct templatevars * vars, struct uriparams * par
+ 						break;
+ 					}
+ 				}
++				else if(cccam_file)
++					{ tpl_addMsg(vars, "ERROR: Failed to save CCcam.cfg."); }
+ 			}
+ 		}
+ 
+@@ -8597,7 +8716,11 @@ static char *send_oscam_EMM_running(struct templatevars * vars, struct uriparams
  		else if(!proxy && rdr->csystem_active)     // local active reader
  		{
  			csystem = rdr->csystem;
@@ -12251,7 +12546,7 @@ index 1a5f7a86..af5039df 100644
  		}
  
  		if(csystem)
-@@ -9974,7 +10037,11 @@ static int32_t readRequest(FILE * f, IN_ADDR_T in, char **result, int8_t forcePl
+@@ -9974,7 +10097,11 @@ static int32_t readRequest(FILE * f, IN_ADDR_T in, char **result, int8_t forcePl
  	int32_t fd;
  	int8_t allocation_failed = 0;
  	struct timespec deadline;
@@ -12304,10 +12599,110 @@ index cabe876a..2dedf17f 100644
  		return 1; // reader caid is not real caid
  	}
 diff --git a/oscam-config-global.c b/oscam-config-global.c
-index c692b667..f41c0637 100644
+index c692b667..7487c965 100644
 --- a/oscam-config-global.c
 +++ b/oscam-config-global.c
-@@ -1024,6 +1024,10 @@ static const struct config_list streamrelay_opts[] =
+@@ -393,9 +393,99 @@ void global_fixups_fn(void *UNUSED(var))
+ #define OFS(X) offsetof(struct s_config, X)
+ #define SIZEOF(X) sizeof(((struct s_config *)0)->X)
+ 
++#ifdef WITH_CCCAM_CFG
++static pthread_mutex_t cccam_cfg_lock = PTHREAD_MUTEX_INITIALIZER;
++
++// SIGHUP can reload the reader database on the thread changing these options.
++static void cccam_cfg_lock_options(sigset_t *previous)
++{
++	sigset_t blocked;
++	sigemptyset(&blocked);
++	sigaddset(&blocked, SIGHUP);
++	pthread_sigmask(SIG_BLOCK, &blocked, previous);
++	pthread_mutex_lock(&cccam_cfg_lock);
++}
++
++static void cccam_cfg_unlock_options(const sigset_t *previous)
++{
++	pthread_mutex_unlock(&cccam_cfg_lock);
++	pthread_sigmask(SIG_SETMASK, previous, NULL);
++}
++
++void cccam_cfg_get(struct s_cccam_cfg *options)
++{
++	sigset_t previous;
++	cccam_cfg_lock_options(&previous);
++	*options = cfg.cccam_cfg;
++	cccam_cfg_unlock_options(&previous);
++}
++
++static void cccam_cfg_bool_fn(const char *token, char *value, void *setting, FILE *f)
++{
++	bool *flag = setting;
++	sigset_t previous;
++	cccam_cfg_lock_options(&previous);
++	if(value)
++	{
++		if(*value && strcmp(value, "0") && strcmp(value, "1"))
++			{ fprintf(stderr, "WARNING: %s requires 0 or 1.\n", token); }
++		*flag = !strcmp(value, "1");
++	}
++	else if(*flag || cfg.http_full_cfg)
++		{ fprintf_conf(f, token, "%d\n", *flag); }
++	cccam_cfg_unlock_options(&previous);
++}
++
++static void cccam_cfg_path_fn(const char *token, char *value, void *setting, FILE *f)
++{
++	char *path = setting;
++	sigset_t previous;
++	cccam_cfg_lock_options(&previous);
++	if(value)
++	{
++		char *dir = trim(value);
++		if(strlen(dir) >= sizeof(cfg.cccam_cfg.path) || strpbrk(dir, "\r\n"))
++			{ fprintf(stderr, "WARNING: invalid %s directory.\n", token); }
++		else
++			{ cs_strncpy(path, dir, sizeof(cfg.cccam_cfg.path)); }
++	}
++	else if(*path || cfg.http_full_cfg)
++		{ fprintf_conf(f, token, "%s\n", path); }
++	cccam_cfg_unlock_options(&previous);
++}
++
++static void cccam_cfg_reconnect_fn(const char *token, char *value, void *setting, FILE *f)
++{
++	uint32_t *option = setting;
++	unsigned long max = option == &cfg.cccam_cfg.reconnect_delay ? INT32_MAX / 1000 : UINT8_MAX;
++	sigset_t previous;
++	cccam_cfg_lock_options(&previous);
++	if(value)
++	{
++		char *end;
++		unsigned long number = strtoul(value, &end, 10);
++		if(*value && (*value < '0' || *value > '9' || *end || number > max))
++			{ fprintf(stderr, "WARNING: invalid %s value.\n", token); }
++		else
++			{ *option = number; }
++	}
++	else if(*option || cfg.http_full_cfg)
++		{ fprintf_conf(f, token, "%u\n", *option); }
++	cccam_cfg_unlock_options(&previous);
++}
++#endif
++
+ static const struct config_list global_opts[] =
+ {
+ 	DEF_OPT_FIXUP_FUNC(global_fixups_fn),
++#ifdef WITH_CCCAM_CFG
++	DEF_OPT_FUNC("cccam_cfg_enabled", OFS(cccam_cfg.enabled), cccam_cfg_bool_fn),
++	DEF_OPT_FUNC("cccam_cfg_path", OFS(cccam_cfg.path), cccam_cfg_path_fn),
++	DEF_OPT_FUNC("cccam_cfg_save", OFS(cccam_cfg.save), cccam_cfg_bool_fn),
++	DEF_OPT_FUNC("cccam_cfg_repetitions_forced", OFS(cccam_cfg.repetitions_forced), cccam_cfg_bool_fn),
++	DEF_OPT_FUNC("cccam_cfg_reconnect_delay", OFS(cccam_cfg.reconnect_delay), cccam_cfg_reconnect_fn),
++	DEF_OPT_FUNC("cccam_cfg_reconnect_attempts", OFS(cccam_cfg.reconnect_attempts), cccam_cfg_reconnect_fn),
++#endif
+ #ifdef LEDSUPPORT
+ 	DEF_OPT_INT8("enableled"                       , OFS(enableled)                     , 0),
+ #endif
+@@ -1024,6 +1114,10 @@ static const struct config_list streamrelay_opts[] =
  	DEF_OPT_STR("stream_source_auth_password"    , OFS(stream_source_auth_password),  NULL),
  	DEF_OPT_UINT32("stream_relay_buffer_time"    , OFS(stream_relay_buffer_time),     0),
  	DEF_OPT_UINT8("stream_relay_reconnect_count" , OFS(stream_relay_reconnect_count), 0),
@@ -12319,7 +12714,7 @@ index c692b667..f41c0637 100644
  	DEF_OPT_INT8("stream_reuse_client"           , OFS(stream_reuse_client),          0),
  #ifdef WEBIF
 diff --git a/oscam-config-reader.c b/oscam-config-reader.c
-index dab2eb49..71857825 100644
+index dab2eb49..2c34745f 100644
 --- a/oscam-config-reader.c
 +++ b/oscam-config-reader.c
 @@ -112,6 +112,7 @@ static void protocol_fn(const char *token, char *value, void *setting, FILE *f)
@@ -12368,11 +12763,466 @@ index dab2eb49..71857825 100644
  		"cccreconnect",
  		0
  	};
+@@ -1569,16 +1578,341 @@ static int32_t free_reader_list(LLIST **list)
+ 	return count;
+ }
+ 
+-static int32_t load_readerdb(LLIST **out_readers)
++#ifdef WITH_CCCAM_CFG
++// Consume one complete physical line, including any invalid or oversized tail.
++static bool cccam_cfg_read_line(FILE *fp, char *line, size_t size, bool *invalid)
++{
++	size_t len = 0;
++	int ch;
++	*invalid = false;
++	while((ch = fgetc(fp)) != EOF && ch != '\n')
++	{
++		if(ch == '\0' || len == size - 1)
++			{ *invalid = true; }
++		else
++			{ line[len++] = ch; }
++	}
++	line[len] = '\0';
++	return ch != EOF || len || *invalid;
++}
++
++static bool cccam_cfg_number(const char *text, int base, unsigned long max, unsigned long *out)
+ {
+-	FILE *fp = open_config_file(cs_srvr);
++	const char *digits = base == 16 ? "0123456789abcdefABCDEF" : "0123456789";
++	if(!*text || text[strspn(text, digits)])
++		{ return false; }
++	errno = 0;
++	unsigned long value = strtoul(text, NULL, base);
++	if(errno == ERANGE || value > max)
++		{ return false; }
++	*out = value;
++	return true;
++}
++
++static bool cccam_cfg_field(const char *value, size_t size)
++{
++	if(strlen(value) >= size)
++		{ return false; }
++	for(; *value; value++)
++	{
++		if(iscntrl((unsigned char)*value))
++			{ return false; }
++	}
++	return true;
++}
++
++static int cccam_cfg_type(char prefix)
++{
++	switch(prefix)
++	{
++#ifdef MODULE_CCCAM
++	case 'C': return R_CCCAM;
++#endif
++#ifdef MODULE_NEWCAMD
++	case 'N': return R_NEWCAMD;
++#endif
++#ifdef MODULE_CAMD35
++	case 'L': return R_CAMD35;
++#endif
++#ifdef MODULE_RADEGAST
++	case 'R': return R_RADEGAST;
++#endif
++	default: return 0;
++	}
++}
++
++static void cccam_cfg_label(LLIST *readers, struct s_reader *rdr, size_t number)
++{
++	char label[sizeof(rdr->label)];
++	int len = rdr->r_usr[0]
++		? snprintf(label, sizeof(label), "%s_%d_%s", rdr->device, rdr->r_port, rdr->r_usr)
++		: snprintf(label, sizeof(label), "%s_%d", rdr->device, rdr->r_port);
++	for(char *p = label; *p; p++)
++	{
++		if(!isalnum((unsigned char)*p) && !strchr("._-", *p))
++			{ *p = '_'; }
++	}
++
++	if(len >= 0 && (size_t)len < sizeof(label))
++		{ cs_strncpy(rdr->label, label, sizeof(rdr->label)); }
++	else
++		{ snprintf(rdr->label, sizeof(rdr->label), "CCcam-%zu", number); }
++
++	for(size_t suffix = 1; ; suffix++)
++	{
++		LL_ITER it = ll_iter_create(readers);
++		struct s_reader *other;
++		while((other = ll_iter_next(&it)) && strcmp(other->label, rdr->label))
++			{ ; }
++		if(!other)
++			{ return; }
++		snprintf(rdr->label, sizeof(rdr->label), "CCcam-%zu-%zu", number, suffix);
++	}
++}
++
++// Returns false only when the caller must discard the reader database.
++static bool cccam_cfg_import_line(LLIST *readers, LLIST *matched, const struct s_cccam_cfg *options,
++								 char *line, size_t number)
++{
++	char *comment = strchr(line, '#');
++	if(comment)
++		{ *comment = '\0'; }
++	line += strspn(line, " \t\r\n");
++	if(!*line)
++		{ return true; }
++
++	int type = line[1] == ':' ? cccam_cfg_type(line[0]) : 0;
++	if(!type)
++	{
++		cs_log("CCcam.cfg line %zu: unsupported directive", number);
++		return true;
++	}
++
++	char *fields[19], *state = NULL;
++	size_t count = 0;
++	for(char *field = strtok_r(line + 2, " \t\r\n", &state); field;
++		field = strtok_r(NULL, " \t\r\n", &state))
++	{
++		if(count == sizeof(fields) / sizeof(fields[0]))
++			{ goto invalid; }
++		fields[count++] = field;
++	}
++
++	size_t required = type == R_RADEGAST ? 2 : 4;
++	if(count < required)
++		{ goto invalid; }
++
++	const char *host = fields[0];
++	const char *user = required == 4 ? fields[2] : "";
++	const char *password = required == 4 ? fields[3] : "";
++	unsigned long port, caid = 0, provider = 0;
++	if(!cccam_cfg_field(host, sizeof(((struct s_reader *)0)->device)) ||
++	   host[strspn(host, "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.-_:%")] ||
++	   !cccam_cfg_field(user, sizeof(((struct s_reader *)0)->r_usr)) ||
++	   !cccam_cfg_field(password, sizeof(((struct s_reader *)0)->r_pwd)) ||
++	   !cccam_cfg_number(fields[1], 10, 65535, &port) || !port)
++		{ goto invalid; }
++
++	int reshare = -1;
++	bool want_emu = false;
++	uint8_t key[14] = { 0 };
++	if(type == R_CCCAM)
++	{
++		if(count > 5 || (count == 5 && strcasecmp(fields[4], "yes") && strcasecmp(fields[4], "no")))
++			{ goto invalid; }
++		want_emu = count == 5 && !strcasecmp(fields[4], "yes");
++	}
++	else
++	{
++		size_t reshare_index = required + 2;
++		if(type == R_NEWCAMD)
++		{
++			reshare_index = required + sizeof(key);
++			if(count > required && strlen(fields[required]) == 2 * sizeof(key))
++			{
++				reshare_index = required + 1;
++				if(count > reshare_index + 1 ||
++				   key_atob_l(fields[required], key, 2 * sizeof(key)))
++					{ goto invalid; }
++			}
++			else if(count > required)
++			{
++				if(count != reshare_index && count != reshare_index + 1)
++					{ goto invalid; }
++				for(size_t i = 0; i < sizeof(key); i++)
++				{
++					unsigned long byte;
++					if(strlen(fields[required + i]) != 2 ||
++					   !cccam_cfg_number(fields[required + i], 16, 255, &byte))
++						{ goto invalid; }
++					key[i] = byte;
++				}
++			}
++		}
++		else if(count > reshare_index + 1 ||
++				(count > required && !cccam_cfg_number(fields[required], 16, 0xffff, &caid)) ||
++				(count > required + 1 && !cccam_cfg_number(fields[required + 1], 16, 0xffffff, &provider)))
++			{ goto invalid; }
++
++		if(count > reshare_index && strcmp(fields[reshare_index], "-1"))
++		{
++			unsigned long hops;
++			if(!cccam_cfg_number(fields[reshare_index], 10, INT8_MAX, &hops))
++				{ goto invalid; }
++			reshare = hops;
++		}
++	}
++
++	LL_ITER it = ll_iter_create(readers);
++	struct s_reader *rdr;
++	while((rdr = ll_iter_next(&it)))
++	{
++		if(!rdr->label[0] || rdr->typ != type || rdr->r_port != (int32_t)port ||
++		   strcasecmp(rdr->device, host) || strcmp(rdr->r_usr, user) || strcmp(rdr->r_pwd, password))
++			{ continue; }
++		if(!matched)
++			{ return true; }
++		// In repetition mode, each pre-existing reader satisfies one occurrence.
++		if(!rdr->cccam_cfg_imported && !ll_contains(matched, rdr))
++			{ return ll_append(matched, rdr) != NULL; }
++	}
++
++	if(!cs_malloc(&rdr, sizeof(*rdr)))
++		{ return false; }
++	reader_set_defaults(rdr);
++	rdr->typ = type;
++	cs_strncpy(rdr->device, host, sizeof(rdr->device));
++	cs_strncpy(rdr->r_usr, user, sizeof(rdr->r_usr));
++	cs_strncpy(rdr->r_pwd, password, sizeof(rdr->r_pwd));
++	rdr->r_port = port;
++	rdr->grp = UINT64_C(1) << 63;
++	rdr->audisabled = 1;
++	rdr->cccam_cfg_imported = true;
++	rdr->cccam_cfg_transient = !options->save;
++	cccam_cfg_label(readers, rdr, number);
++
++#ifdef MODULE_CCCAM
++	if(type == R_CCCAM)
++	{
++		rdr->cc_want_emu = want_emu;
++		rdr->cccam_cfg_retry_limit = options->reconnect_attempts;
++		if(options->reconnect_delay > 4)
++			{ rdr->tcp_reconnect_delay = options->reconnect_delay * 1000; }
++		cs_strncpy(rdr->cc_version, "2.3.2", sizeof(rdr->cc_version));
++		rdr->cc_keepalive = 1;
++	}
++	else
++		{ rdr->cc_reshare = reshare; }
++#else
++	(void)want_emu;
++	(void)reshare;
++#endif
++	if(type == R_NEWCAMD)
++	{
++		rdr->ncd_proto = NCD_525;
++		rdr->ncd_connect_on_init = 1;
++		memcpy(rdr->ncd_key, key, sizeof(key));
++	}
++	if(caid)
++	{
++		char filter[32];
++		snprintf(filter, sizeof(filter), "%04X", (unsigned)caid);
++		chk_caidtab(filter, &rdr->ctab);
++	}
++	if(provider)
++	{
++		char filter[32];
++		snprintf(filter, sizeof(filter), "%04X:%06X", (unsigned)caid, (unsigned)provider);
++		chk_ftab(filter, &rdr->ftab);
++	}
++
++	if(ll_append(readers, rdr))
++		{ return true; }
++	free_reader(rdr);
++	return false;
++
++invalid:
++	cs_log("CCcam.cfg line %zu: invalid entry", number);
++	return true;
++}
++
++static bool cccam_cfg_import(LLIST *readers, const struct s_cccam_cfg *options, bool *has_source)
++{
++	char filename[sizeof(options->path) + sizeof("/CCcam.cfg")];
++	size_t len = strlen(options->path);
++	if(len)
++	{
++		snprintf(filename, sizeof(filename), "%s%sCCcam.cfg", options->path,
++				 options->path[len - 1] == '/' ? "" : "/");
++	}
++	else
++		{ get_config_filename(filename, sizeof(filename), "CCcam.cfg"); }
++
++	FILE *fp = fopen(filename, "rb");
+ 	if(!fp)
+-		{ return 1; }
++	{
++		if(errno == ENOENT)
++			{ return true; }
++		cs_log("CCcam.cfg: could not open import file");
++		return false;
++	}
++
++	*has_source = true;
++	LLIST *matched = options->repetitions_forced ? ll_create("CCcam.cfg matches") : NULL;
++	bool ok = !options->repetitions_forced || matched;
++	bool invalid;
++	char line[1025];
++	size_t number = 0;
++	while(ok && cccam_cfg_read_line(fp, line, sizeof(line), &invalid))
++	{
++		number++;
++		if(number == 1 && !invalid && !strncmp(line, "\xEF\xBB\xBF", 3))
++			{ memmove(line, line + 3, strlen(line + 3) + 1); }
++		if(invalid)
++			{ cs_log("CCcam.cfg line %zu: oversized line or embedded NUL", number); }
++		else
++			{ ok = cccam_cfg_import_line(readers, matched, options, line, number); }
++	}
++	if(ferror(fp))
++	{
++		cs_log("CCcam.cfg: could not read import file");
++		ok = false;
++	}
++	fclose(fp);
++	ll_destroy(&matched);
++	return ok;
++}
++#endif
++
++static int32_t load_readerdb(LLIST **out_readers)
++{
++	FILE *fp;
++#ifdef WITH_CCCAM_CFG
++	struct s_cccam_cfg options;
++	bool has_source;
++	cccam_cfg_get(&options);
++	if(options.enabled)
++	{
++		char filename[256];
++		fp = fopen(get_config_filename(filename, sizeof(filename), cs_srvr), "r");
++		if(!fp && errno != ENOENT)
++			{ return 1; }
++	}
++	else
++#endif
++	{
++		fp = open_config_file(cs_srvr);
++		if(!fp)
++			{ return 1; }
++	}
+ 
++#ifdef WITH_CCCAM_CFG
++	has_source = fp != NULL;
++#endif
+ 	int32_t tag = 0;
+-	char *value, *token;
++	char *value, *token = NULL;
+ 
+-	if(!cs_malloc(&token, MAXLINESIZE))
++	if(fp && !cs_malloc(&token, MAXLINESIZE))
+ 	{
+ 		fclose(fp);
+ 		return 1;
+@@ -1588,21 +1922,22 @@ static int32_t load_readerdb(LLIST **out_readers)
+ 	if(!readers)
+ 	{
+ 		NULLFREE(token);
+-		fclose(fp);
++		if(fp) { fclose(fp); }
+ 		return 1;
+ 	}
+ 
+-	struct s_reader *rdr;
+-	if(!cs_malloc(&rdr, sizeof(struct s_reader)))
++	struct s_reader *rdr = NULL;
++	if(fp)
+ 	{
+-		ll_destroy(&readers);
+-		NULLFREE(token);
+-		fclose(fp);
+-		return 1;
++		if(!cs_malloc(&rdr, sizeof(*rdr)))
++			{ goto fail; }
++		if(!ll_append(readers, rdr))
++		{
++			free_reader(rdr);
++			goto fail;
++		}
+ 	}
+-
+-	ll_append(readers, rdr);
+-	while(fgets(token, MAXLINESIZE, fp))
++	while(fp && fgets(token, MAXLINESIZE, fp))
+ 	{
+ 		int32_t l;
+ 		if((l = cs_strlen(trim(token))) < 3)
+@@ -1616,12 +1951,13 @@ static int32_t load_readerdb(LLIST **out_readers)
+ 				struct s_reader *newreader;
+ 				if(!cs_malloc(&newreader, sizeof(struct s_reader)))
+ 				{
+-					free_reader_list(&readers);
+-					NULLFREE(token);
+-					fclose(fp);
+-					return 1;
++					goto fail;
++				}
++				if(!ll_append(readers, newreader))
++				{
++					free_reader(newreader);
++					goto fail;
+ 				}
+-				ll_append(readers, newreader);
+ 				rdr = newreader;
+ 			}
+ 			reader_set_defaults(rdr);
+@@ -1635,16 +1971,32 @@ static int32_t load_readerdb(LLIST **out_readers)
+ 		*value++ = '\0';
+ 		chk_reader(trim(strtolower(token)), trim(value), rdr);
+ 	}
++	if(fp)
++	{
++		if(ferror(fp))
++			{ goto fail; }
++		fclose(fp);
++		fp = NULL;
++	}
+ 	NULLFREE(token);
++#ifdef WITH_CCCAM_CFG
++	if(options.enabled && (!cccam_cfg_import(readers, &options, &has_source) || !has_source))
++		{ goto fail; }
++#endif
+ 	LL_ITER itr = ll_iter_create(readers);
+ 	while((rdr = ll_iter_next(&itr))) // build active readers list
+ 	{
+ 		reader_fixups_fn(rdr);
+ 		module_reader_set(rdr);
+ 	}
+-	fclose(fp);
+ 	*out_readers = readers;
+ 	return 0;
++
++fail:
++	if(fp) { fclose(fp); }
++	NULLFREE(token);
++	free_reader_list(&readers);
++	return 1;
+ }
+ 
+ int32_t init_readerdb(void)
+@@ -1732,6 +2084,10 @@ int32_t write_server(void)
+ 	LL_ITER itr = ll_iter_create(configured_readers);
+ 	while((rdr = ll_iter_next(&itr)))
+ 	{
++#ifdef WITH_CCCAM_CFG
++		if(rdr->cccam_cfg_transient)
++			{ continue; }
++#endif
+ 		if(rdr->label[0])
+ 		{
+ 			fprintf(f, "[reader]\n");
 diff --git a/oscam-config.h b/oscam-config.h
-index c2c14e43..5a4d5db0 100644
+index c2c14e43..d7037875 100644
 --- a/oscam-config.h
 +++ b/oscam-config.h
-@@ -68,6 +68,7 @@ enum ftab_fn
+@@ -1,6 +1,10 @@
+ #ifndef OSCAM_CONFIG_H_
+ #define OSCAM_CONFIG_H_
+ 
++#ifdef WITH_CCCAM_CFG
++void cccam_cfg_get(struct s_cccam_cfg *options);
++#endif
++
+ char *get_config_filename(char *dest, size_t destlen, const char *filename);
+ 
+ int32_t init_config(void);
+@@ -68,6 +72,7 @@ enum ftab_fn
  	FTAB_LOCALCARDS            = 0x20,
  	FTAB_IGNCHKSMCAID          = 0x40,
  	FTAB_IGNCRCCEX4USERONLYFOR = 0x80,
@@ -48551,6 +49401,33 @@ N@n8M&_tUk%`2UPj2e|+M
 literal 0
 HcmV?d00001
 
+diff --git a/oscam-reader.c b/oscam-reader.c
+index d64bbadb..2f49e56f 100644
+--- a/oscam-reader.c
++++ b/oscam-reader.c
+@@ -794,6 +794,11 @@ void clear_block_delay(struct s_reader *rdr)
+ 
+ void block_connect(struct s_reader *rdr)
+ {
++#ifdef WITH_CCCAM_CFG
++	if(rdr->cccam_cfg_failures < rdr->cccam_cfg_retry_limit &&
++			++rdr->cccam_cfg_failures == rdr->cccam_cfg_retry_limit)
++		{ rdr_log(rdr, "CCcam.cfg retry limit reached; reload readers to retry"); }
++#endif
+ 	int32_t max_delay = rdr->tcp_reconnect_delay;
+ 	if(max_delay < 100)
+ 		{ max_delay = 100; }
+@@ -817,6 +822,10 @@ void block_connect(struct s_reader *rdr)
+ 
+ int32_t is_connect_blocked(struct s_reader *rdr)
+ {
++#ifdef WITH_CCCAM_CFG
++	if(rdr->cccam_cfg_retry_limit && rdr->cccam_cfg_failures >= rdr->cccam_cfg_retry_limit)
++		{ return 1; }
++#endif
+ 	struct timeb cur_time;
+ 	cs_ftime(&cur_time);
+ 	int32_t diff = comp_timeb(&cur_time, &rdr->tcp_block_connect_till);
 diff --git a/oscam-simples.c b/oscam-simples.c
 index 576804c9..6e1c7137 100644
 --- a/oscam-simples.c
@@ -48658,6 +49535,29 @@ index eec350e9..316c2bea 100644
 +extern const struct s_cardsystem reader_emu;
  
  #endif
+diff --git a/webif/config/global.html b/webif/config/global.html
+index 60dad67d..3e46e310 100644
+--- a/webif/config/global.html
++++ b/webif/config/global.html
+@@ -135,3 +135,4 @@
+ ##TPLSUPPRESSCMD08##
+ ##TPLGETBLOCKEMMAUPROVID##
+ ##TPLENABLELEDBIT##
++##TPLCONFIGCCCAMCFG##
+diff --git a/webif/config/global_cccamcfg.html b/webif/config/global_cccamcfg.html
+new file mode 100644
+index 00000000..26cab65d
+--- /dev/null
++++ b/webif/config/global_cccamcfg.html
+@@ -0,0 +1,8 @@
++			<TR><TH COLSPAN="2">CCcam.cfg</TH></TR>
++			<TR><TD>Import:</TD><TD><select name="cccam_cfg_enabled"><option value="0" ##CCCAMCFGENABLED0##>Disabled</option><option value="1" ##CCCAMCFGENABLED1##>Enabled</option></select></TD></TR>
++			<TR><TD>Directory:</TD><TD><input name="cccam_cfg_path" type="text" maxlength="1023" value="##CCCAMCFGPATH##" placeholder="OSCam configuration directory"></TD></TR>
++			<TR><TD>Save imported readers in oscam.server:</TD><TD><select name="cccam_cfg_save"><option value="0" ##CCCAMCFGSAVE0##>No</option><option value="1" ##CCCAMCFGSAVE1##>Yes</option></select></TD></TR>
++			<TR><TD>Allow repeated entries:</TD><TD><select name="cccam_cfg_repetitions_forced"><option value="0" ##CCCAMCFGREPETITIONS0##>No</option><option value="1" ##CCCAMCFGREPETITIONS1##>Yes</option></select></TD></TR>
++			<TR><TD>CCcam reconnect delay cap (seconds):</TD><TD><input name="cccam_cfg_reconnect_delay" type="number" min="0" max="2147483" value="##CCCAMCFGDELAY##"></TD></TR>
++			<TR><TD>CCcam consecutive failures before pausing (0 = unlimited):</TD><TD><input name="cccam_cfg_reconnect_attempts" type="number" min="0" max="255" value="##CCCAMCFGATTEMPTS##"></TD></TR>
++			<TR><TD COLSPAN="2">Reload readers to apply import changes.</TD></TR>
 diff --git a/webif/config/streamrelay.html b/webif/config/streamrelay.html
 index f79d5a1c..3804d00f 100644
 --- a/webif/config/streamrelay.html
@@ -48686,7 +49586,7 @@ index 00000000..dcb0618b
 +			</TR>
 +			<TR><TD><A>ECM fix delay (emu):</A></TD><TD><input name="stream_ecm_delay" class="short" type="text" maxlength="5" value="##STREAM_ECM_DELAY##"><label> ms (delay for PowerVU processing)</label></TD></TR>
 diff --git a/webif/files/menu.html b/webif/files/menu.html
-index 4dc6f02e..2e4e6b62 100644
+index 4dc6f02e..589ea027 100644
 --- a/webif/files/menu.html
 +++ b/webif/files/menu.html
 @@ -10,7 +10,7 @@
@@ -48694,18 +49594,26 @@ index 4dc6f02e..2e4e6b62 100644
  		<LI CLASS="##CMENUACTIVE8##"><A HREF="files.html?file=userfile">userfile</A></LI>
  ##TPLFILEMENUGBOX##		<!-- CMENUACTIVE19-29 -->
 -		<LI CLASS="##CMENUACTIVE9## ##CMENUACTIVE10## ##CMENUACTIVE11## ##CMENUACTIVE12## ##CMENUACTIVE13## ##CMENUACTIVE14## ##CMENUACTIVE15## ##CMENUACTIVE16## ##CMENUACTIVE17## ##CMENUACTIVE18##"><A HREF="#"  class="drop">other files<b class="subcaret"></b></A>
-+		<LI CLASS="##CMENUACTIVE9## ##CMENUACTIVE10## ##CMENUACTIVE11## ##CMENUACTIVE12## ##CMENUACTIVE13## ##CMENUACTIVE14## ##CMENUACTIVE15## ##CMENUACTIVE16## ##CMENUACTIVE17## ##CMENUACTIVE18## ##CMENUACTIVE30##"><A HREF="#"  class="drop">other files<b class="subcaret"></b></A>
++		<LI CLASS="##CMENUACTIVE9## ##CMENUACTIVE10## ##CMENUACTIVE11## ##CMENUACTIVE12## ##CMENUACTIVE13## ##CMENUACTIVE14## ##CMENUACTIVE15## ##CMENUACTIVE16## ##CMENUACTIVE17## ##CMENUACTIVE18## ##CMENUACTIVE30## ##CMENUACTIVE31##"><A HREF="#"  class="drop">other files<b class="subcaret"></b></A>
  			<UL CLASS="dropdown_nav">
  				<LI CLASS="##CMENUACTIVE9##"><A HREF="files.html?file=oscam.services">oscam.services</A></LI>
  				<LI CLASS="##CMENUACTIVE10##"><A HREF="files.html?file=oscam.provid">oscam.provid</A></LI>
-@@ -22,6 +22,7 @@
+@@ -22,6 +22,8 @@
  ##VIEW_FILEMENUCSS##		<!-- CMENUACTIVE16 -->
  ##TPLFILEMENUTWIN##		<!-- CMENUACTIVE17 -->
  ##TPLFILEMENUCONSTCW##  	<!-- CMENUACTIVE18 -->
 +##TPLFILEMENUSOFTCAMKEY##		<!-- CMENUACTIVE30 -->
++##VIEW_FILEMENUCCCAMCFG##		<!-- CMENUACTIVE31 -->
  			</UL>
  		</LI>
  	</UL>
+diff --git a/webif/files/menu_cccamcfg.html b/webif/files/menu_cccamcfg.html
+new file mode 100644
+index 00000000..b19c28c2
+--- /dev/null
++++ b/webif/files/menu_cccamcfg.html
+@@ -0,0 +1 @@
++			<LI CLASS="##CMENUACTIVE31##"><A HREF="files.html?file=CCcam.cfg">CCcam.cfg</A></LI>
 diff --git a/webif/files/menu_softcamkey.html b/webif/files/menu_softcamkey.html
 new file mode 100644
 index 00000000..cf718779
@@ -48714,7 +49622,7 @@ index 00000000..cf718779
 @@ -0,0 +1 @@
 +			<LI CLASS="##CMENUACTIVE30##"><A HREF="files.html?file=SoftCam.Key">SoftCam.Key</A></LI>
 diff --git a/webif/pages_index.txt b/webif/pages_index.txt
-index e84a06a0..5deb8280 100644
+index e84a06a0..3b9b4005 100644
 --- a/webif/pages_index.txt
 +++ b/webif/pages_index.txt
 @@ -1,10 +1,10 @@
@@ -48730,7 +49638,7 @@ index e84a06a0..5deb8280 100644
  
  JSONCACHEEX                   api.json/cacheex.json                                       CS_CACHEEX
  JSONCACHEEXBIT                api.json/cacheexbit.json                                    CS_CACHEEX
-@@ -62,7 +62,7 @@ CONFIGCCCAM                   config/cccam.html
+@@ -62,11 +62,12 @@ CONFIGCCCAM                   config/cccam.html
  CONFIGCCCAMCTRL               config/cccam_control.html                                   MODULE_CCCSHARE
  CONFIGCONTENT                 config/config.html
  CONFIGDVBAPI                  config/dvbapi.html                                          HAVE_DVBAPI
@@ -48739,7 +49647,12 @@ index e84a06a0..5deb8280 100644
  DEMUXERFIX                    config/dvbapi_demuxerfix.html                               MODULE_STREAMRELAY
  CCCAMRESHAREBIT               config/cccreshare.html                                      MODULE_GBOX
  CONFIGGBOX                    config/gbox.html                                            MODULE_GBOX
-@@ -92,6 +92,7 @@ CONFIGMENUNEWCAMD             config/menu_newcamd.html
+ CONFIGGLOBAL                  config/global.html
++CONFIGCCCAMCFG                config/global_cccamcfg.html                              MODULE_CCCAM,MODULE_NEWCAMD,MODULE_CAMD35,MODULE_RADEGAST
+ CACHEEXAIOLOGGING             config/global_cacheex_aio_logging.html                      CS_CACHEEX_AIO
+ ENABLELEDBIT                  config/global_enableledbit.html                             LEDSUPPORT
+ LOCALCARDS                    config/global_localcards.html                               WITH_CARDREADER
+@@ -92,6 +93,7 @@ CONFIGMENUNEWCAMD             config/menu_newcamd.html
  CONFIGMENURADEGAST            config/menu_radegast.html                                   MODULE_RADEGAST
  CONFIGMENUSCAM                config/menu_scam.html                                       MODULE_SCAM
  CONFIGMENUSTREAMRELAY         config/menu_streamrelay.html                                MODULE_STREAMRELAY
@@ -48747,7 +49660,12 @@ index e84a06a0..5deb8280 100644
  CONFIGMENUSERIAL              config/menu_serial.html                                     MODULE_SERIAL
  CONFIGMONITOR                 config/monitor.html                                         MODULE_MONITOR
  CONFIGNEWCAMD                 config/newcamd.html                                         MODULE_NEWCAMD
-@@ -131,6 +132,7 @@ FILEMENUDVBAPI                files/menu_dvbapi.html
+@@ -127,10 +129,12 @@ WRITEPROTECTION               files/file_writeprotection.html
+ FILEMENU                      files/menu.html
+ FILEMENUANTICASC              files/menu_anticasc.html                                    CS_ANTICASC
+ FILEMENUCONSTCW               files/menu_constantcw.html                                  MODULE_CONSTCW
++FILEMENUCCCAMCFG              files/menu_cccamcfg.html                                  MODULE_CCCAM,MODULE_NEWCAMD,MODULE_CAMD35,MODULE_RADEGAST
+ FILEMENUDVBAPI                files/menu_dvbapi.html                                      HAVE_DVBAPI
  FILEMENUFAKECWS               files/menu_fakecws.html                                     CS_CACHEEX
  FILEMENUGBOX                  files/menu_gbox.html                                        MODULE_GBOX
  FILEMENUTWIN                  files/menu_twin.html                                        MODULE_SERIAL
@@ -48755,7 +49673,7 @@ index e84a06a0..5deb8280 100644
  
  AUTOCONF                      ghttp/autoconf.html                                         MODULE_GHTTP
  PREAUTOCONF                   ghttp/pre_autoconf.html                                     MODULE_GHTTP
-@@ -200,6 +202,7 @@ READEREDITCACHEEXBIT          readerconfig/readerconfig_cacheexbit.html
+@@ -200,6 +204,7 @@ READEREDITCACHEEXBIT          readerconfig/readerconfig_cacheexbit.html
  READEREDITCACHEEXAIOBIT       readerconfig/readerconfig_cacheexaiobit.html                CS_CACHEEX_AIO
  READERCONFIGCAMD35BIT         readerconfig/readerconfig_camd35bit.html                    MODULE_CAMD35
  READERCONFIGCCCAMBIT          readerconfig/readerconfig_cccambit.html                     MODULE_CCCAM
