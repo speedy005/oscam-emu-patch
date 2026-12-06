@@ -1,8 +1,8 @@
-patch version: 2.26.12-12033-802 (b5c452fa)
-patch date: 2026-12-05
-patch modified by speedy005 (05/12/2026)
-patch base commit: b5c452fa47c82bf165fa4c2bffce0dbb766e89b8
-patch target commit: d95bc30c2eccb345ec8aff39d2b60308f5a8172c
+patch version: 2.26.12-12034-802 (029e8818)
+patch date: 2026-12-06
+patch modified by speedy005 (06/12/2026)
+patch base commit: 029e881867d08d07c19886f6502ec4fb7ebc7f25
+patch target commit: 55e10fe47a259812c4e41d5adcd9018d667aac17
 patch streamboard url: https://git.streamboard.tv/common/oscam.git
 patch emu repository url: https://github.com/speedy005/Oscam-emu.git
 patch emu branch: master
@@ -759,7 +759,7 @@ index 4cda2edd..6cd27dae 100644
  
  #endif
 diff --git a/globals.h b/globals.h
-index eb8bddd4..9d4c3bff 100644
+index 93eb0d58..9ad31dfe 100644
 --- a/globals.h
 +++ b/globals.h
 @@ -368,9 +368,9 @@
@@ -772,7 +772,7 @@ index eb8bddd4..9d4c3bff 100644
 -#define BOARD_URL				"https://board.streamboard.tv"
 +#define BOARD_URL				"https://github.com/speedy005/Oscam-emu/discussions"
  #ifndef CS_VERSION
- #define CS_VERSION				"2.26.12-12033"
+ #define CS_VERSION				"2.26.12-12034"
  #endif
 @@ -407,14 +407,18 @@
  #define CS_ECM_RINGBUFFER_MAX	0x10	// max size for ECM last responsetimes ringbuffer. Keep this set to power of 2 values!
@@ -12093,10 +12093,10 @@ index f43ff557..2f0e1b16 100644
  
  #endif // MODULE_STREAMRELAY_H_
 diff --git a/module-webif-tpl.c b/module-webif-tpl.c
-index 7bdc6da3..bd13862c 100644
+index e54bd2cb..fe4f5213 100644
 --- a/module-webif-tpl.c
 +++ b/module-webif-tpl.c
-@@ -456,6 +456,7 @@ char *tpl_getUnparsedTpl(const char *name, int8_t removeHeader, const char *subd
+@@ -515,6 +515,7 @@ char *tpl_getUnparsedTpl(const char *name, int8_t removeHeader, const char *subd
  											check_conf(WITH_SSL, ptr2);
  											check_conf(WITH_STAPI, ptr2);
  											check_conf(WITH_STAPI5, ptr2);
@@ -12105,7 +12105,7 @@ index 7bdc6da3..bd13862c 100644
  										if(ok == 0)
  										{
 diff --git a/module-webif.c b/module-webif.c
-index 588d27a5..b1be2f04 100644
+index 1a5f7a86..af5039df 100644
 --- a/module-webif.c
 +++ b/module-webif.c
 @@ -228,8 +228,9 @@ static void tpl_add_group_limit_vars(struct templatevars *vars)
@@ -12228,7 +12228,7 @@ index 588d27a5..b1be2f04 100644
  #endif
  					}
  				}
-@@ -7776,6 +7832,9 @@ static char *send_oscam_files(struct templatevars * vars, struct uriparams * par
+@@ -8050,6 +8106,9 @@ static char *send_oscam_files(struct templatevars * vars, struct uriparams * par
  		{ "stats.info",      MNU_GBX_FSTAINF,   FTYPE_GBOX },     // id 27
  		{ "expired.info",    MNU_GBX_FEXPINF,   FTYPE_GBOX },     // id 28
  		{ "info.log",        MNU_GBX_INFOLOG,   FTYPE_GBOX },     // id 29
@@ -12238,7 +12238,7 @@ index 588d27a5..b1be2f04 100644
  #endif
  		{ NULL, 0, 0 },
  	};
-@@ -8251,7 +8310,11 @@ static char *send_oscam_EMM_running(struct templatevars * vars, struct uriparams
+@@ -8597,7 +8656,11 @@ static char *send_oscam_EMM_running(struct templatevars * vars, struct uriparams
  		else if(!proxy && rdr->csystem_active)     // local active reader
  		{
  			csystem = rdr->csystem;
@@ -12251,7 +12251,7 @@ index 588d27a5..b1be2f04 100644
  		}
  
  		if(csystem)
-@@ -9628,7 +9691,11 @@ static int32_t readRequest(FILE * f, IN_ADDR_T in, char **result, int8_t forcePl
+@@ -9974,7 +10037,11 @@ static int32_t readRequest(FILE * f, IN_ADDR_T in, char **result, int8_t forcePl
  	int32_t fd;
  	int8_t allocation_failed = 0;
  	struct timespec deadline;
@@ -48714,7 +48714,7 @@ index 00000000..cf718779
 @@ -0,0 +1 @@
 +			<LI CLASS="##CMENUACTIVE30##"><A HREF="files.html?file=SoftCam.Key">SoftCam.Key</A></LI>
 diff --git a/webif/pages_index.txt b/webif/pages_index.txt
-index 46434100..8460bf2c 100644
+index e84a06a0..5deb8280 100644
 --- a/webif/pages_index.txt
 +++ b/webif/pages_index.txt
 @@ -1,10 +1,10 @@
@@ -48755,7 +48755,7 @@ index 46434100..8460bf2c 100644
  
  AUTOCONF                      ghttp/autoconf.html                                         MODULE_GHTTP
  PREAUTOCONF                   ghttp/pre_autoconf.html                                     MODULE_GHTTP
-@@ -199,6 +201,7 @@ READEREDITCACHEEXBIT          readerconfig/readerconfig_cacheexbit.html
+@@ -200,6 +202,7 @@ READEREDITCACHEEXBIT          readerconfig/readerconfig_cacheexbit.html
  READEREDITCACHEEXAIOBIT       readerconfig/readerconfig_cacheexaiobit.html                CS_CACHEEX_AIO
  READERCONFIGCAMD35BIT         readerconfig/readerconfig_camd35bit.html                    MODULE_CAMD35
  READERCONFIGCCCAMBIT          readerconfig/readerconfig_cccambit.html                     MODULE_CCCAM
