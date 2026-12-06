@@ -2,7 +2,7 @@ patch version: 2.26.12-12034-803 (029e8818)
 patch date: 2026-12-06
 patch modified by speedy005 (06/12/2026)
 patch base commit: 029e881867d08d07c19886f6502ec4fb7ebc7f25
-patch target commit: d7d913be7a88d3fd3f57e9de31cf2f8a79adb3b1
+patch target commit: 0c63157c8406cb7a31d615b546806cc83a3e12cb
 patch streamboard url: https://git.streamboard.tv/common/oscam.git
 patch emu repository url: https://github.com/speedy005/Oscam-emu.git
 patch emu branch: master
@@ -12276,7 +12276,7 @@ index e54bd2cb..fe4f5213 100644
  										if(ok == 0)
  										{
 diff --git a/module-webif.c b/module-webif.c
-index 1a5f7a86..4159f473 100644
+index 1a5f7a86..eadd263c 100644
 --- a/module-webif.c
 +++ b/module-webif.c
 @@ -228,8 +228,10 @@ static void tpl_add_group_limit_vars(struct templatevars *vars)
@@ -12434,7 +12434,7 @@ index 1a5f7a86..4159f473 100644
 +#ifdef WITH_CCCAM_CFG
 +	struct s_cccam_cfg cccam_cfg;
 +	cccam_cfg_get(&cccam_cfg);
-+	bool cccam_cfg_in_webif = !cccam_cfg.path[0] && cfg.http_user && cfg.http_pwd;
++	bool cccam_cfg_authenticated = cs_strlen(cfg.http_user) && cs_strlen(cfg.http_pwd);
 +#endif
  	const struct files *entry;
  	static struct files config_files[] =
@@ -12452,35 +12452,40 @@ index 1a5f7a86..4159f473 100644
  #endif
  		{ NULL, 0, 0 },
  	};
-@@ -8119,6 +8198,15 @@ static char *send_oscam_files(struct templatevars * vars, struct uriparams * par
+@@ -8119,6 +8198,21 @@ static char *send_oscam_files(struct templatevars * vars, struct uriparams * par
  			menu_id = entry->menu_id;
  			switch(entry->type)
  			{
 +			case FTYPE_CCCAMCFG:
 +#ifdef WITH_CCCAM_CFG
-+				if(cccam_cfg_in_webif)
++				if(cccam_cfg_authenticated && !cccam_cfg.path[0])
 +				{
 +					writable = !cfg.http_readonly;
 +					get_config_filename(targetfile, sizeof(targetfile), entry->file);
++				}
++				else if(!apicall)
++				{
++					tpl_addMsg(vars, !cccam_cfg_authenticated
++						? "Set a WebIF username and password to open CCcam.cfg."
++						: "The WebIF editor only opens CCcam.cfg in the OSCam configuration directory.");
 +				}
 +#endif
 +				break;
  			case FTYPE_CONFIG:
  				writable = 1;
  				get_config_filename(targetfile, sizeof(targetfile), entry->file);
-@@ -8156,6 +8244,11 @@ static char *send_oscam_files(struct templatevars * vars, struct uriparams * par
+@@ -8156,6 +8250,10 @@ static char *send_oscam_files(struct templatevars * vars, struct uriparams * par
  		}
  	}
  
 +#ifdef WITH_CCCAM_CFG
-+	if(cccam_cfg_in_webif)
-+		{ tpl_addVar(vars, TPLADD, "VIEW_FILEMENUCCCAMCFG", tpl_getTpl(vars, "FILEMENUCCCAMCFG")); }
++	tpl_addVar(vars, TPLADD, "VIEW_FILEMENUCCCAMCFG", tpl_getTpl(vars, "FILEMENUCCCAMCFG"));
 +#endif
 +
  	if(cfg.http_css)
  	{
  		tpl_addVar(vars, TPLADD, "VIEW_FILEMENUCSS", tpl_getTpl(vars, "FILEMENUCSS"));
-@@ -8169,7 +8262,23 @@ static char *send_oscam_files(struct templatevars * vars, struct uriparams * par
+@@ -8169,7 +8267,23 @@ static char *send_oscam_files(struct templatevars * vars, struct uriparams * par
  			{
  				FILE *fpsave;
  				char *fcontent = getParam(params, "filecontent");
@@ -12505,7 +12510,7 @@ index 1a5f7a86..4159f473 100644
  				{
  					int32_t i, lastpos = 0, len = cs_strlen(fcontent) + 1;
  					//write submitted file line by line to disk and remove windows linebreaks
-@@ -8184,8 +8293,16 @@ static char *send_oscam_files(struct templatevars * vars, struct uriparams * par
+@@ -8184,8 +8298,16 @@ static char *send_oscam_files(struct templatevars * vars, struct uriparams * par
  							lastpos = i + 1;
  						}
  					}
@@ -12524,7 +12529,7 @@ index 1a5f7a86..4159f473 100644
  					// Reinit on save
  					switch(menu_id)
  					{
-@@ -8212,6 +8329,8 @@ static char *send_oscam_files(struct templatevars * vars, struct uriparams * par
+@@ -8212,6 +8334,8 @@ static char *send_oscam_files(struct templatevars * vars, struct uriparams * par
  						break;
  					}
  				}
@@ -12533,7 +12538,17 @@ index 1a5f7a86..4159f473 100644
  			}
  		}
  
-@@ -8597,7 +8716,11 @@ static char *send_oscam_EMM_running(struct templatevars * vars, struct uriparams
+@@ -8255,7 +8379,8 @@ static char *send_oscam_files(struct templatevars * vars, struct uriparams * par
+ 						truncated = true;
+ 						break;
+ 					}
+-					tpl_addVar(vars, TPLAPPEND, "FILECONTENT", buffer);
++					tpl_addVar(vars, TPLAPPEND, "FILECONTENT",
++						!apicall && menu_id == MNU_CFG_FCCCAMCFG ? xml_encode(vars, buffer) : buffer);
+ 					total_read += strlen(buffer);
+ 				}
+ 			}
+@@ -8597,7 +8722,11 @@ static char *send_oscam_EMM_running(struct templatevars * vars, struct uriparams
  		else if(!proxy && rdr->csystem_active)     // local active reader
  		{
  			csystem = rdr->csystem;
@@ -12546,7 +12561,7 @@ index 1a5f7a86..4159f473 100644
  		}
  
  		if(csystem)
-@@ -9974,7 +10097,11 @@ static int32_t readRequest(FILE * f, IN_ADDR_T in, char **result, int8_t forcePl
+@@ -9974,7 +10103,11 @@ static int32_t readRequest(FILE * f, IN_ADDR_T in, char **result, int8_t forcePl
  	int32_t fd;
  	int8_t allocation_failed = 0;
  	struct timespec deadline;
