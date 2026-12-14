@@ -1,8 +1,8 @@
-patch version: 2.26.12-12073-802 (a58b3800)
-patch date: 2026-12-11
-patch modified by speedy005 (11/12/2026)
-patch base commit: a58b3800edc342b9982127b678c325cbde5b0d2f
-patch target commit: 22ccbf7d8b9f1a5c576d1940d0baeb74a4445bac
+patch version: 2.26.12-12077-802 (90f4fd46)
+patch date: 2026-12-14
+patch modified by speedy005 (14/12/2026)
+patch base commit: 90f4fd467d9de13c69c3fdc0b0d9e598b8211150
+patch target commit: b61cfb5b0d3f3a8bcfaeb828c78f75bb0dd3cc2e
 patch streamboard url: https://git.streamboard.tv/common/oscam.git
 patch emu repository url: https://github.com/speedy005/Oscam-emu.git
 patch emu branch: emu-802
@@ -768,7 +768,7 @@ index 4cda2edd..6cd27dae 100644
  
  #endif
 diff --git a/globals.h b/globals.h
-index 99ee57e6..b849afc1 100644
+index 513adab6..3ba96d4d 100644
 --- a/globals.h
 +++ b/globals.h
 @@ -59,6 +59,10 @@
@@ -792,7 +792,7 @@ index 99ee57e6..b849afc1 100644
 -#define BOARD_URL				"https://board.streamboard.tv"
 +#define BOARD_URL				"https://github.com/speedy005/Oscam-emu/discussions"
  #ifndef CS_VERSION
- #define CS_VERSION				"2.26.12-12073"
+ #define CS_VERSION				"2.26.12-12077"
  #endif
 @@ -407,14 +411,18 @@
  #define CS_ECM_RINGBUFFER_MAX	0x10	// max size for ECM last responsetimes ringbuffer. Keep this set to power of 2 values!
@@ -945,10 +945,10 @@ index 99ee57e6..b849afc1 100644
 +
  #endif
 diff --git a/module-cacheex.c b/module-cacheex.c
-index 229cd912..86a1fffe 100644
+index f4bbed72..ab96a90f 100644
 --- a/module-cacheex.c
 +++ b/module-cacheex.c
-@@ -964,7 +964,9 @@ static int32_t cacheex_add_to_cache_int(struct s_client *cl, ECM_REQUEST *er, in
+@@ -1033,7 +1033,9 @@ static int32_t cacheex_add_to_cache_int(struct s_client *cl, ECM_REQUEST *er, in
  	}
  #endif
  
@@ -959,7 +959,7 @@ index 229cd912..86a1fffe 100644
  	{
  		cs_log_dump_dbg(D_CACHEEX, er->cw, 16, "push received null cw from %s", csp ? "csp" : username(cl));
  		cl->cwcacheexerr++;
-@@ -973,7 +975,9 @@ static int32_t cacheex_add_to_cache_int(struct s_client *cl, ECM_REQUEST *er, in
+@@ -1042,7 +1044,9 @@ static int32_t cacheex_add_to_cache_int(struct s_client *cl, ECM_REQUEST *er, in
  		return 0;
  	}
  
@@ -12296,7 +12296,7 @@ index 96a7a4a6..395aaeb3 100644
  										if(ok == 0)
  										{
 diff --git a/module-webif.c b/module-webif.c
-index 40efffc3..ceaf9879 100644
+index 81744513..6f5146e3 100644
 --- a/module-webif.c
 +++ b/module-webif.c
 @@ -1,6 +1,7 @@
@@ -12307,7 +12307,7 @@ index 40efffc3..ceaf9879 100644
  
  #ifdef WEBIF
  //
-@@ -273,8 +274,10 @@ static void tpl_add_group_limit_vars(struct templatevars *vars)
+@@ -272,8 +273,10 @@ static void tpl_add_group_limit_vars(struct templatevars *vars)
  #define MNU_GBX_FSTAINF     27
  #define MNU_GBX_FEXPINF     28
  #define MNU_GBX_INFOLOG     29
@@ -12319,7 +12319,7 @@ index 40efffc3..ceaf9879 100644
  
  static void set_status_info_var(struct templatevars *vars, char *varname, int no_data, char *fmt, double value)
  {
-@@ -760,6 +763,25 @@ static void webif_save_config(char *section, struct templatevars *vars, struct u
+@@ -759,6 +762,25 @@ static void webif_save_config(char *section, struct templatevars *vars, struct u
  		{ return; }
  	int i;
  	int cnt = (*params).paramcount;
@@ -12345,7 +12345,7 @@ index 40efffc3..ceaf9879 100644
  	if(streq(section, "webif"))
  	{
  		bool new_has_user = (cfg.http_user != NULL);
-@@ -783,11 +805,14 @@ static void webif_save_config(char *section, struct templatevars *vars, struct u
+@@ -782,11 +804,14 @@ static void webif_save_config(char *section, struct templatevars *vars, struct u
  	{
  		char *token = (*params).params[i];
  		char *value = (*params).values[i];
@@ -12361,7 +12361,7 @@ index 40efffc3..ceaf9879 100644
  		tpl_addMsg(vars, "Configuration was saved.");
  		enum refreshtypes ref_type = REFR_SERVER;
  		if(streq(getParam(params, "part"), "anticasc"))
-@@ -796,6 +821,7 @@ static void webif_save_config(char *section, struct templatevars *vars, struct u
+@@ -795,6 +820,7 @@ static void webif_save_config(char *section, struct templatevars *vars, struct u
  	}
  	else
  	{
@@ -12369,7 +12369,7 @@ index 40efffc3..ceaf9879 100644
  		tpl_addMsg(vars, "ERROR: Failed to write config file!!!");
  	}
  }
-@@ -806,6 +832,17 @@ static char *send_oscam_config_global(struct templatevars *vars, struct uriparam
+@@ -805,6 +831,17 @@ static char *send_oscam_config_global(struct templatevars *vars, struct uriparam
  
  	webif_save_config("global", vars, params);
  
@@ -12387,7 +12387,7 @@ index 40efffc3..ceaf9879 100644
  	if(IP_ISSET(cfg.srvip))
  		{ tpl_addVar(vars, TPLADD, "SERVERIP", cs_inet_ntoa(cfg.srvip)); }
  	tpl_printf(vars, TPLADD, "NICE", "%d", cfg.nice);
-@@ -834,6 +871,12 @@ static char *send_oscam_config_global(struct templatevars *vars, struct uriparam
+@@ -833,6 +870,12 @@ static char *send_oscam_config_global(struct templatevars *vars, struct uriparam
  
  	if(cfg.cwlogdir != NULL) { tpl_addVar(vars, TPLADD, "CWLOGDIR", xml_encode(vars, cfg.cwlogdir)); }
  	if(cfg.emmlogdir != NULL) { tpl_addVar(vars, TPLADD, "EMMLOGDIR", xml_encode(vars, cfg.emmlogdir)); }
@@ -12400,7 +12400,7 @@ index 40efffc3..ceaf9879 100644
  	tpl_addVar(vars, TPLADD, "ECMFMT", xml_encode(vars, cfg.ecmfmt));
  	tpl_printf(vars, TPLADD, "LOGHISTORYLINES", "%u", cfg.loghistorylines);
  	if(cfg.sysloghost != NULL) { tpl_addVar(vars, TPLADD, "SYSLOGHOST", xml_encode(vars, cfg.sysloghost)); }
-@@ -1512,6 +1555,11 @@ static char *send_oscam_config_streamrelay(struct templatevars *vars, struct uri
+@@ -1511,6 +1554,11 @@ static char *send_oscam_config_streamrelay(struct templatevars *vars, struct uri
  
  	tpl_printf(vars, TPLADD, "STREAM_RELAY_BUFFER_TIME", "%d", cfg.stream_relay_buffer_time);
  	tpl_printf(vars, TPLADD, "STREAM_RELAY_RECONNECT_COUNT", "%d", cfg.stream_relay_reconnect_count);
@@ -12412,7 +12412,7 @@ index 40efffc3..ceaf9879 100644
  
  	tpl_printf(vars, TPLADD, "TMP", "STREAMCONFIGCLIENTSELECTED%d", cfg.stream_display_client);
  	tpl_addVar(vars, TPLADD, tpl_getVar(vars, "TMP"), "selected");
-@@ -2025,10 +2073,19 @@ static bool picon_exists(char *name)
+@@ -2024,10 +2072,19 @@ static bool picon_exists(char *name)
  	char picon_name[255], path[255];
  	char *tpl_path;
  	tpl_path = cfg.http_piconpath ? cfg.http_piconpath : cfg.http_tpl;
@@ -12435,7 +12435,7 @@ index 40efffc3..ceaf9879 100644
  }
  
  static void clear_rdr_stats(struct s_reader *rdr)
-@@ -2719,7 +2776,7 @@ static char *send_oscam_reader_config(struct templatevars *vars, struct uriparam
+@@ -2718,7 +2775,7 @@ static char *send_oscam_reader_config(struct templatevars *vars, struct uriparam
  
  			if(write_server() != 0) { tpl_addMsg(vars, "Write Config failed!"); } else { tpl_addMsg(vars, "Reader config updated and saved"); }
  
@@ -12444,7 +12444,7 @@ index 40efffc3..ceaf9879 100644
  			{
  				if(rdr->typ != R_GBOX)
  				{
-@@ -3340,6 +3397,8 @@ static char *send_oscam_reader_config(struct templatevars *vars, struct uriparam
+@@ -3339,6 +3396,8 @@ static char *send_oscam_reader_config(struct templatevars *vars, struct uriparam
  	tpl_printf(vars, TPLADD, "RESHARE",      "%d", cfg.cc_reshare);
  	tpl_printf(vars, TPLADD, "CCCRECONNECT", "%d", rdr->cc_reconnect);
  
@@ -12453,7 +12453,7 @@ index 40efffc3..ceaf9879 100644
  	if(rdr->cc_keepalive)
  		{ tpl_addVar(vars, TPLADD, "KEEPALIVECHECKED", "checked"); }
  #endif
-@@ -3377,6 +3436,16 @@ static char *send_oscam_reader_config(struct templatevars *vars, struct uriparam
+@@ -3376,6 +3435,16 @@ static char *send_oscam_reader_config(struct templatevars *vars, struct uriparam
  	tpl_addVar(vars, TPLADD, "USERSCRIPT", xml_encode(vars, rdr->userscript));
  #endif
  
@@ -12470,7 +12470,7 @@ index 40efffc3..ceaf9879 100644
  	tpl_addVar(vars, TPLADD, "PROTOCOL", reader_get_type_desc(rdr, 0));
  
  	// Show only parameters which needed for the reader
-@@ -3398,6 +3467,9 @@ static char *send_oscam_reader_config(struct templatevars *vars, struct uriparam
+@@ -3397,6 +3466,9 @@ static char *send_oscam_reader_config(struct templatevars *vars, struct uriparam
  	case R_CAMD35 :
  		tpl_addVar(vars, TPLAPPEND, "READERDEPENDINGCONFIG", tpl_getTpl(vars, "READERCONFIGCAMD35BIT"));
  		break;
@@ -12480,7 +12480,7 @@ index 40efffc3..ceaf9879 100644
  	case R_CS378X :
  		tpl_addVar(vars, TPLAPPEND, "READERDEPENDINGCONFIG", tpl_getTpl(vars, "READERCONFIGCS378XBIT"));
  		break;
-@@ -5404,9 +5476,34 @@ static char *send_oscam_entitlement(struct templatevars *vars, struct uriparams
+@@ -5403,9 +5475,34 @@ static char *send_oscam_entitlement(struct templatevars *vars, struct uriparams
  
  					tpl_addVar(vars, TPLAPPEND, "LOGHISTORY", "<BR><BR>New Structure:<BR>");
  					char tbuffer[83];
@@ -12515,7 +12515,7 @@ index 40efffc3..ceaf9879 100644
  						localtime_r(&item->start, &start_t);
  						localtime_r(&item->end, &end_t);
  
-@@ -5922,6 +6019,9 @@ static char *send_oscam_status(struct templatevars * vars, struct uriparams * pa
+@@ -5921,6 +6018,9 @@ static char *send_oscam_status(struct templatevars * vars, struct uriparams * pa
  						filtered = (type == cl->typ) || (type == 'x' && (cl->typ == 'p' || cl->typ == 'r') && (cl->reader && cl->reader->cacheex.mode));
  #else
  						filtered = (type == cl->typ);
@@ -12525,7 +12525,7 @@ index 40efffc3..ceaf9879 100644
  #endif
  					}
  				}
-@@ -8043,7 +8143,7 @@ static void webif_process_userfile(struct templatevars * vars, struct uriparams
+@@ -8042,7 +8142,7 @@ static void webif_process_userfile(struct templatevars * vars, struct uriparams
  	tpl_addVar(vars, TPLADD, "FILTERFORM", tpl_getTpl(vars, "FILTERFORM"));
  }
  
@@ -12534,7 +12534,7 @@ index 40efffc3..ceaf9879 100644
  
  struct files
  {
-@@ -8055,6 +8155,11 @@ struct files
+@@ -8054,6 +8154,11 @@ struct files
  static char *send_oscam_files(struct templatevars * vars, struct uriparams * params, int8_t apicall)
  {
  	bool writable = false;
@@ -12546,7 +12546,7 @@ index 40efffc3..ceaf9879 100644
  	const struct files *entry;
  	struct files config_files[] =
  	{
-@@ -8102,6 +8207,12 @@ static char *send_oscam_files(struct templatevars * vars, struct uriparams * par
+@@ -8101,6 +8206,12 @@ static char *send_oscam_files(struct templatevars * vars, struct uriparams * par
  		{ "stats.info",      MNU_GBX_FSTAINF,   FTYPE_GBOX },     // id 27
  		{ "expired.info",    MNU_GBX_FEXPINF,   FTYPE_GBOX },     // id 28
  		{ "info.log",        MNU_GBX_INFOLOG,   FTYPE_GBOX },     // id 29
@@ -12559,7 +12559,7 @@ index 40efffc3..ceaf9879 100644
  #endif
  		{ NULL, 0, 0 },
  	};
-@@ -8172,6 +8283,21 @@ static char *send_oscam_files(struct templatevars * vars, struct uriparams * par
+@@ -8171,6 +8282,21 @@ static char *send_oscam_files(struct templatevars * vars, struct uriparams * par
  			menu_id = entry->menu_id;
  			switch(entry->type)
  			{
@@ -12581,7 +12581,7 @@ index 40efffc3..ceaf9879 100644
  			case FTYPE_CONFIG:
  				writable = 1;
  				get_config_filename(targetfile, sizeof(targetfile), entry->file);
-@@ -8209,6 +8335,10 @@ static char *send_oscam_files(struct templatevars * vars, struct uriparams * par
+@@ -8208,6 +8334,10 @@ static char *send_oscam_files(struct templatevars * vars, struct uriparams * par
  		}
  	}
  
@@ -12592,7 +12592,7 @@ index 40efffc3..ceaf9879 100644
  	if(cfg.http_css)
  	{
  		tpl_addVar(vars, TPLADD, "VIEW_FILEMENUCSS", tpl_getTpl(vars, "FILEMENUCSS"));
-@@ -8222,7 +8352,23 @@ static char *send_oscam_files(struct templatevars * vars, struct uriparams * par
+@@ -8221,7 +8351,23 @@ static char *send_oscam_files(struct templatevars * vars, struct uriparams * par
  			{
  				FILE *fpsave;
  				char *fcontent = getParam(params, "filecontent");
@@ -12617,7 +12617,7 @@ index 40efffc3..ceaf9879 100644
  				{
  					int32_t i, lastpos = 0, len = cs_strlen(fcontent) + 1;
  					//write submitted file line by line to disk and remove windows linebreaks
-@@ -8237,8 +8383,16 @@ static char *send_oscam_files(struct templatevars * vars, struct uriparams * par
+@@ -8236,8 +8382,16 @@ static char *send_oscam_files(struct templatevars * vars, struct uriparams * par
  							lastpos = i + 1;
  						}
  					}
@@ -12636,7 +12636,7 @@ index 40efffc3..ceaf9879 100644
  					// Reinit on save
  					switch(menu_id)
  					{
-@@ -8265,6 +8419,8 @@ static char *send_oscam_files(struct templatevars * vars, struct uriparams * par
+@@ -8264,6 +8418,8 @@ static char *send_oscam_files(struct templatevars * vars, struct uriparams * par
  						break;
  					}
  				}
@@ -12645,7 +12645,7 @@ index 40efffc3..ceaf9879 100644
  			}
  		}
  
-@@ -8713,7 +8869,11 @@ static char *send_oscam_EMM_running(struct templatevars * vars, struct uriparams
+@@ -8712,7 +8868,11 @@ static char *send_oscam_EMM_running(struct templatevars * vars, struct uriparams
  		else if(!proxy && rdr->csystem_active)     // local active reader
  		{
  			csystem = rdr->csystem;
@@ -12658,7 +12658,7 @@ index 40efffc3..ceaf9879 100644
  		}
  
  		if(csystem)
-@@ -10217,7 +10377,11 @@ static int32_t readRequest(FILE * f, IN_ADDR_T in, char **result, int8_t forcePl
+@@ -10216,7 +10376,11 @@ static int32_t readRequest(FILE * f, IN_ADDR_T in, char **result, int8_t forcePl
  	int32_t fd;
  	int8_t allocation_failed = 0;
  	struct timespec deadline;
