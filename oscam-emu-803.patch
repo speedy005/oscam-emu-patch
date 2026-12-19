@@ -1,8 +1,8 @@
-patch version: 2.26.12-12077-803 (90f4fd46)
-patch date: 2026-12-14
-patch modified by speedy005 (14/12/2026)
-patch base commit: 90f4fd467d9de13c69c3fdc0b0d9e598b8211150
-patch target commit: 33714e8b82783dfb84c08bf49db2b75807e720c4
+patch version: 2.26.12-12079-803 (924d83aa)
+patch date: 2026-12-19
+patch modified by speedy005 (19/12/2026)
+patch base commit: 924d83aa8ba1cfaa242030b8ceb38a13565a4ac3
+patch target commit: 341d3f9354c5e58e6d2b783cb087d66c962770a8
 patch streamboard url: https://git.streamboard.tv/common/oscam.git
 patch emu repository url: https://github.com/speedy005/Oscam-emu.git
 patch emu branch: emu-803
@@ -768,7 +768,7 @@ index 4cda2edd..6cd27dae 100644
  
  #endif
 diff --git a/globals.h b/globals.h
-index 513adab6..3ba96d4d 100644
+index a52cc562..43de51ec 100644
 --- a/globals.h
 +++ b/globals.h
 @@ -59,6 +59,10 @@
@@ -792,7 +792,7 @@ index 513adab6..3ba96d4d 100644
 -#define BOARD_URL				"https://board.streamboard.tv"
 +#define BOARD_URL				"https://github.com/speedy005/Oscam-emu/discussions"
  #ifndef CS_VERSION
- #define CS_VERSION				"2.26.12-12077"
+ #define CS_VERSION				"2.26.12-12079"
  #endif
 @@ -407,14 +411,18 @@
  #define CS_ECM_RINGBUFFER_MAX	0x10	// max size for ECM last responsetimes ringbuffer. Keep this set to power of 2 values!
@@ -971,7 +971,7 @@ index f4bbed72..ab96a90f 100644
  		cs_log_dbg(D_CACHEEX, "push received ecm with null odd/even byte from %s", csp ? "csp" : username(cl));
  		cl->cwcacheexerr++;
 diff --git a/module-cccam.c b/module-cccam.c
-index 1134ada8..b1e30739 100644
+index 3626a80f..0bd60e57 100644
 --- a/module-cccam.c
 +++ b/module-cccam.c
 @@ -1009,7 +1009,7 @@ int32_t cc_send_cli_data(struct s_client *cl)
@@ -1002,7 +1002,7 @@ index 1134ada8..b1e30739 100644
  			{
  				xcard = ncard; // remember card (D+ / 1810 fix) if request has no provider, but card has
  			}
-@@ -4794,6 +4795,9 @@ int32_t cc_cli_connect(struct s_client *cl)
+@@ -4798,6 +4799,9 @@ int32_t cc_cli_connect(struct s_client *cl)
  	}
  
  	rdr->card_status = CARD_NEED_INIT;
@@ -10986,10 +10986,10 @@ index 7b048140..29f96e4e 100644
  int nc_des_encrypt(uint8_t *buffer, int len, uint8_t *deskey);
  int nc_des_decrypt(uint8_t *buffer, int len, uint8_t *deskey);
 diff --git a/module-newcamd.c b/module-newcamd.c
-index 19803f86..f2878181 100644
+index 009a2bd5..18d7db79 100644
 --- a/module-newcamd.c
 +++ b/module-newcamd.c
-@@ -1237,6 +1237,13 @@ static int8_t newcamd_auth_client(IN_ADDR_T ip, uint8_t *deskey)
+@@ -1241,6 +1241,13 @@ static int8_t newcamd_auth_client(IN_ADDR_T ip, uint8_t *deskey)
  			// set userfilter for au enabled clients
  			if(aureader)
  			{
@@ -11003,7 +11003,7 @@ index 19803f86..f2878181 100644
  				mk_user_au_ftab(aureader, &usr_filter);
  			}
  
-@@ -1303,7 +1310,7 @@ static int8_t newcamd_auth_client(IN_ADDR_T ip, uint8_t *deskey)
+@@ -1307,7 +1314,7 @@ static int8_t newcamd_auth_client(IN_ADDR_T ip, uint8_t *deskey)
  					uint32_t rprid;
  					found = 0;
  
@@ -12296,7 +12296,7 @@ index 96a7a4a6..395aaeb3 100644
  										if(ok == 0)
  										{
 diff --git a/module-webif.c b/module-webif.c
-index 81744513..6f5146e3 100644
+index 6b042f6b..edc55c52 100644
 --- a/module-webif.c
 +++ b/module-webif.c
 @@ -1,6 +1,7 @@
