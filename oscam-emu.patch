@@ -1,8 +1,8 @@
-patch version: 2.26.12-12079-803 (924d83aa)
-patch date: 2026-12-19
-patch modified by speedy005 (19/12/2026)
-patch base commit: 924d83aa8ba1cfaa242030b8ceb38a13565a4ac3
-patch target commit: 341d3f9354c5e58e6d2b783cb087d66c962770a8
+patch version: 2.26.12-12081-803 (b1a9fb7c)
+patch date: 2026-12-21
+patch modified by speedy005 (21/12/2026)
+patch base commit: b1a9fb7cc9f2c8e0e567f1d8bce0469846550328
+patch target commit: 0cf8d1acf1bc243a21e67b8ccb09bfc344d5d139
 patch streamboard url: https://git.streamboard.tv/common/oscam.git
 patch emu repository url: https://github.com/speedy005/Oscam-emu.git
 patch emu branch: emu-803
@@ -768,7 +768,7 @@ index 4cda2edd..6cd27dae 100644
  
  #endif
 diff --git a/globals.h b/globals.h
-index a52cc562..43de51ec 100644
+index 535a9c9b..f47a1f48 100644
 --- a/globals.h
 +++ b/globals.h
 @@ -59,6 +59,10 @@
@@ -792,7 +792,7 @@ index a52cc562..43de51ec 100644
 -#define BOARD_URL				"https://board.streamboard.tv"
 +#define BOARD_URL				"https://github.com/speedy005/Oscam-emu/discussions"
  #ifndef CS_VERSION
- #define CS_VERSION				"2.26.12-12079"
+ #define CS_VERSION				"2.26.12-12081"
  #endif
 @@ -407,14 +411,18 @@
  #define CS_ECM_RINGBUFFER_MAX	0x10	// max size for ECM last responsetimes ringbuffer. Keep this set to power of 2 values!
@@ -837,7 +837,7 @@ index a52cc562..43de51ec 100644
  } S_ENTITLEMENT;
  
  struct s_client;
-@@ -1798,6 +1815,7 @@ struct s_reader										// contains device info, reader info and card info
+@@ -1802,6 +1819,7 @@ struct s_reader										// contains device info, reader info and card info
  	char			cc_build[7];					// cccam build number
  	int8_t			cc_maxhops;						// cccam max distance
  	int8_t			cc_mindown;						// cccam min downhops
@@ -845,7 +845,7 @@ index a52cc562..43de51ec 100644
  	uint32_t		cc_id;
  	int8_t			cc_keepalive;
  	int8_t			cc_hop;							// For non-cccam reader: hop for virtual cards
-@@ -1807,6 +1825,12 @@ struct s_reader										// contains device info, reader info and card info
+@@ -1811,6 +1829,12 @@ struct s_reader										// contains device info, reader info and card info
  	int8_t			tcp_connected;
  	int32_t			tcp_ito;						// inactivity timeout
  	int32_t			tcp_rto;						// reconnect timeout
@@ -858,7 +858,7 @@ index a52cc562..43de51ec 100644
  	int32_t			tcp_reconnect_delay;			// max tcp connection block delay
  	uint8_t			ipv4force;
  	uint8_t			ipv6_connect_failed;
-@@ -1996,6 +2020,11 @@ struct s_reader										// contains device info, reader info and card info
+@@ -2000,6 +2024,11 @@ struct s_reader										// contains device info, reader info and card info
  #ifdef MODULE_GHTTP
  	uint8_t			ghttp_use_ssl;
  #endif
@@ -870,7 +870,7 @@ index a52cc562..43de51ec 100644
  #ifdef READER_CONAX
  	uint8_t			cnxlastecm;						// == 0 - last ecm has not been paired ecm, > 0 last ecm has been paired ecm
  #endif
-@@ -2224,8 +2253,34 @@ struct s_cacheex_matcher
+@@ -2228,8 +2257,34 @@ struct s_cacheex_matcher
  	struct s_cacheex_matcher *next;
  };
  
@@ -905,7 +905,7 @@ index a52cc562..43de51ec 100644
  	int32_t			nice;
  	uint32_t		netprio;
  	uint32_t		ctimeout;
-@@ -2531,6 +2586,10 @@ struct s_config
+@@ -2535,6 +2590,10 @@ struct s_config
  #else
  #define DEFAULT_STREAM_SOURCE_PORT 8001 //Enigma2
  #endif
@@ -916,7 +916,7 @@ index a52cc562..43de51ec 100644
  #endif
  
  	int32_t			max_cache_time;					// seconds ecms are stored in ecmcwcache
-@@ -2716,12 +2775,18 @@ bool boxtype_is(const char *boxtype);
+@@ -2720,12 +2779,18 @@ bool boxtype_is(const char *boxtype);
  bool boxname_is(const char *boxname);
  const char *boxtype_get(void);
  const char *boxname_get(void);
@@ -935,7 +935,7 @@ index a52cc562..43de51ec 100644
  static inline bool caid_is_betacrypt(uint16_t caid) { return caid >> 8 == 0x17; }
  static inline bool caid_is_nagra(uint16_t caid) { return caid >> 8 == 0x18; }
  static inline bool caid_is_bulcrypt(uint16_t caid) { return caid == 0x5581 || caid == 0x4AEE; }
-@@ -2739,4 +2804,8 @@ static inline uint8_t get_ecm_mode(const ECM_REQUEST *er) {
+@@ -2743,4 +2808,8 @@ static inline uint8_t get_ecm_mode(const ECM_REQUEST *er) {
  #endif
  const char *get_cardsystem_desc_by_caid(uint16_t caid);
  
@@ -12296,7 +12296,7 @@ index 96a7a4a6..395aaeb3 100644
  										if(ok == 0)
  										{
 diff --git a/module-webif.c b/module-webif.c
-index 6b042f6b..edc55c52 100644
+index 175f82bb..1e00ab30 100644
 --- a/module-webif.c
 +++ b/module-webif.c
 @@ -1,6 +1,7 @@
@@ -12412,7 +12412,7 @@ index 6b042f6b..edc55c52 100644
  
  	tpl_printf(vars, TPLADD, "TMP", "STREAMCONFIGCLIENTSELECTED%d", cfg.stream_display_client);
  	tpl_addVar(vars, TPLADD, tpl_getVar(vars, "TMP"), "selected");
-@@ -2024,10 +2072,19 @@ static bool picon_exists(char *name)
+@@ -2020,10 +2068,19 @@ static bool picon_exists(char *name)
  	char picon_name[255], path[255];
  	char *tpl_path;
  	tpl_path = cfg.http_piconpath ? cfg.http_piconpath : cfg.http_tpl;
@@ -12435,7 +12435,7 @@ index 6b042f6b..edc55c52 100644
  }
  
  static void clear_rdr_stats(struct s_reader *rdr)
-@@ -2718,7 +2775,7 @@ static char *send_oscam_reader_config(struct templatevars *vars, struct uriparam
+@@ -2720,7 +2777,7 @@ static char *send_oscam_reader_config(struct templatevars *vars, struct uriparam
  
  			if(write_server() != 0) { tpl_addMsg(vars, "Write Config failed!"); } else { tpl_addMsg(vars, "Reader config updated and saved"); }
  
@@ -12444,7 +12444,7 @@ index 6b042f6b..edc55c52 100644
  			{
  				if(rdr->typ != R_GBOX)
  				{
-@@ -3339,6 +3396,8 @@ static char *send_oscam_reader_config(struct templatevars *vars, struct uriparam
+@@ -3341,6 +3398,8 @@ static char *send_oscam_reader_config(struct templatevars *vars, struct uriparam
  	tpl_printf(vars, TPLADD, "RESHARE",      "%d", cfg.cc_reshare);
  	tpl_printf(vars, TPLADD, "CCCRECONNECT", "%d", rdr->cc_reconnect);
  
@@ -12453,7 +12453,7 @@ index 6b042f6b..edc55c52 100644
  	if(rdr->cc_keepalive)
  		{ tpl_addVar(vars, TPLADD, "KEEPALIVECHECKED", "checked"); }
  #endif
-@@ -3376,6 +3435,16 @@ static char *send_oscam_reader_config(struct templatevars *vars, struct uriparam
+@@ -3378,6 +3437,16 @@ static char *send_oscam_reader_config(struct templatevars *vars, struct uriparam
  	tpl_addVar(vars, TPLADD, "USERSCRIPT", xml_encode(vars, rdr->userscript));
  #endif
  
@@ -12470,7 +12470,7 @@ index 6b042f6b..edc55c52 100644
  	tpl_addVar(vars, TPLADD, "PROTOCOL", reader_get_type_desc(rdr, 0));
  
  	// Show only parameters which needed for the reader
-@@ -3397,6 +3466,9 @@ static char *send_oscam_reader_config(struct templatevars *vars, struct uriparam
+@@ -3399,6 +3468,9 @@ static char *send_oscam_reader_config(struct templatevars *vars, struct uriparam
  	case R_CAMD35 :
  		tpl_addVar(vars, TPLAPPEND, "READERDEPENDINGCONFIG", tpl_getTpl(vars, "READERCONFIGCAMD35BIT"));
  		break;
@@ -12480,7 +12480,7 @@ index 6b042f6b..edc55c52 100644
  	case R_CS378X :
  		tpl_addVar(vars, TPLAPPEND, "READERDEPENDINGCONFIG", tpl_getTpl(vars, "READERCONFIGCS378XBIT"));
  		break;
-@@ -5403,9 +5475,34 @@ static char *send_oscam_entitlement(struct templatevars *vars, struct uriparams
+@@ -5405,9 +5477,34 @@ static char *send_oscam_entitlement(struct templatevars *vars, struct uriparams
  
  					tpl_addVar(vars, TPLAPPEND, "LOGHISTORY", "<BR><BR>New Structure:<BR>");
  					char tbuffer[83];
@@ -12515,7 +12515,7 @@ index 6b042f6b..edc55c52 100644
  						localtime_r(&item->start, &start_t);
  						localtime_r(&item->end, &end_t);
  
-@@ -5921,6 +6018,9 @@ static char *send_oscam_status(struct templatevars * vars, struct uriparams * pa
+@@ -5923,6 +6020,9 @@ static char *send_oscam_status(struct templatevars * vars, struct uriparams * pa
  						filtered = (type == cl->typ) || (type == 'x' && (cl->typ == 'p' || cl->typ == 'r') && (cl->reader && cl->reader->cacheex.mode));
  #else
  						filtered = (type == cl->typ);
@@ -12525,7 +12525,7 @@ index 6b042f6b..edc55c52 100644
  #endif
  					}
  				}
-@@ -8042,7 +8142,7 @@ static void webif_process_userfile(struct templatevars * vars, struct uriparams
+@@ -8044,7 +8144,7 @@ static void webif_process_userfile(struct templatevars * vars, struct uriparams
  	tpl_addVar(vars, TPLADD, "FILTERFORM", tpl_getTpl(vars, "FILTERFORM"));
  }
  
@@ -12534,7 +12534,7 @@ index 6b042f6b..edc55c52 100644
  
  struct files
  {
-@@ -8054,6 +8154,11 @@ struct files
+@@ -8056,6 +8156,11 @@ struct files
  static char *send_oscam_files(struct templatevars * vars, struct uriparams * params, int8_t apicall)
  {
  	bool writable = false;
@@ -12546,7 +12546,7 @@ index 6b042f6b..edc55c52 100644
  	const struct files *entry;
  	struct files config_files[] =
  	{
-@@ -8101,6 +8206,12 @@ static char *send_oscam_files(struct templatevars * vars, struct uriparams * par
+@@ -8103,6 +8208,12 @@ static char *send_oscam_files(struct templatevars * vars, struct uriparams * par
  		{ "stats.info",      MNU_GBX_FSTAINF,   FTYPE_GBOX },     // id 27
  		{ "expired.info",    MNU_GBX_FEXPINF,   FTYPE_GBOX },     // id 28
  		{ "info.log",        MNU_GBX_INFOLOG,   FTYPE_GBOX },     // id 29
@@ -12559,7 +12559,7 @@ index 6b042f6b..edc55c52 100644
  #endif
  		{ NULL, 0, 0 },
  	};
-@@ -8171,6 +8282,21 @@ static char *send_oscam_files(struct templatevars * vars, struct uriparams * par
+@@ -8173,6 +8284,21 @@ static char *send_oscam_files(struct templatevars * vars, struct uriparams * par
  			menu_id = entry->menu_id;
  			switch(entry->type)
  			{
@@ -12581,7 +12581,7 @@ index 6b042f6b..edc55c52 100644
  			case FTYPE_CONFIG:
  				writable = 1;
  				get_config_filename(targetfile, sizeof(targetfile), entry->file);
-@@ -8208,6 +8334,10 @@ static char *send_oscam_files(struct templatevars * vars, struct uriparams * par
+@@ -8210,6 +8336,10 @@ static char *send_oscam_files(struct templatevars * vars, struct uriparams * par
  		}
  	}
  
@@ -12592,7 +12592,7 @@ index 6b042f6b..edc55c52 100644
  	if(cfg.http_css)
  	{
  		tpl_addVar(vars, TPLADD, "VIEW_FILEMENUCSS", tpl_getTpl(vars, "FILEMENUCSS"));
-@@ -8221,7 +8351,23 @@ static char *send_oscam_files(struct templatevars * vars, struct uriparams * par
+@@ -8223,7 +8353,23 @@ static char *send_oscam_files(struct templatevars * vars, struct uriparams * par
  			{
  				FILE *fpsave;
  				char *fcontent = getParam(params, "filecontent");
@@ -12617,7 +12617,7 @@ index 6b042f6b..edc55c52 100644
  				{
  					int32_t i, lastpos = 0, len = cs_strlen(fcontent) + 1;
  					//write submitted file line by line to disk and remove windows linebreaks
-@@ -8236,8 +8382,16 @@ static char *send_oscam_files(struct templatevars * vars, struct uriparams * par
+@@ -8238,8 +8384,16 @@ static char *send_oscam_files(struct templatevars * vars, struct uriparams * par
  							lastpos = i + 1;
  						}
  					}
@@ -12636,7 +12636,7 @@ index 6b042f6b..edc55c52 100644
  					// Reinit on save
  					switch(menu_id)
  					{
-@@ -8264,6 +8418,8 @@ static char *send_oscam_files(struct templatevars * vars, struct uriparams * par
+@@ -8266,6 +8420,8 @@ static char *send_oscam_files(struct templatevars * vars, struct uriparams * par
  						break;
  					}
  				}
@@ -12645,7 +12645,7 @@ index 6b042f6b..edc55c52 100644
  			}
  		}
  
-@@ -8712,7 +8868,11 @@ static char *send_oscam_EMM_running(struct templatevars * vars, struct uriparams
+@@ -8714,7 +8870,11 @@ static char *send_oscam_EMM_running(struct templatevars * vars, struct uriparams
  		else if(!proxy && rdr->csystem_active)     // local active reader
  		{
  			csystem = rdr->csystem;
@@ -12658,7 +12658,7 @@ index 6b042f6b..edc55c52 100644
  		}
  
  		if(csystem)
-@@ -10216,7 +10376,11 @@ static int32_t readRequest(FILE * f, IN_ADDR_T in, char **result, int8_t forcePl
+@@ -10222,7 +10382,11 @@ static int32_t readRequest(FILE * f, IN_ADDR_T in, char **result, int8_t forcePl
  	int32_t fd;
  	int8_t allocation_failed = 0;
  	struct timespec deadline;
@@ -12876,7 +12876,7 @@ index 593f37e0..2acb7c4d 100644
  }
  
 diff --git a/oscam-config-reader.c b/oscam-config-reader.c
-index dab2eb49..8536e8b9 100644
+index 5f92881c..d818d576 100644
 --- a/oscam-config-reader.c
 +++ b/oscam-config-reader.c
 @@ -1,6 +1,7 @@
@@ -13389,10 +13389,10 @@ index dab2eb49..8536e8b9 100644
  		if(rdr->label[0])
  		{
  			fprintf(f, "[reader]\n");
-@@ -1761,5 +2123,6 @@ void reload_readerdb(void)
- 	}
- 	free_readerdb(); // release the old readerdb
- 	configured_readers = new_readers;
+@@ -1968,5 +2330,6 @@ void reload_readerdb(void)
+ 
+ 	int32_t count = free_reader_list(&old_readers); // release the old readerdb
+ 	cs_log("readerdb %d readers freed", count);
 +	ecmbin_reload();
  	init_cardreader(); // start the readers
  }
@@ -13896,7 +13896,7 @@ index 486d62c3..1bf94e52 100644
  	{
  		rdr_log_dbg(reader, D_EMM, "reader auprovid = %06X matching with emm provid = %06X -> SEND!", prid, provid);
 diff --git a/oscam-reader.c b/oscam-reader.c
-index d64bbadb..2f49e56f 100644
+index 4dfa67e2..635a6355 100644
 --- a/oscam-reader.c
 +++ b/oscam-reader.c
 @@ -794,6 +794,11 @@ void clear_block_delay(struct s_reader *rdr)
@@ -13944,7 +13944,7 @@ index 576804c9..6e1c7137 100644
  	return "unknown";
  }
 diff --git a/oscam.c b/oscam.c
-index 5caf71f2..099964ca 100644
+index 876082e5..31eb77cc 100644
 --- a/oscam.c
 +++ b/oscam.c
 @@ -1,6 +1,7 @@
@@ -13975,7 +13975,7 @@ index 5caf71f2..099964ca 100644
  
  	fprintf(fp, "\n");
  	write_conf(MODULE_CAMD33, "camd 3.3x");
-@@ -1756,6 +1763,12 @@ const struct s_cardreader *cardreaders[] =
+@@ -1783,6 +1790,12 @@ const struct s_cardreader *cardreaders[] =
  #ifdef CARDREADER_STINGER
  	&cardreader_stinger,
  #endif
@@ -13988,7 +13988,7 @@ index 5caf71f2..099964ca 100644
  
  	NULL
  };
-@@ -1907,6 +1920,7 @@ int32_t main(int32_t argc, char *argv[])
+@@ -1934,6 +1947,7 @@ int32_t main(int32_t argc, char *argv[])
  	cacheex_init_hitcache();
  	init_config();
  	init_nice();
@@ -13996,7 +13996,7 @@ index 5caf71f2..099964ca 100644
  #ifdef CS_CACHEEX_AIO
  	init_cw_cache();
  	init_ecm_cache();
-@@ -1937,7 +1951,11 @@ int32_t main(int32_t argc, char *argv[])
+@@ -1964,7 +1978,11 @@ int32_t main(int32_t argc, char *argv[])
  	}
  
  	init_sidtab();
@@ -14009,7 +14009,7 @@ index 5caf71f2..099964ca 100644
  	init_signal();
  	init_provid();
 diff --git a/reader-common.c b/reader-common.c
-index c40d687d..caeb6342 100644
+index 77280e29..ebbcee9a 100644
 --- a/reader-common.c
 +++ b/reader-common.c
 @@ -1,4 +1,5 @@
@@ -14026,7 +14026,7 @@ index c40d687d..caeb6342 100644
  
  extern const struct s_cardsystem *cardsystems[];
  extern char *RDR_CD_TXT[];
-@@ -152,6 +154,18 @@ static int32_t reader_get_cardsystem(struct s_reader *reader, ATR *atr)
+@@ -163,6 +165,18 @@ static int32_t reader_get_cardsystem(struct s_reader *reader, ATR *atr)
  {
  	int32_t i;
  
@@ -14045,7 +14045,7 @@ index c40d687d..caeb6342 100644
  	for(i = 0; cardsystems[i]; i++)
  	{
  		NULLFREE(reader->csystem_data);
-@@ -184,6 +198,7 @@ static int32_t reader_get_cardsystem(struct s_reader *reader, ATR *atr)
+@@ -195,6 +209,7 @@ static int32_t reader_get_cardsystem(struct s_reader *reader, ATR *atr)
  
  void cardreader_do_reset(struct s_reader *reader)
  {
@@ -14053,7 +14053,7 @@ index c40d687d..caeb6342 100644
  	reader_nullcard(reader);
  	ATR atr;
  	int32_t ret = 0;
-@@ -273,6 +288,7 @@ static int32_t cardreader_device_init(struct s_reader *reader)
+@@ -284,6 +299,7 @@ static int32_t cardreader_device_init(struct s_reader *reader)
  
  int32_t cardreader_do_checkhealth(struct s_reader *reader)
  {
@@ -14061,7 +14061,7 @@ index c40d687d..caeb6342 100644
  	struct s_client *cl = reader->client;
  	if(reader_card_inserted(reader))
  	{
-@@ -338,6 +354,13 @@ bool cardreader_init(struct s_reader *reader)
+@@ -346,6 +362,13 @@ bool cardreader_init(struct s_reader *reader)
  	client->typ = 'r';
  	int8_t i = 0;
  	set_localhost_ip(&client->ip);
