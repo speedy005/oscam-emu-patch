@@ -1,8 +1,8 @@
-patch version: 2.26.12-12081-803 (b1a9fb7c)
+patch version: 2.26.12-12082-803 (ad874657)
 patch date: 2026-12-21
 patch modified by speedy005 (21/12/2026)
-patch base commit: b1a9fb7cc9f2c8e0e567f1d8bce0469846550328
-patch target commit: 0cf8d1acf1bc243a21e67b8ccb09bfc344d5d139
+patch base commit: ad87465768e0e0efa51a7555765fff007005c1a1
+patch target commit: 55980917aa3b0dbaf484f663af32921c2318a73c
 patch streamboard url: https://git.streamboard.tv/common/oscam.git
 patch emu repository url: https://github.com/speedy005/Oscam-emu.git
 patch emu branch: emu-803
@@ -768,7 +768,7 @@ index 4cda2edd..6cd27dae 100644
  
  #endif
 diff --git a/globals.h b/globals.h
-index 535a9c9b..f47a1f48 100644
+index 6841460d..167d615b 100644
 --- a/globals.h
 +++ b/globals.h
 @@ -59,6 +59,10 @@
@@ -792,7 +792,7 @@ index 535a9c9b..f47a1f48 100644
 -#define BOARD_URL				"https://board.streamboard.tv"
 +#define BOARD_URL				"https://github.com/speedy005/Oscam-emu/discussions"
  #ifndef CS_VERSION
- #define CS_VERSION				"2.26.12-12081"
+ #define CS_VERSION				"2.26.12-12082"
  #endif
 @@ -407,14 +411,18 @@
  #define CS_ECM_RINGBUFFER_MAX	0x10	// max size for ECM last responsetimes ringbuffer. Keep this set to power of 2 values!
