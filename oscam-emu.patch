@@ -1,5 +1,5 @@
-patch version: 2.26.12-12092-802 (de671256)
-patch date: 2026-12-26 15:00:24 CET (+01:00)
+patch version: 2.26.12-12093-802 (31d3ca23)
+patch date: 2026-12-27 00:03:23 CET (+01:00)
 ---
 diff --git a/CMakeLists.txt b/CMakeLists.txt
 index f5fe90a28f4d56667598abcbe6f2c49a404fa021..4c031a4f639af5f1c6d03e02b0b518e888a54c05 100644
@@ -452,7 +452,7 @@ index 4cda2edd6bbc69299e02e7ea7d1d29f25007df1e..6cd27daeb71eacb4a0c7700cd048ecae
  
  #endif
 diff --git a/globals.h b/globals.h
-index 73a4fddf19542902280ff60c1fe12fa0418b44f8..31c0fb835d9cdf2976239523a8a1466b66cffc2f 100644
+index 4e318ae8c34a4f588071eb927d80ae6b878ae209..e4da40e5d4d0735571240ef2faafee0f19e522db 100644
 --- a/globals.h
 +++ b/globals.h
 @@ -368,9 +368,9 @@
@@ -465,7 +465,7 @@ index 73a4fddf19542902280ff60c1fe12fa0418b44f8..31c0fb835d9cdf2976239523a8a1466b
 -#define BOARD_URL				"https://board.streamboard.tv"
 +#define BOARD_URL				"https://github.com/oscam-mirror/oscam-emu/discussions"
  #ifndef CS_VERSION
- #define CS_VERSION				"2.26.12-12092"
+ #define CS_VERSION				"2.26.12-12093"
  #endif
 @@ -407,14 +407,18 @@
  #define CS_ECM_RINGBUFFER_MAX	0x10	// max size for ECM last responsetimes ringbuffer. Keep this set to power of 2 values!
