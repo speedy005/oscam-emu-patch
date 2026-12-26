@@ -1,5 +1,5 @@
-patch version: 2.26.12-12091-802 (4667395e)
-patch date: 2026-12-25 07:47:07 CET (+01:00)
+patch version: 2.26.12-12091-802 (e26fcb72)
+patch date: 2026-12-26 14:45:29 CET (+01:00)
 ---
 diff --git a/CMakeLists.txt b/CMakeLists.txt
 index f5fe90a28f4d56667598abcbe6f2c49a404fa021..4c031a4f639af5f1c6d03e02b0b518e888a54c05 100644
@@ -452,10 +452,10 @@ index 4cda2edd6bbc69299e02e7ea7d1d29f25007df1e..6cd27daeb71eacb4a0c7700cd048ecae
  
  #endif
 diff --git a/globals.h b/globals.h
-index e5c2c466d330b6073df35fa51405867761db5b80..6611b2460cb1eed278b49ebfdcb584d6af2cc937 100644
+index 73a4fddf19542902280ff60c1fe12fa0418b44f8..6611b2460cb1eed278b49ebfdcb584d6af2cc937 100644
 --- a/globals.h
 +++ b/globals.h
-@@ -368,9 +368,9 @@
+@@ -368,11 +368,11 @@
  /* ===========================
   *			constants
   * =========================== */
@@ -465,8 +465,11 @@ index e5c2c466d330b6073df35fa51405867761db5b80..6611b2460cb1eed278b49ebfdcb584d6
 -#define BOARD_URL				"https://board.streamboard.tv"
 +#define BOARD_URL				"https://github.com/oscam-mirror/oscam-emu/discussions"
  #ifndef CS_VERSION
- #define CS_VERSION				"2.26.12-12091"
+-#define CS_VERSION				"2.26.12-12092"
++#define CS_VERSION				"2.26.12-12091"
  #endif
+ #ifndef CS_GIT_COMMIT
+ #define CS_GIT_COMMIT			"a2b4c6d8"
 @@ -407,14 +407,18 @@
  #define CS_ECM_RINGBUFFER_MAX	0x10	// max size for ECM last responsetimes ringbuffer. Keep this set to power of 2 values!
  
@@ -705,7 +708,7 @@ index 2adf45189af3ebc93e28041b300f09b4a142231e..76f0a6ffd8528a2b48d1cc02e961a3e5
  			ErrorCode = oscam_sttkd_KeyWrite(tkd_desc_info[demux[demux_id].dev_index].key_hndl, l, cw + (l * 8));
  
 diff --git a/module-dvbapi.c b/module-dvbapi.c
-index 8b83e7cc88797f7398a4ab3956d69df12300e780..d81b458e2acfd731db50cdde8239e72be3f3c0da 100644
+index 8bc0ce00f4b3f052ccc19942151cd838c792e870..d81b458e2acfd731db50cdde8239e72be3f3c0da 100644
 --- a/module-dvbapi.c
 +++ b/module-dvbapi.c
 @@ -1903,7 +1903,14 @@ void dvbapi_start_emm_filter(int32_t demux_id)
@@ -859,7 +862,20 @@ index 8b83e7cc88797f7398a4ab3956d69df12300e780..d81b458e2acfd731db50cdde8239e72b
  	{
  		dvbapi_start_pmt_filter(demux_id);
  	}
-@@ -5619,6 +5712,7 @@ void dvbapi_process_input(int32_t demux_id, int32_t filter_num, uint8_t *buffer,
+@@ -4499,11 +4592,7 @@ int32_t dvbapi_parse_capmt(const uint8_t *buffer, uint32_t length, int32_t connf
+ 	parameters.srvtype = -1;
+ 
+ #if defined WITH_COOLAPI || defined WITH_COOLAPI2
+-	ca_pmt_list_management = buffer[0];
+-	if(ca_pmt_list_management > CA_PMT_LIST_UPDATE)
+-	{
+-		ca_pmt_list_management = CA_PMT_LIST_ONLY;
+-	}
++	ca_pmt_list_management = CA_PMT_LIST_ONLY;
+ #else
+ 	ca_pmt_list_management = buffer[0];
+ #endif
+@@ -5623,6 +5712,7 @@ void dvbapi_process_input(int32_t demux_id, int32_t filter_num, uint8_t *buffer,
  	if(filtertype == TYPE_ECM && curpid)
  	{
  		uint32_t chid = 0x10000;
@@ -867,7 +883,7 @@ index 8b83e7cc88797f7398a4ab3956d69df12300e780..d81b458e2acfd731db50cdde8239e72b
  		ECM_REQUEST *er;
  
  		if(len != 0) // len = 0 receiver encountered an internal bufferoverflow!
-@@ -5644,8 +5738,25 @@ void dvbapi_process_input(int32_t demux_id, int32_t filter_num, uint8_t *buffer,
+@@ -5648,8 +5738,25 @@ void dvbapi_process_input(int32_t demux_id, int32_t filter_num, uint8_t *buffer,
  				return;
  			}
  
@@ -894,7 +910,7 @@ index 8b83e7cc88797f7398a4ab3956d69df12300e780..d81b458e2acfd731db50cdde8239e72b
  			{
  				if(!(er = get_ecmtask()))
  				{
-@@ -5989,6 +6100,35 @@ void dvbapi_process_input(int32_t demux_id, int32_t filter_num, uint8_t *buffer,
+@@ -5993,6 +6100,35 @@ void dvbapi_process_input(int32_t demux_id, int32_t filter_num, uint8_t *buffer,
  			return; // just skip on internal buffer overflow
  		}
  
@@ -930,7 +946,7 @@ index 8b83e7cc88797f7398a4ab3956d69df12300e780..d81b458e2acfd731db50cdde8239e72b
  		// fix to handle more than one irdeto emm packet
  		uint8_t *pbuf = buffer;
  		int32_t done = 0;
-@@ -7233,8 +7373,10 @@ void dvbapi_write_cw(int32_t demux_id, int32_t pid, int32_t stream_id, uint8_t *
+@@ -7237,8 +7373,10 @@ void dvbapi_write_cw(int32_t demux_id, int32_t pid, int32_t stream_id, uint8_t *
  	for(n = 0; n < 2; n++)
  	{
  		// Check if cw has changed and if new cw is empty (all zeros)
@@ -942,7 +958,7 @@ index 8b83e7cc88797f7398a4ab3956d69df12300e780..d81b458e2acfd731db50cdde8239e72b
  		{
  			// prepare ca device
  			uint32_t idx = dvbapi_ca_set_pid(demux_id, pid, stream_id, (algo == CA_ALGO_DES), msgid);
-@@ -7535,7 +7677,9 @@ void dvbapi_send_dcw(struct s_client *client, ECM_REQUEST *er)
+@@ -7539,7 +7677,9 @@ void dvbapi_send_dcw(struct s_client *client, ECM_REQUEST *er)
  
  		// 0=matching ecm hash, 2=no filter, 3=table reset, 4=cache-ex response
  		// Check only against last_cw[0] (index 0) - No need to check the rest
@@ -953,7 +969,7 @@ index 8b83e7cc88797f7398a4ab3956d69df12300e780..d81b458e2acfd731db50cdde8239e72b
  		{
  			// check for matching control word
  			if(memcmp(er->cw, demux[i].last_cw[0][0], 8) == 0 &&
-@@ -8552,7 +8696,9 @@ int32_t dvbapi_check_ecm_delayed_delivery(int32_t demux_id, ECM_REQUEST *er)
+@@ -8556,7 +8696,9 @@ int32_t dvbapi_check_ecm_delayed_delivery(int32_t demux_id, ECM_REQUEST *er)
  	}
  
  	// Check for null cw
