@@ -1,5 +1,5 @@
-patch version: 2.26.12-12094-802 (e6a7dba3)
-patch date: 2026-12-27 18:11:11 CET (+01:00)
+patch version: 2.26.12-12095-802 (a5797a67)
+patch date: 2026-12-27 18:24:23 CET (+01:00)
 ---
 diff --git a/CMakeLists.txt b/CMakeLists.txt
 index f5fe90a28f4d56667598abcbe6f2c49a404fa021..4c031a4f639af5f1c6d03e02b0b518e888a54c05 100644
@@ -452,7 +452,7 @@ index 4cda2edd6bbc69299e02e7ea7d1d29f25007df1e..6cd27daeb71eacb4a0c7700cd048ecae
  
  #endif
 diff --git a/globals.h b/globals.h
-index 4340f8d50befbcc15f7316874d042b400b8738fe..0eb333723c46e5000c85a82428e3fde6f51d7a7a 100644
+index a66143d3470f151124574d7c98b38f51eaea930d..402105a036fecdea524cf59515f55470bd68a64c 100644
 --- a/globals.h
 +++ b/globals.h
 @@ -368,9 +368,9 @@
@@ -465,7 +465,7 @@ index 4340f8d50befbcc15f7316874d042b400b8738fe..0eb333723c46e5000c85a82428e3fde6
 -#define BOARD_URL				"https://board.streamboard.tv"
 +#define BOARD_URL				"https://github.com/oscam-mirror/oscam-emu/discussions"
  #ifndef CS_VERSION
- #define CS_VERSION				"2.26.12-12094"
+ #define CS_VERSION				"2.26.12-12095"
  #endif
 @@ -407,14 +407,18 @@
  #define CS_ECM_RINGBUFFER_MAX	0x10	// max size for ECM last responsetimes ringbuffer. Keep this set to power of 2 values!
@@ -705,7 +705,7 @@ index 2adf45189af3ebc93e28041b300f09b4a142231e..76f0a6ffd8528a2b48d1cc02e961a3e5
  			ErrorCode = oscam_sttkd_KeyWrite(tkd_desc_info[demux[demux_id].dev_index].key_hndl, l, cw + (l * 8));
  
 diff --git a/module-dvbapi.c b/module-dvbapi.c
-index 8bc0ce00f4b3f052ccc19942151cd838c792e870..f3a4804f4b3736d3f814e3153af664c6f73cdf93 100644
+index 11345eba071d75b635fd7d5275d7a86f0cee6361..6a42310fc9b9032a0d333548ef0ddae74c7e0f83 100644
 --- a/module-dvbapi.c
 +++ b/module-dvbapi.c
 @@ -1903,7 +1903,14 @@ void dvbapi_start_emm_filter(int32_t demux_id)
@@ -859,7 +859,7 @@ index 8bc0ce00f4b3f052ccc19942151cd838c792e870..f3a4804f4b3736d3f814e3153af664c6
  	{
  		dvbapi_start_pmt_filter(demux_id);
  	}
-@@ -5623,6 +5716,7 @@ void dvbapi_process_input(int32_t demux_id, int32_t filter_num, uint8_t *buffer,
+@@ -5615,6 +5708,7 @@ void dvbapi_process_input(int32_t demux_id, int32_t filter_num, uint8_t *buffer,
  	if(filtertype == TYPE_ECM && curpid)
  	{
  		uint32_t chid = 0x10000;
@@ -867,7 +867,7 @@ index 8bc0ce00f4b3f052ccc19942151cd838c792e870..f3a4804f4b3736d3f814e3153af664c6
  		ECM_REQUEST *er;
  
  		if(len != 0) // len = 0 receiver encountered an internal bufferoverflow!
-@@ -5648,8 +5742,25 @@ void dvbapi_process_input(int32_t demux_id, int32_t filter_num, uint8_t *buffer,
+@@ -5640,8 +5734,25 @@ void dvbapi_process_input(int32_t demux_id, int32_t filter_num, uint8_t *buffer,
  				return;
  			}
  
@@ -894,7 +894,7 @@ index 8bc0ce00f4b3f052ccc19942151cd838c792e870..f3a4804f4b3736d3f814e3153af664c6
  			{
  				if(!(er = get_ecmtask()))
  				{
-@@ -5993,6 +6104,35 @@ void dvbapi_process_input(int32_t demux_id, int32_t filter_num, uint8_t *buffer,
+@@ -5985,6 +6096,35 @@ void dvbapi_process_input(int32_t demux_id, int32_t filter_num, uint8_t *buffer,
  			return; // just skip on internal buffer overflow
  		}
  
@@ -930,7 +930,7 @@ index 8bc0ce00f4b3f052ccc19942151cd838c792e870..f3a4804f4b3736d3f814e3153af664c6
  		// fix to handle more than one irdeto emm packet
  		uint8_t *pbuf = buffer;
  		int32_t done = 0;
-@@ -7237,8 +7377,10 @@ void dvbapi_write_cw(int32_t demux_id, int32_t pid, int32_t stream_id, uint8_t *
+@@ -7229,8 +7369,10 @@ void dvbapi_write_cw(int32_t demux_id, int32_t pid, int32_t stream_id, uint8_t *
  	for(n = 0; n < 2; n++)
  	{
  		// Check if cw has changed and if new cw is empty (all zeros)
@@ -942,7 +942,7 @@ index 8bc0ce00f4b3f052ccc19942151cd838c792e870..f3a4804f4b3736d3f814e3153af664c6
  		{
  			// prepare ca device
  			uint32_t idx = dvbapi_ca_set_pid(demux_id, pid, stream_id, (algo == CA_ALGO_DES), msgid);
-@@ -7539,7 +7681,9 @@ void dvbapi_send_dcw(struct s_client *client, ECM_REQUEST *er)
+@@ -7531,7 +7673,9 @@ void dvbapi_send_dcw(struct s_client *client, ECM_REQUEST *er)
  
  		// 0=matching ecm hash, 2=no filter, 3=table reset, 4=cache-ex response
  		// Check only against last_cw[0] (index 0) - No need to check the rest
@@ -953,7 +953,7 @@ index 8bc0ce00f4b3f052ccc19942151cd838c792e870..f3a4804f4b3736d3f814e3153af664c6
  		{
  			// check for matching control word
  			if(memcmp(er->cw, demux[i].last_cw[0][0], 8) == 0 &&
-@@ -8556,7 +8700,9 @@ int32_t dvbapi_check_ecm_delayed_delivery(int32_t demux_id, ECM_REQUEST *er)
+@@ -8548,7 +8692,9 @@ int32_t dvbapi_check_ecm_delayed_delivery(int32_t demux_id, ECM_REQUEST *er)
  	}
  
  	// Check for null cw
@@ -10537,7 +10537,7 @@ index 324c43bc92c95f1eb1769cad270e9b5a69837f53..284f47e0b218b2fb673f4e4a90691104
  				prv = ea;
  				continue; // proxy can convert or reject
 diff --git a/module-streamrelay.c b/module-streamrelay.c
-index e137722bb0a84921ca80ab3dd5fa3a2cdefca398..2aa873ff066a4ef449c771f22e74ed4bb69b56f6 100644
+index 0c1a064b490181c8a0452cdc21a34767c0a819f4..57c3b959a7e364659d263345c0681b066d5f258b 100644
 --- a/module-streamrelay.c
 +++ b/module-streamrelay.c
 @@ -15,6 +15,12 @@
@@ -10585,7 +10585,7 @@ index e137722bb0a84921ca80ab3dd5fa3a2cdefca398..2aa873ff066a4ef449c771f22e74ed4b
  #if DVBCSA_KEY_ECM
  static uint16_t last_srvid[STREAM_SERVER_MAX_CONNECTIONS];
  #endif
-@@ -142,19 +164,48 @@ static void radegast_client_ecm(stream_client_data *cdata)
+@@ -143,19 +165,48 @@ static void radegast_client_ecm(stream_client_data *cdata)
  			{ send_to_radegast(outgoing_data, packet_len); }
  	}
  }
@@ -10637,7 +10637,7 @@ index e137722bb0a84921ca80ab3dd5fa3a2cdefca398..2aa873ff066a4ef449c771f22e74ed4b
  
  static void write_cw(ECM_REQUEST *er, int32_t connid)
  {
-@@ -166,13 +217,25 @@ static void write_cw(ECM_REQUEST *er, int32_t connid)
+@@ -167,13 +218,25 @@ static void write_cw(ECM_REQUEST *er, int32_t connid)
  	if (memcmp(er->cw, "\x00\x00\x00\x00\x00\x00\x00\x00", 8) != 0)
  	{
  		if (has_dvbcsa_ecm)
@@ -10665,7 +10665,7 @@ index e137722bb0a84921ca80ab3dd5fa3a2cdefca398..2aa873ff066a4ef449c771f22e74ed4b
  	}
  #if DVBCSA_KEY_ECM
  	if (er->srvid != last_srvid[connid] && ecm != 0 && has_dvbcsa_ecm)
-@@ -185,6 +248,11 @@ static void write_cw(ECM_REQUEST *er, int32_t connid)
+@@ -186,6 +249,11 @@ static void write_cw(ECM_REQUEST *er, int32_t connid)
  		last_srvid[connid] = er->srvid;
  	}
  #endif
@@ -10677,7 +10677,7 @@ index e137722bb0a84921ca80ab3dd5fa3a2cdefca398..2aa873ff066a4ef449c771f22e74ed4b
  }
  
  static void update_client_info(ECM_REQUEST *er, int32_t connid)
-@@ -215,24 +283,20 @@ static void update_client_info(ECM_REQUEST *er, int32_t connid)
+@@ -216,24 +284,20 @@ static void update_client_info(ECM_REQUEST *er, int32_t connid)
  bool stream_write_cw(ECM_REQUEST *er)
  {
  	int32_t i;
@@ -10712,7 +10712,7 @@ index e137722bb0a84921ca80ab3dd5fa3a2cdefca398..2aa873ff066a4ef449c771f22e74ed4b
  }
  
  static void SearchTsPackets(const uint8_t *buf, const uint32_t bufLength, uint16_t *packetSize, uint16_t *startOffset)
-@@ -362,6 +426,9 @@ static void ParsePatData(stream_client_data *cdata)
+@@ -363,6 +427,9 @@ static void ParsePatData(stream_client_data *cdata)
  {
  	int32_t i;
  	uint16_t srvid;
@@ -10722,7 +10722,7 @@ index e137722bb0a84921ca80ab3dd5fa3a2cdefca398..2aa873ff066a4ef449c771f22e74ed4b
  	for (i = 8; i + 7 < SCT_LEN(cdata->pat_data); i += 4)
  	{
  		srvid = b2i(2, cdata->pat_data + i);
-@@ -378,6 +445,21 @@ static void ParsePatData(stream_client_data *cdata)
+@@ -379,6 +446,21 @@ static void ParsePatData(stream_client_data *cdata)
  	}
  }
  
@@ -10744,7 +10744,7 @@ index e137722bb0a84921ca80ab3dd5fa3a2cdefca398..2aa873ff066a4ef449c771f22e74ed4b
  static void ParseDescriptors(const uint8_t *buffer, const uint16_t info_length, uint8_t *type)
  {
  	uint32_t i;
-@@ -545,6 +627,9 @@ static void ParsePmtData(stream_client_data *cdata)
+@@ -546,6 +628,9 @@ static void ParsePmtData(stream_client_data *cdata)
  			case 0xD1:
  			case 0xEA:
  			{
@@ -10754,7 +10754,7 @@ index e137722bb0a84921ca80ab3dd5fa3a2cdefca398..2aa873ff066a4ef449c771f22e74ed4b
  				cs_log_dbg(D_READER, "Stream client %i found video pid: 0x%04X (%i)",
  							cdata->connid, elementary_pid, elementary_pid);
  				stream_parse_pmt_ca_descriptor(cdata->pmt_data, i, 5, es_info_length, cdata);
-@@ -559,6 +644,15 @@ static void ParsePmtData(stream_client_data *cdata)
+@@ -560,6 +645,15 @@ static void ParsePmtData(stream_client_data *cdata)
  			case 0x2E:
  			case 0x81:
  			{
@@ -10770,7 +10770,7 @@ index e137722bb0a84921ca80ab3dd5fa3a2cdefca398..2aa873ff066a4ef449c771f22e74ed4b
  				cs_log_dbg(D_READER, "Stream client %i found audio pid: 0x%04X (%i)",
  							cdata->connid, elementary_pid, elementary_pid);
  				break;
-@@ -570,16 +664,88 @@ static void ParsePmtData(stream_client_data *cdata)
+@@ -571,16 +665,88 @@ static void ParsePmtData(stream_client_data *cdata)
  				uint8_t type = STREAM_UNDEFINED;
  				ParseDescriptors(cdata->pmt_data + i + 5, es_info_length, &type);
  				if (type == STREAM_AUDIO)
@@ -10863,7 +10863,7 @@ index e137722bb0a84921ca80ab3dd5fa3a2cdefca398..2aa873ff066a4ef449c771f22e74ed4b
  
  static void ParseTsPackets(stream_client_data *data, uint8_t *stream_buf, uint32_t bufLength, uint16_t packetSize)
  {
-@@ -621,7 +787,11 @@ static void ParseTsPackets(stream_client_data *data, uint8_t *stream_buf, uint32
+@@ -622,7 +788,11 @@ static void ParseTsPackets(stream_client_data *data, uint8_t *stream_buf, uint32
  	}
  }
  
@@ -10876,7 +10876,7 @@ index e137722bb0a84921ca80ab3dd5fa3a2cdefca398..2aa873ff066a4ef449c771f22e74ed4b
  {
  	if (fill[oddeven] > 0)
  	{
-@@ -639,10 +809,531 @@ static void decrypt(struct dvbcsa_bs_batch_s *tsbbatch, uint16_t fill[2], const
+@@ -640,10 +810,531 @@ static void decrypt(struct dvbcsa_bs_batch_s *tsbbatch, uint16_t fill[2], const
  
  		fill[oddeven] = 0;
  
@@ -11409,7 +11409,7 @@ index e137722bb0a84921ca80ab3dd5fa3a2cdefca398..2aa873ff066a4ef449c771f22e74ed4b
  
  static void DescrambleTsPackets(stream_client_data *data, uint8_t *stream_buf, uint32_t bufLength, uint16_t packetSize, struct dvbcsa_bs_batch_s *tsbbatch)
  {
-@@ -665,6 +1356,31 @@ static void DescrambleTsPackets(stream_client_data *data, uint8_t *stream_buf, u
+@@ -666,6 +1357,31 @@ static void DescrambleTsPackets(stream_client_data *data, uint8_t *stream_buf, u
  		if (packetSize - offset < 1)
  			{ continue; }
  #ifdef MODULE_RADEGAST
@@ -11441,7 +11441,7 @@ index e137722bb0a84921ca80ab3dd5fa3a2cdefca398..2aa873ff066a4ef449c771f22e74ed4b
  		if (data->ecm_pid && pid == data->ecm_pid) // Process the ECM data
  		{
  			// set to null pid
-@@ -774,6 +1490,9 @@ static void stream_client_disconnect(stream_client_conn_data *conndata)
+@@ -776,6 +1492,9 @@ static void stream_client_disconnect(stream_client_conn_data *conndata)
  	stream_cur_srvid[conndata->connid] = NO_SRVID_VALUE;
  #if DVBCSA_KEY_ECM
  	last_srvid[conndata->connid] = NO_SRVID_VALUE;
@@ -11451,7 +11451,7 @@ index e137722bb0a84921ca80ab3dd5fa3a2cdefca398..2aa873ff066a4ef449c771f22e74ed4b
  #endif
  	SAFE_MUTEX_UNLOCK(&fixed_key_srvid_mutex);
  
-@@ -870,10 +1589,12 @@ static void *stream_client_handler(void *arg)
+@@ -872,10 +1591,12 @@ static void *stream_client_handler(void *arg)
  	uint8_t descrambling = 0;
  
  	struct timeb start, end;
@@ -11466,7 +11466,7 @@ index e137722bb0a84921ca80ab3dd5fa3a2cdefca398..2aa873ff066a4ef449c771f22e74ed4b
  	struct dvbcsa_bs_batch_s *tsbbatch = NULL;
  
  	create_streamrelay_client(conndata);
-@@ -947,14 +1668,25 @@ static void *stream_client_handler(void *arg)
+@@ -949,14 +1670,25 @@ static void *stream_client_handler(void *arg)
  		if (data->srvid == 0) // We didn't get a srvid - Exit
  			{ break; }
  
@@ -11492,7 +11492,7 @@ index e137722bb0a84921ca80ab3dd5fa3a2cdefca398..2aa873ff066a4ef449c771f22e74ed4b
  		SAFE_MUTEX_UNLOCK(&fixed_key_srvid_mutex);
  
  		cs_log("Stream client %i request. host=%s port=%d path=%s (%s)", conndata->connid, conndata->stream_host, cfg.stream_source_port, stream_path, !cfg.stream_client_source_host ? "config" : strchr(http_host,':') ? "http header" : "client ip");
-@@ -978,6 +1710,9 @@ static void *stream_client_handler(void *arg)
+@@ -980,6 +1712,9 @@ static void *stream_client_handler(void *arg)
  		data->have_cat_data = 0;
  		data->have_ecm_data = 0;
  		data->have_emm_data = 0;
@@ -11502,7 +11502,7 @@ index e137722bb0a84921ca80ab3dd5fa3a2cdefca398..2aa873ff066a4ef449c771f22e74ed4b
  
  		while (!exit_oscam && clientStatus != -1 && streamConnectErrorCount < 3
  				&& streamDataErrorCount < 15)
-@@ -1002,6 +1737,18 @@ static void *stream_client_handler(void *arg)
+@@ -1004,6 +1739,18 @@ static void *stream_client_handler(void *arg)
  					&& (streamConnectErrorCount < 3 || streamDataErrorCount < 15))
  #endif
  			{
@@ -11521,7 +11521,7 @@ index e137722bb0a84921ca80ab3dd5fa3a2cdefca398..2aa873ff066a4ef449c771f22e74ed4b
  				if (!streamrelay_client[conndata->connid] || streamrelay_client[conndata->connid]->kill)
  				{
  					clientStatus = -1;
-@@ -1108,9 +1855,26 @@ static void *stream_client_handler(void *arg)
+@@ -1110,9 +1857,26 @@ static void *stream_client_handler(void *arg)
  								clientStatus = -1;
  								break;
  							}
@@ -11550,7 +11550,7 @@ index e137722bb0a84921ca80ab3dd5fa3a2cdefca398..2aa873ff066a4ef449c771f22e74ed4b
  								if (!descrambling)
  								{
  									if (cfg.stream_relay_buffer_time)
-@@ -1148,12 +1912,20 @@ static void *stream_client_handler(void *arg)
+@@ -1150,12 +1914,20 @@ static void *stream_client_handler(void *arg)
  
  	NULLFREE(http_buf);
  	NULLFREE(stream_buf);
@@ -11573,7 +11573,7 @@ index e137722bb0a84921ca80ab3dd5fa3a2cdefca398..2aa873ff066a4ef449c771f22e74ed4b
  	NULLFREE(tsbbatch);
  	NULLFREE(data);
  
-@@ -1212,6 +1984,9 @@ static void *stream_server(void)
+@@ -1214,6 +1986,9 @@ static void *stream_server(void)
  		for (i = 0; i < STREAM_SERVER_MAX_CONNECTIONS; i++)
  		{
  			stream_cur_srvid[i] = NO_SRVID_VALUE;
@@ -11583,7 +11583,7 @@ index e137722bb0a84921ca80ab3dd5fa3a2cdefca398..2aa873ff066a4ef449c771f22e74ed4b
  		}
  		SAFE_MUTEX_UNLOCK(&fixed_key_srvid_mutex);
  
-@@ -1351,12 +2126,88 @@ void *streamrelay_handler(struct s_client *UNUSED(cl), uint8_t *UNUSED(mbuf), in
+@@ -1354,12 +2129,88 @@ void *streamrelay_handler(struct s_client *UNUSED(cl), uint8_t *UNUSED(mbuf), in
  			snprintf(authtmp, sizeof(authtmp), "%s:%s", cfg.stream_source_auth_user, cfg.stream_source_auth_password);
  			b64encode(authtmp, cs_strlen(authtmp), &stream_source_auth);
  		}
@@ -11798,7 +11798,7 @@ index 96a7a4a6173a09e1d3a2390fefea264a98856521..395aaeb3dd2db75cf7c738dbe99c3414
  										if(ok == 0)
  										{
 diff --git a/module-webif.c b/module-webif.c
-index 175f82bb06fb39d742a4e2a736c2e92d57df1421..15a41808b89cd8f94baf228729e68d6fa22f8fdd 100644
+index 71adea7ddc3164ec5d8be2867cf1057684feb20c..fd37c142b811a1e2346c9260ebc523cfe57aa0a0 100644
 --- a/module-webif.c
 +++ b/module-webif.c
 @@ -272,8 +272,9 @@ static void tpl_add_group_limit_vars(struct templatevars *vars)
