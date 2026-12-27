@@ -1,5 +1,5 @@
-patch version: 2.26.12-12096-802 (f240aec6)
-patch date: 2026-12-27 19:03:52 CET (+01:00)
+patch version: 2.26.12-12097-802 (de7ba404)
+patch date: 2026-12-27 19:34:28 CET (+01:00)
 ---
 diff --git a/CMakeLists.txt b/CMakeLists.txt
 index f5fe90a28f4d56667598abcbe6f2c49a404fa021..4c031a4f639af5f1c6d03e02b0b518e888a54c05 100644
@@ -452,7 +452,7 @@ index 4cda2edd6bbc69299e02e7ea7d1d29f25007df1e..6cd27daeb71eacb4a0c7700cd048ecae
  
  #endif
 diff --git a/globals.h b/globals.h
-index bdaf74541e0d0d6f071acce8d2e9c544b2ccef61..f2a3e0927cee9eb5e314e9ca9fc8d150a23c0b43 100644
+index 93e70ccc40a8ff5fbec8e533bb6e7699506a581a..d994518493700756393fd070e5b52b40667ef503 100644
 --- a/globals.h
 +++ b/globals.h
 @@ -368,9 +368,9 @@
@@ -465,7 +465,7 @@ index bdaf74541e0d0d6f071acce8d2e9c544b2ccef61..f2a3e0927cee9eb5e314e9ca9fc8d150
 -#define BOARD_URL				"https://board.streamboard.tv"
 +#define BOARD_URL				"https://github.com/oscam-mirror/oscam-emu/discussions"
  #ifndef CS_VERSION
- #define CS_VERSION				"2.26.12-12096"
+ #define CS_VERSION				"2.26.12-12097"
  #endif
 @@ -407,14 +407,18 @@
  #define CS_ECM_RINGBUFFER_MAX	0x10	// max size for ECM last responsetimes ringbuffer. Keep this set to power of 2 values!
@@ -705,7 +705,7 @@ index 2adf45189af3ebc93e28041b300f09b4a142231e..76f0a6ffd8528a2b48d1cc02e961a3e5
  			ErrorCode = oscam_sttkd_KeyWrite(tkd_desc_info[demux[demux_id].dev_index].key_hndl, l, cw + (l * 8));
  
 diff --git a/module-dvbapi.c b/module-dvbapi.c
-index 11345eba071d75b635fd7d5275d7a86f0cee6361..6a42310fc9b9032a0d333548ef0ddae74c7e0f83 100644
+index 990312f13994a6fd42b63cbae22db1a2c6e5b47f..65c75f6d37d500e637ff0b575c1bb41f2f4c0272 100644
 --- a/module-dvbapi.c
 +++ b/module-dvbapi.c
 @@ -1903,7 +1903,14 @@ void dvbapi_start_emm_filter(int32_t demux_id)
