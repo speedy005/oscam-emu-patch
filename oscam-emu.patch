@@ -1,5 +1,5 @@
-patch version: 2.26.12-12093-802 (31d3ca23)
-patch date: 2026-12-27 00:03:23 CET (+01:00)
+patch version: 2.26.12-12093-802 (d1c73c20)
+patch date: 2026-12-27 13:54:47 CET (+01:00)
 ---
 diff --git a/CMakeLists.txt b/CMakeLists.txt
 index f5fe90a28f4d56667598abcbe6f2c49a404fa021..4c031a4f639af5f1c6d03e02b0b518e888a54c05 100644
