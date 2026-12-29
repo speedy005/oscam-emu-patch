@@ -1,14 +1,8 @@
-patch version: 2.26.12-12082-803 (ad874657)
-patch date: 2026-12-21
-patch modified by speedy005 (21/12/2026)
-patch base commit: ad87465768e0e0efa51a7555765fff007005c1a1
-patch target commit: 55980917aa3b0dbaf484f663af32921c2318a73c
-patch streamboard url: https://git.streamboard.tv/common/oscam.git
-patch emu repository url: https://github.com/speedy005/Oscam-emu.git
-patch emu branch: emu-803
+patch version: 2.26.12-12099-803 (bbd2cf7d)
+patch date: 2026-12-29 16:29:02 CET (+01:00)
 ---
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index f5fe90a2..4c031a4f 100644
+index f5fe90a28f4d56667598abcbe6f2c49a404fa021..4c031a4f639af5f1c6d03e02b0b518e888a54c05 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
 @@ -637,6 +637,22 @@ endif (CONFIG_STREAMRELAY MATCHES "Y" AND NOT MODULE_STREAMRELAY EQUAL 1)
@@ -72,7 +66,7 @@ index f5fe90a2..4c031a4f 100644
 +
  message (STATUS "")
 diff --git a/Distribution/doc/man/oscam.server.5 b/Distribution/doc/man/oscam.server.5
-index 56d1925c..27fff61b 100644
+index 56d1925ca9d66e94d39146cf73f38b8a9a650301..27fff61b2303023a248118f2af5e482d6c857258 100644
 --- a/Distribution/doc/man/oscam.server.5
 +++ b/Distribution/doc/man/oscam.server.5
 @@ -649,6 +649,11 @@ set reader's CCcam reshare hop, default:0
@@ -88,7 +82,7 @@ index 56d1925c..27fff61b 100644
  .RS 3n
  1 = send keepalive messages to keep connection to remote CCCam server up, default:0
 diff --git a/Distribution/doc/txt/oscam.server.txt b/Distribution/doc/txt/oscam.server.txt
-index a43c9db6..4b5d2a76 100644
+index a43c9db6087784a29993192a4b4978489012d45b..4b5d2a76fb56c6c616c6647692f767fbdbf7da5e 100644
 --- a/Distribution/doc/txt/oscam.server.txt
 +++ b/Distribution/doc/txt/oscam.server.txt
 @@ -509,6 +509,9 @@ DESCRIPTIONS
@@ -102,7 +96,7 @@ index a43c9db6..4b5d2a76 100644
  	  1 = send keepalive messages to keep connection to remote CCCam server up, default:0
  
 diff --git a/Makefile b/Makefile
-index e4a83b80..b9623fd6 100644
+index e4a83b807796bf796e9690372d232989d9c666a7..b9623fd60e0c0950d72d9e10e275140f01a825ec 100644
 --- a/Makefile
 +++ b/Makefile
 @@ -28,6 +28,9 @@ ifeq ($(uname_S),Darwin)
@@ -158,20 +152,20 @@ index e4a83b80..b9623fd6 100644
  SRC-y += oscam-config.c
  SRC-y += oscam-ecm.c
 diff --git a/README.config b/README.config
-index 03c70f7d..9b99c3c4 100644
+index a615d8b12f9dc2f748d529b226710e88d80a4d32..9b99c3c4e8ed0b0348edeeb5bbb93ba7026e6982 100644
 --- a/README.config
 +++ b/README.config
 @@ -81,7 +81,7 @@ Examples:
    ./config.sh --create-cert ecdsa prime256v1 ca 'My OSCam Distribution'
  
  Available options:
--       addons: WEBIF WEBIF_LIVELOG WEBIF_JQUERY WITH_COMPRESS_WEBIF WITH_SSL HAVE_DVBAPI WITH_EXTENDED_CW WITH_NEUTRINO READ_SDT_CHARSETS CS_ANTICASC WITH_DEBUG MODULE_MONITOR WITH_LB CS_CACHEEX CS_CACHEEX_AIO CW_CYCLE_CHECK LCDSUPPORT LEDSUPPORT CLOCKFIX IPV6SUPPORT WITH_ARM_NEON WITH_SIGNING
+-       addons: WEBIF WEBIF_LIVELOG WEBIF_JQUERY WITH_COMPRESS_WEBIF WITH_SSL HAVE_DVBAPI WITH_EXTENDED_CW WITH_NEUTRINO READ_SDT_CHARSETS CS_ANTICASC WITH_DEBUG MODULE_MONITOR WITH_LB CS_CACHEEX CS_CACHEEX_AIO CW_CYCLE_CHECK LCDSUPPORT LEDSUPPORT IPV6SUPPORT WITH_ARM_NEON WITH_SIGNING
 +       addons: WEBIF WEBIF_LIVELOG WEBIF_JQUERY WITH_COMPRESS_WEBIF WITH_SSL HAVE_DVBAPI WITH_EXTENDED_CW WITH_NEUTRINO READ_SDT_CHARSETS CS_ANTICASC WITH_DEBUG MODULE_MONITOR WITH_LB CS_CACHEEX CS_CACHEEX_AIO CW_CYCLE_CHECK LCDSUPPORT LEDSUPPORT CLOCKFIX IPV6SUPPORT WITH_ARM_NEON WITH_SIGNING WITH_EMU WITH_SOFTCAM
      protocols: MODULE_CAMD33 MODULE_CAMD35 MODULE_CAMD35_TCP MODULE_NEWCAMD MODULE_CCCAM MODULE_CCCSHARE MODULE_GBOX MODULE_RADEGAST MODULE_SCAM MODULE_SERIAL MODULE_CONSTCW MODULE_PANDORA MODULE_GHTTP MODULE_STREAMRELAY
        readers: READER_NAGRA READER_NAGRA_MERLIN READER_IRDETO READER_CONAX READER_CRYPTOWORKS READER_SECA READER_VIACCESS READER_VIDEOGUARD READER_DRE READER_TONGFANG READER_BULCRYPT READER_GRIFFIN READER_DGCRYPT
   card_readers: CARDREADER_PHOENIX CARDREADER_INTERNAL CARDREADER_SC8IN1 CARDREADER_MP35 CARDREADER_SMARGO CARDREADER_DB2COM CARDREADER_STAPI CARDREADER_STAPI5 CARDREADER_STINGER CARDREADER_DRECAS
 diff --git a/README.md b/README.md
-index dc13a255..d716e13a 100644
+index dc13a2555e3627c4b2a5755f81cedde6b4ae396b..d716e13ad9ecd0d0e72b75b0ab0a56a7673d6bbf 100644
 --- a/README.md
 +++ b/README.md
 @@ -1,79 +1,411 @@
@@ -643,7 +637,7 @@ index dc13a255..d716e13a 100644
 +
 +</div>
 diff --git a/config.h b/config.h
-index 06b18eec..47afd658 100644
+index be1bd76105cb3dd87254734d2b0264bcb74fb1d7..63610390e9d1bfe20c7920f81470e102be3d0108 100644
 --- a/config.h
 +++ b/config.h
 @@ -1,6 +1,8 @@
@@ -665,13 +659,13 @@ index 06b18eec..47afd658 100644
  //#define WITH_NEUTRINO 1
  #define READ_SDT_CHARSETS 1
 diff --git a/config.sh b/config.sh
-index 8cbf8eef..67faf9ac 100755
+index 1365496c9be574270e2cd09a4045333526fa0c00..2ae61f28eefaa2476f569017c3cd046d65b0f8ba 100755
 --- a/config.sh
 +++ b/config.sh
 @@ -1,6 +1,6 @@
  #!/bin/sh
  
--addons="WEBIF WEBIF_LIVELOG WEBIF_JQUERY WEBIF_WIKI WITH_COMPRESS_WEBIF HAVE_DVBAPI WITH_EXTENDED_CW WITH_NEUTRINO READ_SDT_CHARSETS CS_ANTICASC WITH_DEBUG MODULE_MONITOR WITH_LB CS_CACHEEX CS_CACHEEX_AIO CW_CYCLE_CHECK LCDSUPPORT LEDSUPPORT CLOCKFIX IPV6SUPPORT WITH_ARM_NEON WITH_SIGNING"
+-addons="WEBIF WEBIF_LIVELOG WEBIF_JQUERY WEBIF_WIKI WITH_COMPRESS_WEBIF HAVE_DVBAPI WITH_EXTENDED_CW WITH_NEUTRINO READ_SDT_CHARSETS CS_ANTICASC WITH_DEBUG MODULE_MONITOR WITH_LB CS_CACHEEX CS_CACHEEX_AIO CW_CYCLE_CHECK LCDSUPPORT LEDSUPPORT IPV6SUPPORT WITH_ARM_NEON WITH_SIGNING"
 +addons="WEBIF WEBIF_LIVELOG WEBIF_JQUERY WEBIF_WIKI WITH_COMPRESS_WEBIF HAVE_DVBAPI WITH_EXTENDED_CW WITH_NEUTRINO READ_SDT_CHARSETS CS_ANTICASC WITH_DEBUG MODULE_MONITOR WITH_LB CS_CACHEEX CS_CACHEEX_AIO CW_CYCLE_CHECK LCDSUPPORT LEDSUPPORT CLOCKFIX IPV6SUPPORT WITH_ARM_NEON WITH_SIGNING WITH_EMU WITH_SOFTCAM"
  protocols="MODULE_CAMD33 MODULE_CAMD35 MODULE_CAMD35_TCP MODULE_NEWCAMD MODULE_CCCAM MODULE_CCCSHARE MODULE_GBOX MODULE_RADEGAST MODULE_SCAM MODULE_SERIAL MODULE_CONSTCW MODULE_PANDORA MODULE_GHTTP MODULE_STREAMRELAY"
  readers="READER_NAGRA READER_NAGRA_MERLIN READER_IRDETO READER_CONAX READER_CRYPTOWORKS READER_SECA READER_VIACCESS READER_VIDEOGUARD READER_DRE READER_TONGFANG READER_BULCRYPT READER_GRIFFIN READER_DGCRYPT"
@@ -685,7 +679,7 @@ index 8cbf8eef..67faf9ac 100755
  # CONFIG_WITH_NEUTRINO=n
  CONFIG_READ_SDT_CHARSETS=y
  # CONFIG_CS_ANTICASC=n
-@@ -28,6 +28,8 @@ CONFIG_WITH_LB=y
+@@ -27,6 +27,8 @@ CONFIG_WITH_LB=y
  # CONFIG_IPV6SUPPORT=n
  # CONFIG_WITH_ARM_NEON=n
  # CONFIG_WITH_SIGNING=n
@@ -694,7 +688,7 @@ index 8cbf8eef..67faf9ac 100755
  # CONFIG_MODULE_CAMD33=n
  CONFIG_MODULE_CAMD35=y
  CONFIG_MODULE_CAMD35_TCP=y
-@@ -331,8 +333,8 @@ get_opts() {
+@@ -330,8 +332,8 @@ get_opts() {
  
  update_deps() {
  	# Calculate dependencies
@@ -705,7 +699,7 @@ index 8cbf8eef..67faf9ac 100755
  	disabled WEBIF && disable_opt WEBIF_LIVELOG >/dev/null
  	disabled WEBIF && disable_opt WEBIF_JQUERY >/dev/null
  	disabled WEBIF && disable_opt WEBIF_WIKI >/dev/null
-@@ -340,6 +342,9 @@ update_deps() {
+@@ -339,6 +341,9 @@ update_deps() {
  	enabled MODULE_CCCSHARE && enable_opt MODULE_CCCAM >/dev/null
  	enabled_any CARDREADER_DB2COM CARDREADER_MP35 CARDREADER_SC8IN1 CARDREADER_STINGER && enable_opt CARDREADER_PHOENIX >/dev/null
  	enabled CS_CACHEEX_AIO && enable_opt CS_CACHEEX >/dev/null
@@ -715,7 +709,7 @@ index 8cbf8eef..67faf9ac 100755
  }
  
  list_config() {
-@@ -391,9 +396,9 @@ list_config() {
+@@ -390,9 +395,9 @@ list_config() {
  	not_have_flag USE_LIBCRYPTO && echo "CONFIG_LIB_AES=y" || echo "# CONFIG_LIB_AES=n"
  	enabled MODULE_CCCAM && echo "CONFIG_LIB_RC6=y" || echo "# CONFIG_LIB_RC6=n"
  	not_have_flag USE_LIBCRYPTO && enabled MODULE_CCCAM && echo "CONFIG_LIB_SHA1=y" || echo "# CONFIG_LIB_SHA1=n"
@@ -728,7 +722,7 @@ index 8cbf8eef..67faf9ac 100755
  	enabled READER_NAGRA_MERLIN && echo "CONFIG_LIB_MDC2=y" || echo "# CONFIG_LIB_MDC2=n"
  	enabled READER_NAGRA_MERLIN && echo "CONFIG_LIB_FAST_AES=y" || echo "# CONFIG_LIB_FAST_AES=n"
  	enabled_any READER_NAGRA_MERLIN WITH_SIGNING && echo "CONFIG_LIB_SHA256=y" || echo "# CONFIG_LIB_SHA256=n"
-@@ -520,6 +525,8 @@ menu_addons() {
+@@ -518,6 +523,8 @@ menu_addons() {
  		IPV6SUPPORT			"IPv6 support (experimental)"					$(check_test "IPV6SUPPORT") \
  		WITH_ARM_NEON		"ARM NEON (SIMD/MPE) support"					$(check_test "WITH_ARM_NEON") \
  		WITH_SIGNING		"Binary signing with X.509 certificate"			$(check_test "WITH_SIGNING") \
@@ -737,7 +731,7 @@ index 8cbf8eef..67faf9ac 100755
  		2> "${tempfile}"
  
  	opt=${?}
-@@ -904,7 +911,8 @@ do
+@@ -902,7 +909,8 @@ do
  	;;
  	'-v'|'--oscam-version')
  		version=`grep '^#define CS_VERSION' globals.h | cut -d\" -f2`
@@ -747,7 +741,7 @@ index 8cbf8eef..67faf9ac 100755
  		break
  	;;
  	'--submodule')
-@@ -955,7 +963,7 @@ do
+@@ -953,7 +961,7 @@ do
  		break
  	;;
  	'-c'|'--oscam-commit')
@@ -757,7 +751,7 @@ index 8cbf8eef..67faf9ac 100755
  		break
  	;;
 diff --git a/csctapi/cardreaders.h b/csctapi/cardreaders.h
-index 4cda2edd..6cd27dae 100644
+index 4cda2edd6bbc69299e02e7ea7d1d29f25007df1e..6cd27daeb71eacb4a0c7700cd048ecaebe4fd9a7 100644
 --- a/csctapi/cardreaders.h
 +++ b/csctapi/cardreaders.h
 @@ -15,5 +15,6 @@ extern const struct s_cardreader cardreader_smartreader;
@@ -768,7 +762,7 @@ index 4cda2edd..6cd27dae 100644
  
  #endif
 diff --git a/globals.h b/globals.h
-index 6841460d..167d615b 100644
+index a15321c047acae3c6b88ba3009e804907503fb0a..e3769a3c9bcb6392ab4a1cbfaad8132c33ab4caa 100644
 --- a/globals.h
 +++ b/globals.h
 @@ -59,6 +59,10 @@
@@ -792,7 +786,7 @@ index 6841460d..167d615b 100644
 -#define BOARD_URL				"https://board.streamboard.tv"
 +#define BOARD_URL				"https://github.com/speedy005/Oscam-emu/discussions"
  #ifndef CS_VERSION
- #define CS_VERSION				"2.26.12-12082"
+ #define CS_VERSION				"2.26.12-12099"
  #endif
 @@ -407,14 +411,18 @@
  #define CS_ECM_RINGBUFFER_MAX	0x10	// max size for ECM last responsetimes ringbuffer. Keep this set to power of 2 values!
@@ -945,7 +939,7 @@ index 6841460d..167d615b 100644
 +
  #endif
 diff --git a/module-cacheex.c b/module-cacheex.c
-index f4bbed72..ab96a90f 100644
+index f4bbed72e51f2eb5e13b89ed7ad90d19db2cb7ed..ab96a90f1d3785c54db37ce39ace4378784c4834 100644
 --- a/module-cacheex.c
 +++ b/module-cacheex.c
 @@ -1033,7 +1033,9 @@ static int32_t cacheex_add_to_cache_int(struct s_client *cl, ECM_REQUEST *er, in
@@ -971,7 +965,7 @@ index f4bbed72..ab96a90f 100644
  		cs_log_dbg(D_CACHEEX, "push received ecm with null odd/even byte from %s", csp ? "csp" : username(cl));
  		cl->cwcacheexerr++;
 diff --git a/module-cccam.c b/module-cccam.c
-index 3626a80f..0bd60e57 100644
+index 3626a80f1f669cc9082cc3cdb80735d2b89353bb..0bd60e57b37efbef68266893feaa69318735c0e1 100644
 --- a/module-cccam.c
 +++ b/module-cccam.c
 @@ -1009,7 +1009,7 @@ int32_t cc_send_cli_data(struct s_client *cl)
@@ -1013,7 +1007,7 @@ index 3626a80f..0bd60e57 100644
  	rdr->tcp_connected = 1;
  
 diff --git a/module-cw-cycle-check.c b/module-cw-cycle-check.c
-index 7e134fdd..f9a5a3bc 100644
+index 7e134fddc92157e7e482bd7e502dfab82396606a..f9a5a3bc98790294a9f69241bc039f775edd6613 100644
 --- a/module-cw-cycle-check.c
 +++ b/module-cw-cycle-check.c
 @@ -123,7 +123,9 @@ static uint8_t checkvalidCW(ECM_REQUEST *er)
@@ -1028,7 +1022,7 @@ index 7e134fdd..f9a5a3bc 100644
  
  	if(er->rc == E_NOTFOUND)
 diff --git a/module-dvbapi-azbox.c b/module-dvbapi-azbox.c
-index 7387f02d..321f19e8 100644
+index 7387f02d383a1b40360315f4f0a43641c8a1c1c9..321f19e8637a9fd938eff99205a9680310c2b35a 100644
 --- a/module-dvbapi-azbox.c
 +++ b/module-dvbapi-azbox.c
 @@ -312,7 +312,9 @@ void azbox_send_dcw(struct s_client *client, ECM_REQUEST *er)
@@ -1043,7 +1037,7 @@ index 7387f02d..321f19e8 100644
  			memcpy(demux[0].last_cw[0][n], er->cw + (n * 8), 8);
  			memcpy(openxcas_cw + (n * 8), er->cw + (n * 8), 8);
 diff --git a/module-dvbapi-mca.c b/module-dvbapi-mca.c
-index 8b4d44d5..cc399e40 100644
+index 8b4d44d59c15ed8d86aba53b890783f4d25dee4e..cc399e406f347585e762b67da1de80ebf09e13a8 100644
 --- a/module-dvbapi-mca.c
 +++ b/module-dvbapi-mca.c
 @@ -601,8 +601,10 @@ void mca_send_dcw(struct s_client *client, ECM_REQUEST *er)
@@ -1059,7 +1053,7 @@ index 8b4d44d5..cc399e40 100644
  			memcpy(demux[0].last_cw[0][n], er->cw + (n * 8), 8);
  			memcpy(openxcas_cw + (n * 8), er->cw + (n * 8), 8);
 diff --git a/module-dvbapi-stapi.c b/module-dvbapi-stapi.c
-index e136091d..2264bfc2 100644
+index e136091d22847a489b6bb8f5b7e9052dcb512e80..2264bfc2333460d873acfc2e8d331fd521585e0f 100644
 --- a/module-dvbapi-stapi.c
 +++ b/module-dvbapi-stapi.c
 @@ -730,8 +730,10 @@ int32_t stapi_write_cw(int32_t demux_id, uint8_t *cw, uint16_t *STREAMpids, int3
@@ -1075,7 +1069,7 @@ index e136091d..2264bfc2 100644
  			for(n = 0; n < PTINUM; n++)
  			{
 diff --git a/module-dvbapi-stapi5.c b/module-dvbapi-stapi5.c
-index 2adf4518..76f0a6ff 100644
+index 2adf45189af3ebc93e28041b300f09b4a142231e..76f0a6ffd8528a2b48d1cc02e961a3e52d606bfe 100644
 --- a/module-dvbapi-stapi5.c
 +++ b/module-dvbapi-stapi5.c
 @@ -731,8 +731,10 @@ int32_t stapi_write_cw(int32_t demux_id, uint8_t *cw, uint16_t *STREAMpids, int3
@@ -1091,10 +1085,10 @@ index 2adf4518..76f0a6ff 100644
  			ErrorCode = oscam_sttkd_KeyWrite(tkd_desc_info[demux[demux_id].dev_index].key_hndl, l, cw + (l * 8));
  
 diff --git a/module-dvbapi.c b/module-dvbapi.c
-index c94149c7..db828e70 100644
+index ef11aeb62b5407a2026d1107483a298b7f7d77e0..cb361d15daa099df117a48d559a9b30da9e5493f 100644
 --- a/module-dvbapi.c
 +++ b/module-dvbapi.c
-@@ -1893,7 +1893,14 @@ void dvbapi_start_emm_filter(int32_t demux_id)
+@@ -1903,7 +1903,14 @@ void dvbapi_start_emm_filter(int32_t demux_id)
  
  			if(match)
  			{
@@ -1110,7 +1104,7 @@ index c94149c7..db828e70 100644
  				if(csystem)
  				{
  					if(caid != ncaid)
-@@ -1914,7 +1921,15 @@ void dvbapi_start_emm_filter(int32_t demux_id)
+@@ -1924,7 +1931,15 @@ void dvbapi_start_emm_filter(int32_t demux_id)
  					}
  					else if(csystem->get_emm_filter)
  					{
@@ -1127,7 +1121,7 @@ index c94149c7..db828e70 100644
  					}
  				}
  				else
-@@ -2658,6 +2673,8 @@ int32_t dvbapi_start_descrambling(int32_t demux_id, int32_t pid, int8_t checked,
+@@ -2668,6 +2683,8 @@ int32_t dvbapi_start_descrambling(int32_t demux_id, int32_t pid, int8_t checked,
  	er->vpid   = demux[demux_id].ECMpids[pid].VPID;
  	er->pmtpid = demux[demux_id].pmtpid;
  	er->onid   = demux[demux_id].onid;
@@ -1136,7 +1130,7 @@ index c94149c7..db828e70 100644
  	er->msgid  = msgid;
  
  #ifdef WITH_STAPI5
-@@ -2689,6 +2706,63 @@ int32_t dvbapi_start_descrambling(int32_t demux_id, int32_t pid, int8_t checked,
+@@ -2699,6 +2716,63 @@ int32_t dvbapi_start_descrambling(int32_t demux_id, int32_t pid, int8_t checked,
  			match = 1; // so make it a match to try it!
  		}
  
@@ -1200,7 +1194,7 @@ index c94149c7..db828e70 100644
  		if(match) // if matching reader found check for irdeto cas if local irdeto card check if it received emms in last 60 minutes
  		{
  			if(caid_is_irdeto(er->caid)) // irdeto cas init irdeto_curindex to wait for first index (00)
-@@ -3798,7 +3872,7 @@ static void dvbapi_parse_pmt_ca_descriptor(int32_t demux_id, const uint8_t *buff
+@@ -3808,7 +3882,7 @@ static void dvbapi_parse_pmt_ca_descriptor(int32_t demux_id, const uint8_t *buff
  	ca_system_id = b2i(2, buffer);
  	ca_pid = b2i(2, buffer + 2) & 0x1FFF;
  
@@ -1209,7 +1203,7 @@ index c94149c7..db828e70 100644
  	{
  		return; // This is not a valid CAID or ECM pid
  	}
-@@ -4393,14 +4467,33 @@ static void dvbapi_capmt_notify(struct demux_s *dmx)
+@@ -4403,14 +4477,33 @@ static void dvbapi_capmt_notify(struct demux_s *dmx)
  
  static void dvbapi_prepare_descrambling(int32_t demux_id, uint32_t msgid)
  {
@@ -1245,7 +1239,7 @@ index c94149c7..db828e70 100644
  	{
  		dvbapi_start_pmt_filter(demux_id);
  	}
-@@ -5609,6 +5702,7 @@ void dvbapi_process_input(int32_t demux_id, int32_t filter_num, uint8_t *buffer,
+@@ -5615,6 +5708,7 @@ void dvbapi_process_input(int32_t demux_id, int32_t filter_num, uint8_t *buffer,
  	if(filtertype == TYPE_ECM && curpid)
  	{
  		uint32_t chid = 0x10000;
@@ -1253,7 +1247,7 @@ index c94149c7..db828e70 100644
  		ECM_REQUEST *er;
  
  		if(len != 0) // len = 0 receiver encountered an internal bufferoverflow!
-@@ -5634,8 +5728,25 @@ void dvbapi_process_input(int32_t demux_id, int32_t filter_num, uint8_t *buffer,
+@@ -5640,8 +5734,25 @@ void dvbapi_process_input(int32_t demux_id, int32_t filter_num, uint8_t *buffer,
  				return;
  			}
  
@@ -1280,7 +1274,7 @@ index c94149c7..db828e70 100644
  			{
  				if(!(er = get_ecmtask()))
  				{
-@@ -5979,6 +6090,35 @@ void dvbapi_process_input(int32_t demux_id, int32_t filter_num, uint8_t *buffer,
+@@ -5985,6 +6096,35 @@ void dvbapi_process_input(int32_t demux_id, int32_t filter_num, uint8_t *buffer,
  			return; // just skip on internal buffer overflow
  		}
  
@@ -1316,7 +1310,7 @@ index c94149c7..db828e70 100644
  		// fix to handle more than one irdeto emm packet
  		uint8_t *pbuf = buffer;
  		int32_t done = 0;
-@@ -7223,8 +7363,10 @@ void dvbapi_write_cw(int32_t demux_id, int32_t pid, int32_t stream_id, uint8_t *
+@@ -7229,8 +7369,10 @@ void dvbapi_write_cw(int32_t demux_id, int32_t pid, int32_t stream_id, uint8_t *
  	for(n = 0; n < 2; n++)
  	{
  		// Check if cw has changed and if new cw is empty (all zeros)
@@ -1328,7 +1322,7 @@ index c94149c7..db828e70 100644
  		{
  			// prepare ca device
  			uint32_t idx = dvbapi_ca_set_pid(demux_id, pid, stream_id, (algo == CA_ALGO_DES), msgid);
-@@ -7516,7 +7658,9 @@ void dvbapi_send_dcw(struct s_client *client, ECM_REQUEST *er)
+@@ -7531,7 +7673,9 @@ void dvbapi_send_dcw(struct s_client *client, ECM_REQUEST *er)
  
  		// 0=matching ecm hash, 2=no filter, 3=table reset, 4=cache-ex response
  		// Check only against last_cw[0] (index 0) - No need to check the rest
@@ -1339,7 +1333,7 @@ index c94149c7..db828e70 100644
  		{
  			// check for matching control word
  			if(memcmp(er->cw, demux[i].last_cw[0][0], 8) == 0 &&
-@@ -8533,7 +8677,9 @@ int32_t dvbapi_check_ecm_delayed_delivery(int32_t demux_id, ECM_REQUEST *er)
+@@ -8548,7 +8692,9 @@ int32_t dvbapi_check_ecm_delayed_delivery(int32_t demux_id, ECM_REQUEST *er)
  	}
  
  	// Check for null cw
@@ -1351,7 +1345,7 @@ index c94149c7..db828e70 100644
  		return 5;
  	}
 diff --git a/module-dvbapi.h b/module-dvbapi.h
-index df2f20a4..bbcc192f 100644
+index df2f20a4d0d99b5745617317d87c863efc4988a7..bbcc192ff1d49017a3f01ea43781e6ce9f471fa7 100644
 --- a/module-dvbapi.h
 +++ b/module-dvbapi.h
 @@ -336,6 +336,9 @@ typedef struct filter_s
@@ -1376,7 +1370,7 @@ index df2f20a4..bbcc192f 100644
  typedef struct s_emmpid
 diff --git a/module-emulator-biss.c b/module-emulator-biss.c
 new file mode 100644
-index 00000000..a6b0c9e6
+index 0000000000000000000000000000000000000000..a6b0c9e6d9c54dc09607af3f8a7e03b681149d53
 --- /dev/null
 +++ b/module-emulator-biss.c
 @@ -0,0 +1,883 @@
@@ -2265,7 +2259,7 @@ index 00000000..a6b0c9e6
 +#endif // WITH_EMU
 diff --git a/module-emulator-biss.h b/module-emulator-biss.h
 new file mode 100644
-index 00000000..0f5900cc
+index 0000000000000000000000000000000000000000..0f5900cc14fcc62b027fa7e55dc3806af6923643
 --- /dev/null
 +++ b/module-emulator-biss.h
 @@ -0,0 +1,22 @@
@@ -2293,7 +2287,7 @@ index 00000000..0f5900cc
 +#endif // MODULE_EMULATOR_BISS_H
 diff --git a/module-emulator-cryptoworks.c b/module-emulator-cryptoworks.c
 new file mode 100644
-index 00000000..df6509ac
+index 0000000000000000000000000000000000000000..df6509ac9eb2864aec2ed9c8ec400b7c451d94e5
 --- /dev/null
 +++ b/module-emulator-cryptoworks.c
 @@ -0,0 +1,688 @@
@@ -2987,7 +2981,7 @@ index 00000000..df6509ac
 +#endif // WITH_EMU
 diff --git a/module-emulator-cryptoworks.h b/module-emulator-cryptoworks.h
 new file mode 100644
-index 00000000..c2424e24
+index 0000000000000000000000000000000000000000..c2424e24cb48c05cfa0867da8695dc3fea6e9228
 --- /dev/null
 +++ b/module-emulator-cryptoworks.h
 @@ -0,0 +1,10 @@
@@ -3003,7 +2997,7 @@ index 00000000..c2424e24
 +#endif // MODULE_EMULATOR_CRYPTOWORKS_H
 diff --git a/module-emulator-director.c b/module-emulator-director.c
 new file mode 100644
-index 00000000..c8c28b9c
+index 0000000000000000000000000000000000000000..c8c28b9cf1ed7699cff018bac0ab112797cefcf5
 --- /dev/null
 +++ b/module-emulator-director.c
 @@ -0,0 +1,644 @@
@@ -3653,7 +3647,7 @@ index 00000000..c8c28b9c
 +#endif // WITH_EMU
 diff --git a/module-emulator-director.h b/module-emulator-director.h
 new file mode 100644
-index 00000000..de430cf2
+index 0000000000000000000000000000000000000000..de430cf29f2201020543a20dfa624a953c07001c
 --- /dev/null
 +++ b/module-emulator-director.h
 @@ -0,0 +1,11 @@
@@ -3670,7 +3664,7 @@ index 00000000..de430cf2
 +#endif // MODULE_EMULATOR_DIRECTOR_H
 diff --git a/module-emulator-irdeto.c b/module-emulator-irdeto.c
 new file mode 100644
-index 00000000..c9df9708
+index 0000000000000000000000000000000000000000..c9df9708ce87553bdf8d3524cff37f1720c9c70c
 --- /dev/null
 +++ b/module-emulator-irdeto.c
 @@ -0,0 +1,602 @@
@@ -4278,7 +4272,7 @@ index 00000000..c9df9708
 +#endif // WITH_EMU
 diff --git a/module-emulator-irdeto.h b/module-emulator-irdeto.h
 new file mode 100644
-index 00000000..e13af0a0
+index 0000000000000000000000000000000000000000..e13af0a0b600f0b94e6fe0f79a0639626b5b2a55
 --- /dev/null
 +++ b/module-emulator-irdeto.h
 @@ -0,0 +1,15 @@
@@ -4299,7 +4293,7 @@ index 00000000..e13af0a0
 +#endif // MODULE_EMULATOR_IRDETO_H
 diff --git a/module-emulator-nagravision.c b/module-emulator-nagravision.c
 new file mode 100644
-index 00000000..a0978713
+index 0000000000000000000000000000000000000000..a097871305658a9141d956ed4c6fd1fa194e8186
 --- /dev/null
 +++ b/module-emulator-nagravision.c
 @@ -0,0 +1,376 @@
@@ -4681,7 +4675,7 @@ index 00000000..a0978713
 +#endif // WITH_EMU
 diff --git a/module-emulator-nagravision.h b/module-emulator-nagravision.h
 new file mode 100644
-index 00000000..31810eb0
+index 0000000000000000000000000000000000000000..31810eb05481d3ca9cd2a0ad908d871efa1b51ed
 --- /dev/null
 +++ b/module-emulator-nagravision.h
 @@ -0,0 +1,10 @@
@@ -4697,7 +4691,7 @@ index 00000000..31810eb0
 +#endif // MODULE_EMULATOR_NAGRAVISION_H
 diff --git a/module-emulator-omnicrypt.c b/module-emulator-omnicrypt.c
 new file mode 100644
-index 00000000..805926db
+index 0000000000000000000000000000000000000000..805926db8dbfc8b9f1a9b96cb474a9b620d9391a
 --- /dev/null
 +++ b/module-emulator-omnicrypt.c
 @@ -0,0 +1,72 @@
@@ -4775,7 +4769,7 @@ index 00000000..805926db
 +#endif // WITH_EMU
 diff --git a/module-emulator-omnicrypt.h b/module-emulator-omnicrypt.h
 new file mode 100644
-index 00000000..3af8915c
+index 0000000000000000000000000000000000000000..3af8915c40a21dfc6158b84bdf8f7fe976504d6b
 --- /dev/null
 +++ b/module-emulator-omnicrypt.h
 @@ -0,0 +1,10 @@
@@ -4791,7 +4785,7 @@ index 00000000..3af8915c
 +#endif // MODULE_EMULATOR_OMNICRYPT_H
 diff --git a/module-emulator-osemu.c b/module-emulator-osemu.c
 new file mode 100644
-index 00000000..1f8e55fc
+index 0000000000000000000000000000000000000000..1f8e55fc5a3bd8402d45c830bdfa1bd88971d28b
 --- /dev/null
 +++ b/module-emulator-osemu.c
 @@ -0,0 +1,993 @@
@@ -5790,7 +5784,7 @@ index 00000000..1f8e55fc
 +#endif // WITH_EMU
 diff --git a/module-emulator-osemu.h b/module-emulator-osemu.h
 new file mode 100644
-index 00000000..6c4c39cf
+index 0000000000000000000000000000000000000000..6c4c39cf841ca98722021ef463c14ae036ad6627
 --- /dev/null
 +++ b/module-emulator-osemu.h
 @@ -0,0 +1,97 @@
@@ -5893,7 +5887,7 @@ index 00000000..6c4c39cf
 +#endif // MODULE_EMULATOR_H_
 diff --git a/module-emulator-powervu.c b/module-emulator-powervu.c
 new file mode 100644
-index 00000000..810fcecf
+index 0000000000000000000000000000000000000000..810fcecfdd95279ae265b9f6e1cfd379b542bde6
 --- /dev/null
 +++ b/module-emulator-powervu.c
 @@ -0,0 +1,2795 @@
@@ -8694,7 +8688,7 @@ index 00000000..810fcecf
 +#endif // WITH_EMU
 diff --git a/module-emulator-powervu.h b/module-emulator-powervu.h
 new file mode 100644
-index 00000000..b50d2088
+index 0000000000000000000000000000000000000000..b50d2088765fbd3fa9fd85f3cec6fbe76a8e0353
 --- /dev/null
 +++ b/module-emulator-powervu.h
 @@ -0,0 +1,63 @@
@@ -8763,7 +8757,7 @@ index 00000000..b50d2088
 +#endif // MODULE_EMULATOR_POWERVU_H
 diff --git a/module-emulator-tvcas.c b/module-emulator-tvcas.c
 new file mode 100644
-index 00000000..5f10d4f9
+index 0000000000000000000000000000000000000000..5f10d4f9d176f9341e36eda9ac8b27258edc825d
 --- /dev/null
 +++ b/module-emulator-tvcas.c
 @@ -0,0 +1,80 @@
@@ -8849,7 +8843,7 @@ index 00000000..5f10d4f9
 +#endif
 diff --git a/module-emulator-tvcas.h b/module-emulator-tvcas.h
 new file mode 100644
-index 00000000..e9b9c57a
+index 0000000000000000000000000000000000000000..e9b9c57a9d9409e3889534979172c26d323e80d7
 --- /dev/null
 +++ b/module-emulator-tvcas.h
 @@ -0,0 +1,10 @@
@@ -8865,7 +8859,7 @@ index 00000000..e9b9c57a
 +#endif // MODULE_EMULATOR_CONAX_H
 diff --git a/module-emulator-viaccess.c b/module-emulator-viaccess.c
 new file mode 100644
-index 00000000..b5fea651
+index 0000000000000000000000000000000000000000..b5fea6519f3b8bc8480188c945f0da5beaf6b4d2
 --- /dev/null
 +++ b/module-emulator-viaccess.c
 @@ -0,0 +1,1183 @@
@@ -10054,7 +10048,7 @@ index 00000000..b5fea651
 +#endif // WITH_EMU
 diff --git a/module-emulator-viaccess.h b/module-emulator-viaccess.h
 new file mode 100644
-index 00000000..6f4afcab
+index 0000000000000000000000000000000000000000..6f4afcab9309bf05bb59fa1b4ff4b001dc311cb2
 --- /dev/null
 +++ b/module-emulator-viaccess.h
 @@ -0,0 +1,11 @@
@@ -10071,7 +10065,7 @@ index 00000000..6f4afcab
 +#endif // MODULE_EMULATOR_VIACCESS_H
 diff --git a/module-emulator.c b/module-emulator.c
 new file mode 100644
-index 00000000..c88b64b5
+index 0000000000000000000000000000000000000000..c88b64b5e2d119c3ac0c4ed7cbf2e2cc38bcf597
 --- /dev/null
 +++ b/module-emulator.c
 @@ -0,0 +1,896 @@
@@ -10972,7 +10966,7 @@ index 00000000..c88b64b5
 +
 +#endif // WITH_EMU
 diff --git a/module-newcamd-des.h b/module-newcamd-des.h
-index 7b048140..29f96e4e 100644
+index 7b0481408e03a5e77f6502edc8c586d8bc566738..29f96e4ee978216644454d574ab8cdc21a28c0ce 100644
 --- a/module-newcamd-des.h
 +++ b/module-newcamd-des.h
 @@ -6,6 +6,9 @@
@@ -10986,7 +10980,7 @@ index 7b048140..29f96e4e 100644
  int nc_des_encrypt(uint8_t *buffer, int len, uint8_t *deskey);
  int nc_des_decrypt(uint8_t *buffer, int len, uint8_t *deskey);
 diff --git a/module-newcamd.c b/module-newcamd.c
-index 009a2bd5..18d7db79 100644
+index 009a2bd537c0071023956a58096531b043d2e763..18d7db796ecd22cf5628485cf31b511f19c30aa2 100644
 --- a/module-newcamd.c
 +++ b/module-newcamd.c
 @@ -1241,6 +1241,13 @@ static int8_t newcamd_auth_client(IN_ADDR_T ip, uint8_t *deskey)
@@ -11013,7 +11007,7 @@ index 009a2bd5..18d7db79 100644
  						for(k = 0; k < aureader->nprov; k++)
  						{
 diff --git a/module-stat.c b/module-stat.c
-index 324c43bc..284f47e0 100644
+index 324c43bc92c95f1eb1769cad270e9b5a69837f53..284f47e0b218b2fb673f4e4a90691104b03f9e19 100644
 --- a/module-stat.c
 +++ b/module-stat.c
 @@ -901,7 +901,7 @@ void check_lb_auto_betatunnel_mode(ECM_REQUEST *er)
@@ -11035,7 +11029,7 @@ index 324c43bc..284f47e0 100644
  				prv = ea;
  				continue; // proxy can convert or reject
 diff --git a/module-streamrelay.c b/module-streamrelay.c
-index e137722b..2aa873ff 100644
+index 619487a3ae3a125e0eb65a6c33b03e0b23713901..4cb1797dea78771bb04e7cfc681dd41951f6997b 100644
 --- a/module-streamrelay.c
 +++ b/module-streamrelay.c
 @@ -15,6 +15,12 @@
@@ -11083,7 +11077,7 @@ index e137722b..2aa873ff 100644
  #if DVBCSA_KEY_ECM
  static uint16_t last_srvid[STREAM_SERVER_MAX_CONNECTIONS];
  #endif
-@@ -142,19 +164,48 @@ static void radegast_client_ecm(stream_client_data *cdata)
+@@ -146,19 +168,48 @@ static void radegast_client_ecm(stream_client_data *cdata)
  			{ send_to_radegast(outgoing_data, packet_len); }
  	}
  }
@@ -11135,7 +11129,7 @@ index e137722b..2aa873ff 100644
  
  static void write_cw(ECM_REQUEST *er, int32_t connid)
  {
-@@ -166,13 +217,25 @@ static void write_cw(ECM_REQUEST *er, int32_t connid)
+@@ -170,13 +221,25 @@ static void write_cw(ECM_REQUEST *er, int32_t connid)
  	if (memcmp(er->cw, "\x00\x00\x00\x00\x00\x00\x00\x00", 8) != 0)
  	{
  		if (has_dvbcsa_ecm)
@@ -11163,7 +11157,7 @@ index e137722b..2aa873ff 100644
  	}
  #if DVBCSA_KEY_ECM
  	if (er->srvid != last_srvid[connid] && ecm != 0 && has_dvbcsa_ecm)
-@@ -185,6 +248,11 @@ static void write_cw(ECM_REQUEST *er, int32_t connid)
+@@ -189,6 +252,11 @@ static void write_cw(ECM_REQUEST *er, int32_t connid)
  		last_srvid[connid] = er->srvid;
  	}
  #endif
@@ -11175,7 +11169,7 @@ index e137722b..2aa873ff 100644
  }
  
  static void update_client_info(ECM_REQUEST *er, int32_t connid)
-@@ -215,24 +283,20 @@ static void update_client_info(ECM_REQUEST *er, int32_t connid)
+@@ -219,24 +287,20 @@ static void update_client_info(ECM_REQUEST *er, int32_t connid)
  bool stream_write_cw(ECM_REQUEST *er)
  {
  	int32_t i;
@@ -11210,7 +11204,7 @@ index e137722b..2aa873ff 100644
  }
  
  static void SearchTsPackets(const uint8_t *buf, const uint32_t bufLength, uint16_t *packetSize, uint16_t *startOffset)
-@@ -362,6 +426,9 @@ static void ParsePatData(stream_client_data *cdata)
+@@ -366,6 +430,9 @@ static void ParsePatData(stream_client_data *cdata)
  {
  	int32_t i;
  	uint16_t srvid;
@@ -11220,7 +11214,7 @@ index e137722b..2aa873ff 100644
  	for (i = 8; i + 7 < SCT_LEN(cdata->pat_data); i += 4)
  	{
  		srvid = b2i(2, cdata->pat_data + i);
-@@ -378,6 +445,21 @@ static void ParsePatData(stream_client_data *cdata)
+@@ -382,6 +449,21 @@ static void ParsePatData(stream_client_data *cdata)
  	}
  }
  
@@ -11242,7 +11236,7 @@ index e137722b..2aa873ff 100644
  static void ParseDescriptors(const uint8_t *buffer, const uint16_t info_length, uint8_t *type)
  {
  	uint32_t i;
-@@ -545,6 +627,9 @@ static void ParsePmtData(stream_client_data *cdata)
+@@ -549,6 +631,9 @@ static void ParsePmtData(stream_client_data *cdata)
  			case 0xD1:
  			case 0xEA:
  			{
@@ -11252,7 +11246,7 @@ index e137722b..2aa873ff 100644
  				cs_log_dbg(D_READER, "Stream client %i found video pid: 0x%04X (%i)",
  							cdata->connid, elementary_pid, elementary_pid);
  				stream_parse_pmt_ca_descriptor(cdata->pmt_data, i, 5, es_info_length, cdata);
-@@ -559,6 +644,15 @@ static void ParsePmtData(stream_client_data *cdata)
+@@ -563,6 +648,15 @@ static void ParsePmtData(stream_client_data *cdata)
  			case 0x2E:
  			case 0x81:
  			{
@@ -11268,7 +11262,7 @@ index e137722b..2aa873ff 100644
  				cs_log_dbg(D_READER, "Stream client %i found audio pid: 0x%04X (%i)",
  							cdata->connid, elementary_pid, elementary_pid);
  				break;
-@@ -570,16 +664,88 @@ static void ParsePmtData(stream_client_data *cdata)
+@@ -574,16 +668,88 @@ static void ParsePmtData(stream_client_data *cdata)
  				uint8_t type = STREAM_UNDEFINED;
  				ParseDescriptors(cdata->pmt_data + i + 5, es_info_length, &type);
  				if (type == STREAM_AUDIO)
@@ -11361,7 +11355,7 @@ index e137722b..2aa873ff 100644
  
  static void ParseTsPackets(stream_client_data *data, uint8_t *stream_buf, uint32_t bufLength, uint16_t packetSize)
  {
-@@ -621,7 +787,11 @@ static void ParseTsPackets(stream_client_data *data, uint8_t *stream_buf, uint32
+@@ -625,7 +791,11 @@ static void ParseTsPackets(stream_client_data *data, uint8_t *stream_buf, uint32
  	}
  }
  
@@ -11374,7 +11368,7 @@ index e137722b..2aa873ff 100644
  {
  	if (fill[oddeven] > 0)
  	{
-@@ -639,10 +809,531 @@ static void decrypt(struct dvbcsa_bs_batch_s *tsbbatch, uint16_t fill[2], const
+@@ -643,10 +813,531 @@ static void decrypt(struct dvbcsa_bs_batch_s *tsbbatch, uint16_t fill[2], const
  
  		fill[oddeven] = 0;
  
@@ -11907,7 +11901,7 @@ index e137722b..2aa873ff 100644
  
  static void DescrambleTsPackets(stream_client_data *data, uint8_t *stream_buf, uint32_t bufLength, uint16_t packetSize, struct dvbcsa_bs_batch_s *tsbbatch)
  {
-@@ -665,6 +1356,31 @@ static void DescrambleTsPackets(stream_client_data *data, uint8_t *stream_buf, u
+@@ -669,6 +1360,31 @@ static void DescrambleTsPackets(stream_client_data *data, uint8_t *stream_buf, u
  		if (packetSize - offset < 1)
  			{ continue; }
  #ifdef MODULE_RADEGAST
@@ -11939,7 +11933,7 @@ index e137722b..2aa873ff 100644
  		if (data->ecm_pid && pid == data->ecm_pid) // Process the ECM data
  		{
  			// set to null pid
-@@ -774,6 +1490,9 @@ static void stream_client_disconnect(stream_client_conn_data *conndata)
+@@ -778,6 +1494,9 @@ static void stream_client_disconnect(stream_client_conn_data *conndata)
  	stream_cur_srvid[conndata->connid] = NO_SRVID_VALUE;
  #if DVBCSA_KEY_ECM
  	last_srvid[conndata->connid] = NO_SRVID_VALUE;
@@ -11949,7 +11943,7 @@ index e137722b..2aa873ff 100644
  #endif
  	SAFE_MUTEX_UNLOCK(&fixed_key_srvid_mutex);
  
-@@ -870,10 +1589,12 @@ static void *stream_client_handler(void *arg)
+@@ -874,10 +1593,12 @@ static void *stream_client_handler(void *arg)
  	uint8_t descrambling = 0;
  
  	struct timeb start, end;
@@ -11964,7 +11958,7 @@ index e137722b..2aa873ff 100644
  	struct dvbcsa_bs_batch_s *tsbbatch = NULL;
  
  	create_streamrelay_client(conndata);
-@@ -947,14 +1668,25 @@ static void *stream_client_handler(void *arg)
+@@ -951,14 +1672,25 @@ static void *stream_client_handler(void *arg)
  		if (data->srvid == 0) // We didn't get a srvid - Exit
  			{ break; }
  
@@ -11990,7 +11984,7 @@ index e137722b..2aa873ff 100644
  		SAFE_MUTEX_UNLOCK(&fixed_key_srvid_mutex);
  
  		cs_log("Stream client %i request. host=%s port=%d path=%s (%s)", conndata->connid, conndata->stream_host, cfg.stream_source_port, stream_path, !cfg.stream_client_source_host ? "config" : strchr(http_host,':') ? "http header" : "client ip");
-@@ -978,6 +1710,9 @@ static void *stream_client_handler(void *arg)
+@@ -982,6 +1714,9 @@ static void *stream_client_handler(void *arg)
  		data->have_cat_data = 0;
  		data->have_ecm_data = 0;
  		data->have_emm_data = 0;
@@ -12000,7 +11994,7 @@ index e137722b..2aa873ff 100644
  
  		while (!exit_oscam && clientStatus != -1 && streamConnectErrorCount < 3
  				&& streamDataErrorCount < 15)
-@@ -1002,6 +1737,18 @@ static void *stream_client_handler(void *arg)
+@@ -1006,6 +1741,18 @@ static void *stream_client_handler(void *arg)
  					&& (streamConnectErrorCount < 3 || streamDataErrorCount < 15))
  #endif
  			{
@@ -12019,7 +12013,7 @@ index e137722b..2aa873ff 100644
  				if (!streamrelay_client[conndata->connid] || streamrelay_client[conndata->connid]->kill)
  				{
  					clientStatus = -1;
-@@ -1108,9 +1855,26 @@ static void *stream_client_handler(void *arg)
+@@ -1112,9 +1859,26 @@ static void *stream_client_handler(void *arg)
  								clientStatus = -1;
  								break;
  							}
@@ -12048,7 +12042,7 @@ index e137722b..2aa873ff 100644
  								if (!descrambling)
  								{
  									if (cfg.stream_relay_buffer_time)
-@@ -1148,12 +1912,20 @@ static void *stream_client_handler(void *arg)
+@@ -1152,12 +1916,20 @@ static void *stream_client_handler(void *arg)
  
  	NULLFREE(http_buf);
  	NULLFREE(stream_buf);
@@ -12071,7 +12065,7 @@ index e137722b..2aa873ff 100644
  	NULLFREE(tsbbatch);
  	NULLFREE(data);
  
-@@ -1212,6 +1984,9 @@ static void *stream_server(void)
+@@ -1213,6 +1985,9 @@ static void *stream_server(void)
  		for (i = 0; i < STREAM_SERVER_MAX_CONNECTIONS; i++)
  		{
  			stream_cur_srvid[i] = NO_SRVID_VALUE;
@@ -12081,7 +12075,7 @@ index e137722b..2aa873ff 100644
  		}
  		SAFE_MUTEX_UNLOCK(&fixed_key_srvid_mutex);
  
-@@ -1351,12 +2126,88 @@ void *streamrelay_handler(struct s_client *UNUSED(cl), uint8_t *UNUSED(mbuf), in
+@@ -1337,12 +2112,88 @@ void *streamrelay_handler(struct s_client *UNUSED(cl), uint8_t *UNUSED(mbuf), in
  			snprintf(authtmp, sizeof(authtmp), "%s:%s", cfg.stream_source_auth_user, cfg.stream_source_auth_password);
  			b64encode(authtmp, cs_strlen(authtmp), &stream_source_auth);
  		}
@@ -12171,7 +12165,7 @@ index e137722b..2aa873ff 100644
  {
  	int32_t i;
 diff --git a/module-streamrelay.h b/module-streamrelay.h
-index f43ff557..2f0e1b16 100644
+index f43ff5579f3bfd2fc00506f6e1cf42af5d1c8bf7..2f0e1b164291502d04732bb8d5666421ba92a431 100644
 --- a/module-streamrelay.h
 +++ b/module-streamrelay.h
 @@ -10,26 +10,47 @@
@@ -12284,10 +12278,10 @@ index f43ff557..2f0e1b16 100644
  
  #endif // MODULE_STREAMRELAY_H_
 diff --git a/module-webif-tpl.c b/module-webif-tpl.c
-index 96a7a4a6..395aaeb3 100644
+index a506c2735198039293b213583f30b7566ece62ab..9217b701407a7b00c65db2a1ec501e0dea4eab8e 100644
 --- a/module-webif-tpl.c
 +++ b/module-webif-tpl.c
-@@ -539,6 +539,7 @@ static const char *tpl_getUnparsedTpl_ref(const char *name, int8_t removeHeader,
+@@ -538,6 +538,7 @@ static const char *tpl_getUnparsedTpl_ref(const char *name, int8_t removeHeader,
  											check_conf(WITH_SSL, ptr2);
  											check_conf(WITH_STAPI, ptr2);
  											check_conf(WITH_STAPI5, ptr2);
@@ -12296,7 +12290,7 @@ index 96a7a4a6..395aaeb3 100644
  										if(ok == 0)
  										{
 diff --git a/module-webif.c b/module-webif.c
-index 175f82bb..1e00ab30 100644
+index 71adea7ddc3164ec5d8be2867cf1057684feb20c..bb7acaf117a24307acb7ca54d4c3abd85230561a 100644
 --- a/module-webif.c
 +++ b/module-webif.c
 @@ -1,6 +1,7 @@
@@ -12671,7 +12665,7 @@ index 175f82bb..1e00ab30 100644
  	char buf2[1024];
  #ifdef WITH_SSL
 diff --git a/oscam-chk.c b/oscam-chk.c
-index cabe876a..9cc17d7e 100644
+index cabe876af6e2fc11157353970616ff9152cd7abb..9cc17d7e0338858ef13b394c5ec6f18a4394f0a3 100644
 --- a/oscam-chk.c
 +++ b/oscam-chk.c
 @@ -873,7 +873,7 @@ int32_t matching_reader(ECM_REQUEST *er, struct s_reader *rdr)
@@ -12711,7 +12705,7 @@ index cabe876a..9cc17d7e 100644
  		return 1; // reader caid is not real caid
  	}
 diff --git a/oscam-config-global.c b/oscam-config-global.c
-index 593f37e0..2acb7c4d 100644
+index d4f08f5f567b0201e12ce3a751599a9e0319a2b1..1f69e586a28fdb1e54982dc3117345f2a2df3005 100644
 --- a/oscam-config-global.c
 +++ b/oscam-config-global.c
 @@ -1,6 +1,7 @@
@@ -12876,7 +12870,7 @@ index 593f37e0..2acb7c4d 100644
  }
  
 diff --git a/oscam-config-reader.c b/oscam-config-reader.c
-index 5f92881c..d818d576 100644
+index c45133117525a80703396ffeaa652c16b8f28e48..8dc9e02087d56ea6601528fff1514da637342bd7 100644
 --- a/oscam-config-reader.c
 +++ b/oscam-config-reader.c
 @@ -1,6 +1,7 @@
@@ -12895,7 +12889,7 @@ index 5f92881c..d818d576 100644
  			{ NULL,         0 }
  		}, *p;
  		int i;
-@@ -688,6 +690,9 @@ void ftab_fn(const char *token, char *value, void *setting, long ftab_type, FILE
+@@ -695,6 +697,9 @@ void ftab_fn(const char *token, char *value, void *setting, long ftab_type, FILE
  		if(ftab_type & FTAB_FBPCAID)     { rdr = container_of(setting, struct s_reader, fallback_percaid); }
  		if(ftab_type & FTAB_LOCALCARDS)  { rdr = container_of(setting, struct s_reader, localcards); }
  		if(ftab_type & FTAB_IGNCHKSMCAID){ rdr = container_of(setting, struct s_reader, disablecrccws_only_for); }
@@ -12905,7 +12899,7 @@ index 5f92881c..d818d576 100644
  #ifdef MODULE_GBOX
  		if(ftab_type & FTAB_CCCGBXRESHARE){ rdr = container_of(setting, struct s_reader, ccc_gbx_reshare_ident); }
  #endif
-@@ -1080,6 +1085,11 @@ static void cooldowntime_fn(const char *UNUSED(token), char *value, void *settin
+@@ -1087,6 +1092,11 @@ static void cooldowntime_fn(const char *UNUSED(token), char *value, void *settin
  void reader_fixups_fn(void *var)
  {
  	struct s_reader *rdr = var;
@@ -12917,7 +12911,7 @@ index 5f92881c..d818d576 100644
  #ifdef WITH_LB
  	if(rdr->lb_weight > 1000)
  		{ rdr->lb_weight = 1000; }
-@@ -1385,6 +1395,7 @@ static const struct config_list reader_opts[] =
+@@ -1392,6 +1402,7 @@ static const struct config_list reader_opts[] =
  	DEF_OPT_SSTR("cccversion"                     , OFS(cc_version),                      "", SIZEOF(cc_version)),
  	DEF_OPT_INT8("cccmaxhops"                     , OFS(cc_maxhops),                      DEFAULT_CC_MAXHOPS),
  	DEF_OPT_INT8("cccmindown"                     , OFS(cc_mindown),                      0),
@@ -12925,7 +12919,7 @@ index 5f92881c..d818d576 100644
  	DEF_OPT_INT8("ccckeepalive"                   , OFS(cc_keepalive),                    DEFAULT_CC_KEEPALIVE),
  	DEF_OPT_INT8("cccreshare"                     , OFS(cc_reshare),                      DEFAULT_CC_RESHARE),
  	DEF_OPT_INT32("cccreconnect"                  , OFS(cc_reconnect),                    DEFAULT_CC_RECONNECT),
-@@ -1399,6 +1410,10 @@ static const struct config_list reader_opts[] =
+@@ -1406,6 +1417,10 @@ static const struct config_list reader_opts[] =
  #endif
  #ifdef READER_DRECAS
  	DEF_OPT_STR("stmkeys"                         , OFS(stmkeys),                         NULL),
@@ -12936,7 +12930,7 @@ index 5f92881c..d818d576 100644
  #endif
  	DEF_OPT_INT8("resetalways"                    , OFS(resetalways),                     0),
  #ifdef WITH_CARDREADER
-@@ -1501,7 +1516,7 @@ static bool reader_check_setting(const struct config_list *UNUSED(clist), void *
+@@ -1508,7 +1523,7 @@ static bool reader_check_setting(const struct config_list *UNUSED(clist), void *
  	// These are written only when the reader is CCCAM
  	static const char *cccam_settings[] =
  	{
@@ -12945,7 +12939,7 @@ index 5f92881c..d818d576 100644
  		"cccreconnect",
  		0
  	};
-@@ -1569,16 +1584,341 @@ static int32_t free_reader_list(LLIST **list)
+@@ -1576,16 +1591,341 @@ static int32_t free_reader_list(LLIST **list)
  	return count;
  }
  
@@ -13292,7 +13286,7 @@ index 5f92881c..d818d576 100644
  	{
  		fclose(fp);
  		return 1;
-@@ -1588,21 +1928,22 @@ static int32_t load_readerdb(LLIST **out_readers)
+@@ -1595,21 +1935,22 @@ static int32_t load_readerdb(LLIST **out_readers)
  	if(!readers)
  	{
  		NULLFREE(token);
@@ -13325,7 +13319,7 @@ index 5f92881c..d818d576 100644
  	{
  		int32_t l;
  		if((l = cs_strlen(trim(token))) < 3)
-@@ -1616,12 +1957,13 @@ static int32_t load_readerdb(LLIST **out_readers)
+@@ -1623,12 +1964,13 @@ static int32_t load_readerdb(LLIST **out_readers)
  				struct s_reader *newreader;
  				if(!cs_malloc(&newreader, sizeof(struct s_reader)))
  				{
@@ -13344,7 +13338,7 @@ index 5f92881c..d818d576 100644
  				rdr = newreader;
  			}
  			reader_set_defaults(rdr);
-@@ -1635,16 +1977,32 @@ static int32_t load_readerdb(LLIST **out_readers)
+@@ -1642,16 +1984,32 @@ static int32_t load_readerdb(LLIST **out_readers)
  		*value++ = '\0';
  		chk_reader(trim(strtolower(token)), trim(value), rdr);
  	}
@@ -13378,7 +13372,7 @@ index 5f92881c..d818d576 100644
  }
  
  int32_t init_readerdb(void)
-@@ -1732,6 +2090,10 @@ int32_t write_server(void)
+@@ -1739,6 +2097,10 @@ int32_t write_server(void)
  	LL_ITER itr = ll_iter_create(configured_readers);
  	while((rdr = ll_iter_next(&itr)))
  	{
@@ -13389,7 +13383,7 @@ index 5f92881c..d818d576 100644
  		if(rdr->label[0])
  		{
  			fprintf(f, "[reader]\n");
-@@ -1968,5 +2330,6 @@ void reload_readerdb(void)
+@@ -1975,5 +2337,6 @@ void reload_readerdb(void)
  
  	int32_t count = free_reader_list(&old_readers); // release the old readerdb
  	cs_log("readerdb %d readers freed", count);
@@ -13397,7 +13391,7 @@ index 5f92881c..d818d576 100644
  	init_cardreader(); // start the readers
  }
 diff --git a/oscam-config.h b/oscam-config.h
-index e988b80e..f2c358be 100644
+index 743095fb022f2da66879c32ef0a5655c5083dc60..de9975ca2a15192a51047e92ebd67b9d082e65ec 100644
 --- a/oscam-config.h
 +++ b/oscam-config.h
 @@ -3,6 +3,10 @@
@@ -13411,17 +13405,17 @@ index e988b80e..f2c358be 100644
  char *get_config_filename(char *dest, size_t destlen, const char *filename);
  
  int32_t init_config(void);
-@@ -70,6 +74,7 @@ enum ftab_fn
- 	FTAB_LOCALCARDS            = 0x20,
+@@ -71,6 +75,7 @@ enum ftab_fn
  	FTAB_IGNCHKSMCAID          = 0x40,
  	FTAB_IGNCRCCEX4USERONLYFOR = 0x80,
-+	FTAB_EMUAU                 = 0x100,
+ 	FTAB_DOUBLECHECK           = 0x100,
++	FTAB_EMUAU                 = 0x400,
  	FTAB_CCCGBXRESHARE         = 0x200
  };
  
 diff --git a/oscam-ecm-logging.c b/oscam-ecm-logging.c
 new file mode 100644
-index 00000000..d7947f94
+index 0000000000000000000000000000000000000000..d7947f947ec8bbf53d8c29aa1452e7084cbddfb5
 --- /dev/null
 +++ b/oscam-ecm-logging.c
 @@ -0,0 +1,346 @@
@@ -13773,7 +13767,7 @@ index 00000000..d7947f94
 +};
 diff --git a/oscam-ecm-logging.h b/oscam-ecm-logging.h
 new file mode 100644
-index 00000000..4bc2c37f
+index 0000000000000000000000000000000000000000..4bc2c37fea10a603881927132acdf8afe10b9ef7
 --- /dev/null
 +++ b/oscam-ecm-logging.h
 @@ -0,0 +1,19 @@
@@ -13797,7 +13791,7 @@ index 00000000..4bc2c37f
 +
 +#endif
 diff --git a/oscam-ecm.c b/oscam-ecm.c
-index 26c41bdb..04e5753c 100644
+index 26c41bdb3d3ebf555668ba813408b58cb959dbfd..04e5753c08c1450963a362027b57b23df4681683 100644
 --- a/oscam-ecm.c
 +++ b/oscam-ecm.c
 @@ -1,6 +1,7 @@
@@ -13859,7 +13853,7 @@ index 26c41bdb..04e5753c 100644
  		cs_log_dbg(D_TRACE, "warning: ecm with null odd/even byte from %s", (check_client(er->client) ? er->client->account->usr : "-"));
  		er->rc = E_INVALID;
 diff --git a/oscam-emm.c b/oscam-emm.c
-index 486d62c3..1bf94e52 100644
+index c8a914b0adf83def5d146c291a7b3454dc9f4512..cf631f45ad27bc8bece3f63d55dd8a9258a4f921 100644
 --- a/oscam-emm.c
 +++ b/oscam-emm.c
 @@ -40,6 +40,7 @@ static int8_t cs_emmlen_is_blocked(struct s_reader *rdr, int16_t len)
@@ -13896,10 +13890,10 @@ index 486d62c3..1bf94e52 100644
  	{
  		rdr_log_dbg(reader, D_EMM, "reader auprovid = %06X matching with emm provid = %06X -> SEND!", prid, provid);
 diff --git a/oscam-reader.c b/oscam-reader.c
-index 4dfa67e2..635a6355 100644
+index 364833546ef0fbbafee186d106b27a30a5fc52d0..ddc233056d75a5bcfbf3995014de08b03698797a 100644
 --- a/oscam-reader.c
 +++ b/oscam-reader.c
-@@ -794,6 +794,11 @@ void clear_block_delay(struct s_reader *rdr)
+@@ -796,6 +796,11 @@ void clear_block_delay(struct s_reader *rdr)
  
  void block_connect(struct s_reader *rdr)
  {
@@ -13911,7 +13905,7 @@ index 4dfa67e2..635a6355 100644
  	int32_t max_delay = rdr->tcp_reconnect_delay;
  	if(max_delay < 100)
  		{ max_delay = 100; }
-@@ -817,6 +822,10 @@ void block_connect(struct s_reader *rdr)
+@@ -819,6 +824,10 @@ void block_connect(struct s_reader *rdr)
  
  int32_t is_connect_blocked(struct s_reader *rdr)
  {
@@ -13923,7 +13917,7 @@ index 4dfa67e2..635a6355 100644
  	cs_ftime(&cur_time);
  	int32_t diff = comp_timeb(&cur_time, &rdr->tcp_block_connect_till);
 diff --git a/oscam-simples.c b/oscam-simples.c
-index 576804c9..6e1c7137 100644
+index 576804c9c23db29752256eaa40ec28a2084e271d..6e1c71370ddc72268cbd2e50c7a06359b748d767 100644
 --- a/oscam-simples.c
 +++ b/oscam-simples.c
 @@ -468,6 +468,8 @@ const char *get_cardsystem_desc_by_caid(uint16_t caid)
@@ -13944,7 +13938,7 @@ index 576804c9..6e1c7137 100644
  	return "unknown";
  }
 diff --git a/oscam.c b/oscam.c
-index 876082e5..31eb77cc 100644
+index 96004e9ac7694c3c68abc50439a48f9e45890ffa..3d7495e440e14f007114f7010b72654d00300f98 100644
 --- a/oscam.c
 +++ b/oscam.c
 @@ -1,6 +1,7 @@
@@ -13966,7 +13960,7 @@ index 876082e5..31eb77cc 100644
  #ifdef WITH_SSL
  #include <openssl/crypto.h>
  #include <openssl/ssl.h>
-@@ -454,6 +459,8 @@ static void write_versionfile(bool use_stdout)
+@@ -465,6 +470,8 @@ static void write_versionfile(bool use_stdout)
  #ifdef WITH_SIGNING
  	write_conf(WITH_SIGNING, "Binary signing support");
  #endif
@@ -13975,7 +13969,7 @@ index 876082e5..31eb77cc 100644
  
  	fprintf(fp, "\n");
  	write_conf(MODULE_CAMD33, "camd 3.3x");
-@@ -1783,6 +1790,12 @@ const struct s_cardreader *cardreaders[] =
+@@ -1800,6 +1807,12 @@ const struct s_cardreader *cardreaders[] =
  #ifdef CARDREADER_STINGER
  	&cardreader_stinger,
  #endif
@@ -13988,7 +13982,7 @@ index 876082e5..31eb77cc 100644
  
  	NULL
  };
-@@ -1934,6 +1947,7 @@ int32_t main(int32_t argc, char *argv[])
+@@ -1951,6 +1964,7 @@ int32_t main(int32_t argc, char *argv[])
  	cacheex_init_hitcache();
  	init_config();
  	init_nice();
@@ -13996,7 +13990,7 @@ index 876082e5..31eb77cc 100644
  #ifdef CS_CACHEEX_AIO
  	init_cw_cache();
  	init_ecm_cache();
-@@ -1964,7 +1978,11 @@ int32_t main(int32_t argc, char *argv[])
+@@ -1981,7 +1995,11 @@ int32_t main(int32_t argc, char *argv[])
  	}
  
  	init_sidtab();
@@ -14009,7 +14003,7 @@ index 876082e5..31eb77cc 100644
  	init_signal();
  	init_provid();
 diff --git a/reader-common.c b/reader-common.c
-index 77280e29..ebbcee9a 100644
+index 77280e2970959330a99b5a12582ad1fc7cf8154c..ebbcee9a8801048bf8aee2e3d92d356edb2b0656 100644
 --- a/reader-common.c
 +++ b/reader-common.c
 @@ -1,4 +1,5 @@
@@ -14076,7 +14070,7 @@ index 77280e29..ebbcee9a 100644
  	while((cardreader_device_init(reader) == 2) && i < 10)
  	{
 diff --git a/readers.h b/readers.h
-index eec350e9..316c2bea 100644
+index eec350e9daec7516d86ba75af5749bb3bf0a6813..316c2bea3371b0305dd12367303901d2d2ab3ff5 100644
 --- a/readers.h
 +++ b/readers.h
 @@ -17,5 +17,6 @@ extern const struct s_cardsystem reader_tongfang;
@@ -14087,7 +14081,7 @@ index eec350e9..316c2bea 100644
  
  #endif
 diff --git a/webif/config/global.html b/webif/config/global.html
-index 1f11b35b..163c0eaf 100644
+index 1f11b35baa02eb5b1a2c86b9f64aef027bbaf16f..163c0eaf0adf8fd56fb48d878f08ce8ab67cd0bb 100644
 --- a/webif/config/global.html
 +++ b/webif/config/global.html
 @@ -114,6 +114,13 @@
@@ -14111,7 +14105,7 @@ index 1f11b35b..163c0eaf 100644
 +##TPLCONFIGCCCAMCFG##
 diff --git a/webif/config/global_cccamcfg.html b/webif/config/global_cccamcfg.html
 new file mode 100644
-index 00000000..26cab65d
+index 0000000000000000000000000000000000000000..26cab65dcc2c4e799b4c68e4cf91755d099b8f77
 --- /dev/null
 +++ b/webif/config/global_cccamcfg.html
 @@ -0,0 +1,8 @@
@@ -14124,7 +14118,7 @@ index 00000000..26cab65d
 +			<TR><TD>CCcam consecutive failures before pausing (0 = unlimited):</TD><TD><input name="cccam_cfg_reconnect_attempts" type="number" min="0" max="255" value="##CCCAMCFGATTEMPTS##"></TD></TR>
 +			<TR><TD COLSPAN="2">Reload readers to apply import changes.</TD></TR>
 diff --git a/webif/config/streamrelay.html b/webif/config/streamrelay.html
-index f79d5a1c..3804d00f 100644
+index f79d5a1c6cb2a0592f79eafb6dc5c16a7419b642..3804d00f5f18e8c5fa522cca09629318fec02afe 100644
 --- a/webif/config/streamrelay.html
 +++ b/webif/config/streamrelay.html
 @@ -27,6 +27,7 @@
@@ -14137,7 +14131,7 @@ index f79d5a1c..3804d00f 100644
  					<TABLE>
 diff --git a/webif/config/streamrelay_emusettings.html b/webif/config/streamrelay_emusettings.html
 new file mode 100644
-index 00000000..dcb0618b
+index 0000000000000000000000000000000000000000..dcb0618b4afc1e96a025e3bbc585b87b96f58be2
 --- /dev/null
 +++ b/webif/config/streamrelay_emusettings.html
 @@ -0,0 +1,9 @@
@@ -14151,7 +14145,7 @@ index 00000000..dcb0618b
 +			</TR>
 +			<TR><TD><A>ECM fix delay (emu):</A></TD><TD><input name="stream_ecm_delay" class="short" type="text" maxlength="5" value="##STREAM_ECM_DELAY##"><label> ms (delay for PowerVU processing)</label></TD></TR>
 diff --git a/webif/files/menu.html b/webif/files/menu.html
-index 4dc6f02e..589ea027 100644
+index 4dc6f02e73f5fbb9ac0fd26d68d1d34f4474ea26..589ea027fc2d599236f609f2d7a6fc0ea9c6ada2 100644
 --- a/webif/files/menu.html
 +++ b/webif/files/menu.html
 @@ -10,7 +10,7 @@
@@ -14174,28 +14168,28 @@ index 4dc6f02e..589ea027 100644
  	</UL>
 diff --git a/webif/files/menu_cccamcfg.html b/webif/files/menu_cccamcfg.html
 new file mode 100644
-index 00000000..b19c28c2
+index 0000000000000000000000000000000000000000..b19c28c2e734b40aa42b6e96de58fb63cdd771e0
 --- /dev/null
 +++ b/webif/files/menu_cccamcfg.html
 @@ -0,0 +1 @@
 +			<LI CLASS="##CMENUACTIVE31##"><A HREF="files.html?file=CCcam.cfg">CCcam.cfg</A></LI>
 diff --git a/webif/files/menu_softcamkey.html b/webif/files/menu_softcamkey.html
 new file mode 100644
-index 00000000..cf718779
+index 0000000000000000000000000000000000000000..cf718779f520b28570ce587e5bf091f35f43a26b
 --- /dev/null
 +++ b/webif/files/menu_softcamkey.html
 @@ -0,0 +1 @@
 +			<LI CLASS="##CMENUACTIVE30##"><A HREF="files.html?file=SoftCam.Key">SoftCam.Key</A></LI>
 diff --git a/webif/images/IC_ecmbin_local.tpl b/webif/images/IC_ecmbin_local.tpl
-new file mode 100755
-index 00000000..182c4803
+new file mode 100644
+index 0000000000000000000000000000000000000000..182c48038284871723021d0eed062d8272cf23d6
 --- /dev/null
 +++ b/webif/images/IC_ecmbin_local.tpl
 @@ -0,0 +1 @@
 +data:image/png;base64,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
 \ No newline at end of file
 diff --git a/webif/pages_index.txt b/webif/pages_index.txt
-index 9c8d4ed4..6dbc5be7 100644
+index 9c8d4ed49e4e35ad9f5163b61f30ab086f7d4669..6dbc5be77aca2741be68db3f52bcdb3061ba16c0 100644
 --- a/webif/pages_index.txt
 +++ b/webif/pages_index.txt
 @@ -1,10 +1,10 @@
@@ -14263,7 +14257,7 @@ index 9c8d4ed4..6dbc5be7 100644
  READERCONFIGGBOXBIT           readerconfig/readerconfig_gboxbit.html                      MODULE_GBOX
  READERINFOGBOXREMM            readerconfig/readerinfo_gbox_remm.html                      MODULE_GBOX
 diff --git a/webif/readerconfig/readerconfig_cccambit.html b/webif/readerconfig/readerconfig_cccambit.html
-index 9b4678aa..63d9e7bd 100644
+index 9b4678aabe7e7df48a469359dceb53a1aba72038..63d9e7bd59cc1e1302317e19dd5bf58e48e3ceed 100644
 --- a/webif/readerconfig/readerconfig_cccambit.html
 +++ b/webif/readerconfig/readerconfig_cccambit.html
 @@ -22,4 +22,5 @@
@@ -14274,7 +14268,7 @@ index 9b4678aa..63d9e7bd 100644
  			<TR><TD><A>Keep alive:</A></TD><TD><input name="ccckeepalive" type="hidden" value="0"><input name="ccckeepalive" type="checkbox" value="1" ##KEEPALIVECHECKED##><label></label></TD></TR>
 diff --git a/webif/readerconfig/readerconfig_emubit.html b/webif/readerconfig/readerconfig_emubit.html
 new file mode 100644
-index 00000000..8c130b7c
+index 0000000000000000000000000000000000000000..8c130b7c8663db21926b078da575bf42f4329ab3
 --- /dev/null
 +++ b/webif/readerconfig/readerconfig_emubit.html
 @@ -0,0 +1,2 @@
