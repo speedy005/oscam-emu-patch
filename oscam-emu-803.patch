@@ -1,5 +1,5 @@
-patch version: 2.26.12-12099-803 (bbd2cf7d)
-patch date: 2026-12-29 16:29:02 CET (+01:00)
+patch version: 2.26.12-12100-803 (90a6f65a)
+patch date: 2026-12-31 09:33:47 CET (+01:00)
 ---
 diff --git a/CMakeLists.txt b/CMakeLists.txt
 index f5fe90a28f4d56667598abcbe6f2c49a404fa021..4c031a4f639af5f1c6d03e02b0b518e888a54c05 100644
@@ -762,7 +762,7 @@ index 4cda2edd6bbc69299e02e7ea7d1d29f25007df1e..6cd27daeb71eacb4a0c7700cd048ecae
  
  #endif
 diff --git a/globals.h b/globals.h
-index a15321c047acae3c6b88ba3009e804907503fb0a..e3769a3c9bcb6392ab4a1cbfaad8132c33ab4caa 100644
+index 0e275f735b2a40c583e5c4a11201628b866ed8c4..ed5681f9e493ffd86dbf762611572fd493f00727 100644
 --- a/globals.h
 +++ b/globals.h
 @@ -59,6 +59,10 @@
@@ -786,7 +786,7 @@ index a15321c047acae3c6b88ba3009e804907503fb0a..e3769a3c9bcb6392ab4a1cbfaad8132c
 -#define BOARD_URL				"https://board.streamboard.tv"
 +#define BOARD_URL				"https://github.com/speedy005/Oscam-emu/discussions"
  #ifndef CS_VERSION
- #define CS_VERSION				"2.26.12-12099"
+ #define CS_VERSION				"2.26.12-12100"
  #endif
 @@ -407,14 +411,18 @@
  #define CS_ECM_RINGBUFFER_MAX	0x10	// max size for ECM last responsetimes ringbuffer. Keep this set to power of 2 values!
@@ -12290,7 +12290,7 @@ index a506c2735198039293b213583f30b7566ece62ab..9217b701407a7b00c65db2a1ec501e0d
  										if(ok == 0)
  										{
 diff --git a/module-webif.c b/module-webif.c
-index 71adea7ddc3164ec5d8be2867cf1057684feb20c..bb7acaf117a24307acb7ca54d4c3abd85230561a 100644
+index da52045ed622c3bbd4bb276414cc792b52761575..464a9ec49d563e3553a0c92ad869d50fc854a795 100644
 --- a/module-webif.c
 +++ b/module-webif.c
 @@ -1,6 +1,7 @@
@@ -12652,7 +12652,7 @@ index 71adea7ddc3164ec5d8be2867cf1057684feb20c..bb7acaf117a24307acb7ca54d4c3abd8
  		}
  
  		if(csystem)
-@@ -10222,7 +10382,11 @@ static int32_t readRequest(FILE * f, IN_ADDR_T in, char **result, int8_t forcePl
+@@ -10230,7 +10390,11 @@ static int32_t readRequest(FILE * f, IN_ADDR_T in, char **result, int8_t forcePl
  	int32_t fd;
  	int8_t allocation_failed = 0;
  	struct timespec deadline;
